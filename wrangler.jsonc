@@ -32,7 +32,7 @@
   ],
   "previews": {
     "vars": {
-      "NEXT_PUBLIC_SITE_URL": "https://staging.aaliyasayed.com",
+      "NEXT_PUBLIC_SITE_URL": "https://aaliyasayed.com",
     },
     "d1_databases": [
       {
