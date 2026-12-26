@@ -32,7 +32,7 @@ export const Navbar = memo(() => {
   }, []);
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
@@ -92,17 +92,21 @@ export const Navbar = memo(() => {
       )}
       <nav
         className={`${styles.navbar} ${scrolled || isMobile ? styles.visible : ''} ${mobileMenuOpen && isMobile ? styles.menuOpen : ''}`}
-        aria-hidden={!scrolled && !isMobile}
+        aria-label="Primary"
+        inert={!scrolled && !isMobile ? true : undefined}
       >
       <div className={styles.navLeft}>
-        <div
+        <button
+          type="button"
           className={`${styles.menuToggle} ${mobileMenuOpen ? styles.active : ''}`}
           onClick={toggleMobileMenu}
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
         >
           <span />
           <span />
           <span />
-        </div>
+        </button>
         <ul className={`${styles.navItems} ${mobileMenuOpen ? styles.open : ''}`}>
           {navItems.map((item) => {
             const hashHref = `#${item.id}`;
@@ -129,7 +133,7 @@ export const Navbar = memo(() => {
           onClick={handleContactClick}
           aria-label="Contact via email"
         >
-          <img src="/icons/email.svg" alt="Email" width="24" height="24" />
+          <img src="/icons/email.svg" alt="" aria-hidden="true" width="24" height="24" />
         </Link>
       </div>
       </nav>

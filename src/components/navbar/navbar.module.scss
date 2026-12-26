@@ -242,6 +242,9 @@
   gap: 5px;
   width: 28px;
   height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
   cursor: pointer;
 
   &:focus-visible {
