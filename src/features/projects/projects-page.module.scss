@@ -1,0 +1,28 @@
+@use '../../styles/variables' as vars;
+
+.main {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 1.5rem 4rem;
+}
+
+.content {
+  max-width: 42rem;
+  text-align: center;
+}
+
+.heading {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 600;
+  margin: 0 0 1rem;
+  color: var(--color-text-primary, #fff);
+}
+
+.subheading {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary, rgba(255, 255, 255, 0.72));
+}

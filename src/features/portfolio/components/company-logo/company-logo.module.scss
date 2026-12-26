@@ -1,0 +1,25 @@
+@use "../../../../styles/variables" as vars;
+
+.logo {
+  width: 48px;
+  height: 48px;
+  border-radius: vars.$border-radius;
+  overflow: hidden;
+  background: vars.$surface-hover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+}
+
+.initials {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: vars.$accent-pink;
+}

@@ -1,0 +1,98 @@
+@use 'sass:color';
+@use '../../../../styles/variables' as vars;
+
+.skillProgressBar {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s vars.$transition-elegant, transform 0.6s vars.$transition-elegant;
+  
+  &.animate {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: vars.$breakpoint-md) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: vars.$spacing-sm;
+}
+
+.title {
+  font-weight: 600;
+  margin: 0;
+  color: vars.$heading-color;
+  font-size: 1rem;
+}
+
+.percentage {
+  font-weight: 600;
+  color: vars.$accent-pink;
+  font-size: 0.875rem;
+}
+
+.progressContainer {
+  width: 100%;
+  height: 8px;
+  background: vars.$surface-hover;
+  border-radius: vars.$border-radius-full;
+  overflow: hidden;
+  border: 1px solid vars.$border-color-subtle;
+}
+
+.progressBar {
+  height: 100%;
+  background: linear-gradient(90deg, vars.$accent-pink 0%, vars.$accent-pink-light 100%);
+  border-radius: vars.$border-radius-full;
+  width: 0;
+  transition: width 1.2s vars.$transition-elegant;
+  position: relative;
+
+  @media (max-width: vars.$breakpoint-md) {
+    transition: none;
+  }
+  
+  &.animate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      vars.$surface-shimmer 50%,
+      transparent 100%
+    );
+    animation: shimmer 2.5s infinite;
+  }
+
+  @media (max-width: vars.$breakpoint-md) {
+    &.animate::after {
+      animation: none;
+      display: none;
+    }
+  }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.subtitle, .description {
+  margin-top: vars.$spacing-lg;
+  font-size: 0.8125rem;
+  color: vars.$text-muted;
+  line-height: 1.5;
+}
+
+.description {
+  margin-top: vars.$spacing-xs;
+  font-weight: 600;
+}

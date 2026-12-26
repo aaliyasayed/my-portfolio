@@ -1,0 +1,170 @@
+@use "../../../../styles/variables" as vars;
+
+$accent: vars.$accent-pink;
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacing-xl;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s vars.$transition-elegant,
+    transform 0.6s vars.$transition-elegant;
+
+  &.animate {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: #{vars.$breakpoint-md}) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Degree cards - fresh layout */
+.degreeCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacing-lg;
+  border-radius: 20px !important;
+  border: 1px solid vars.$accent-border-subtle !important;
+  background: linear-gradient(
+    135deg,
+    vars.$bg-card-gradient-start 0%,
+    vars.$bg-card-gradient-end 100%
+  ) !important;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    vars.$shadow-card-medium,
+    inset 0 1px 0 vars.$surface-subtle !important;
+}
+
+.degreeHeader {
+  padding-bottom: vars.$spacing-md;
+  border-bottom: 1px solid vars.$border-color-subtle;
+}
+
+.degreeTitleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: vars.$spacing-md;
+  flex-wrap: wrap;
+}
+
+.degreeTitleRow h4 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: vars.$text-primary;
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  flex: 1;
+  min-width: 0;
+}
+
+.duration {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: $accent;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.degreeMeta {
+  display: flex;
+  align-items: center;
+  gap: vars.$spacing-xs;
+  flex-wrap: wrap;
+  margin-top: vars.$spacing-xs;
+}
+
+.institution {
+  font-size: 0.875rem;
+  color: vars.$text-primary;
+  font-weight: 500;
+}
+
+.highestBadge {
+  margin-left: auto;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.6rem;
+  background: $accent;
+  color: vars.$bg-base;
+  border-radius: 4px;
+}
+
+.highlightsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacing-sm;
+  padding-left: vars.$spacing-lg;
+  border-left: 2px solid vars.$accent-border;
+}
+
+.highlightsContent {
+  font-size: 0.875rem;
+  line-height: 1.6;
+
+  p,
+  li {
+    color: vars.$text-secondary;
+  }
+
+  p {
+    margin: 0 0 vars.$spacing-sm;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol {
+    margin: 0 0 vars.$spacing-sm;
+    padding-left: 1.125rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.coursework {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: vars.$spacing-sm;
+  padding-top: vars.$spacing-sm;
+}
+
+.courseworkPrefix {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: vars.$text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.courseworkTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacing-xs;
+}
+
+.courseworkTag {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  background: vars.$accent-surface;
+  color: vars.$text-muted;
+  border-radius: 4px;
+  border: 1px solid vars.$surface-muted;
+}
+
