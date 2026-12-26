@@ -1,14 +1,11 @@
 import React from 'react';
-import styles from './Photo.module.scss';
+import styles from './photo.module.scss';
 
 interface PhotoProps {
-  className?: string;
   customImage: string;
 }
 
-const Photo: React.FC<PhotoProps> = ({ 
-  customImage,
-}) => {
+export const Photo: React.FC<PhotoProps> = ({ customImage }) => {
   return (
     <div className={styles.container}>
       {customImage && (
@@ -21,5 +18,3 @@ const Photo: React.FC<PhotoProps> = ({
     </div>
   );
 };
-
-export default Photo; 

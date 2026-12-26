@@ -1,53 +1,148 @@
-@use "sass:color";
+/**
+ * SCSS variables that map to CSS custom properties.
+ * Use vars.$name in SCSS. CSS vars are visible in DevTools.
+ */
 
-// Core palette
-// Main background tone (deep teal/charcoal)
-$dark-bg: #2a3a40;
-// Light surface / accent
-$light-bg: #faf3e0;
-// Spot / primary accent
-$primary-color: #c56740;
+// Typography
+$font-display: var(--font-display);
+$font-body: var(--font-body);
 
-// Derived palette
-$primary-color-dark: color.adjust($primary-color, $lightness: -6%);
-$primary-color-light: color.adjust($primary-color, $lightness: 6%);
+// Colors
+$primary-color: var(--color-primary);
+$primary-color-dark: var(--color-primary-dark);
+$primary-color-light: var(--color-primary-light);
+$primary-color-muted: var(--color-primary-muted);
+$primary-glow: var(--color-primary-glow);
 
-$secondary-color: $light-bg;
-$secondary-color-dark: color.adjust($secondary-color, $lightness: -4%);
-$secondary-color-light: color.adjust($secondary-color, $lightness: 4%);
+$accent-pink: var(--color-accent-pink);
+$accent-pink-light: var(--color-accent-pink-light);
+$accent-pink-muted: var(--color-accent-pink-muted);
+$accent-warm: var(--color-accent-warm);
+$accent-cool: var(--color-accent-cool);
 
-$text-color: #27343a; // readable on light backgrounds
-$text-color-light: color.adjust($text-color, $lightness: 25%);
-$text-color-dark: color.adjust($text-color, $lightness: -10%);
+$bg-base: var(--color-bg-base);
+$bg-base-92: var(--color-bg-base-92);
+$bg-elevated: var(--color-bg-elevated);
+$bg-card: var(--color-bg-card);
+$bg-card-dark: var(--color-bg-card-dark);
+$bg-card-hover: var(--color-bg-card-hover);
+$bg-glass: var(--color-bg-glass);
+$bg-light: var(--color-bg-light);
+$bg-light-warm: var(--color-bg-light-warm);
 
-$heading-color: #1c2a2f;
-$secondary-text: #4f5c62;
+$text-primary: var(--color-text-primary);
+$text-secondary: var(--color-text-secondary);
+$text-muted: var(--color-text-muted);
+$text-color: var(--color-text-secondary);
+$text-color-light: var(--color-text-muted);
+$text-color-dark: var(--color-text-primary);
+$heading-color: var(--color-heading);
+$secondary-text: var(--color-text-secondary);
 
-$dark-text: #11181c;
-$light-text: #fdfbf6;
+$dark-text: var(--color-text-primary);
+$light-text: var(--color-text-secondary);
+$dark-bg: var(--color-bg-base);
+$light-bg: var(--color-bg-elevated);
+$secondary-color: var(--color-bg-card-hover);
+$secondary-color-dark: var(--color-bg-elevated);
+$secondary-color-light: var(--color-text-muted);
 
-// Shadows
-$card-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
-$card-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.12);
+$border-color: var(--color-border);
+$border-color-subtle: var(--color-border-subtle);
 
-// Border
-$border-color: rgba(39, 52, 58, 0.12);
+$color-error: var(--color-error);
+$color-error-muted: var(--color-error-muted);
+$color-error-border: var(--color-error-border);
+$color-error-text: var(--color-error-text);
+$color-success-text: var(--color-success-text);
+
+$bg-base-60: var(--color-bg-base-60);
+$bg-base-88: var(--color-bg-base-88);
+$bg-base-96: var(--color-bg-base-96);
+$bg-base-98: var(--color-bg-base-98);
+$bg-input: var(--color-bg-input);
+$bg-input-focus: var(--color-bg-input-focus);
+$bg-card-gradient-start: var(--color-bg-card-gradient-start);
+$bg-card-gradient-end: var(--color-bg-card-gradient-end);
+
+$surface-faint: var(--color-surface-faint);
+$surface-subtle: var(--color-surface-subtle);
+$surface-muted: var(--color-surface-muted);
+$surface-hover: var(--color-surface-hover);
+$surface-active: var(--color-surface-active);
+$surface-emphasis: var(--color-surface-emphasis);
+$surface-dot: var(--color-surface-dot);
+$surface-shimmer: var(--color-surface-shimmer);
+$surface-grid: var(--color-surface-grid);
+
+$accent-border-subtle: var(--color-accent-border-subtle);
+$accent-border-hover: var(--color-accent-border-hover);
+$accent-border: var(--color-accent-border);
+$accent-border-medium: var(--color-accent-border-medium);
+$accent-border-strong: var(--color-accent-border-strong);
+$accent-border-focus: var(--color-accent-border-focus);
+$accent-border-focus-strong: var(--color-accent-border-focus-strong);
+$accent-surface: var(--color-accent-surface);
+$accent-surface-hover: var(--color-accent-surface-hover);
+$accent-surface-strong: var(--color-accent-surface-strong);
+$accent-glow-soft: var(--color-accent-glow-soft);
+$accent-glow: var(--color-accent-glow);
+$accent-glow-strong: var(--color-accent-glow-strong);
+$accent-gradient-end: var(--color-accent-gradient-end);
+$accent-ring-subtle: var(--color-accent-ring-subtle);
+$accent-ring: var(--color-accent-ring);
+$accent-text-glow: var(--color-accent-text-glow);
+
+$primary-indigo-soft: var(--color-primary-indigo-soft);
+$primary-border: var(--color-primary-border);
+
+$gradient-mid: var(--color-gradient-mid);
+$gradient-end: var(--color-gradient-end);
+
+$card-shadow: var(--shadow-card);
+$card-shadow-hover: var(--shadow-card-hover);
+$card-shadow-elevated: var(--shadow-card-elevated);
+$glow-primary: var(--shadow-glow-primary);
+$button-shadow: var(--shadow-button);
+$button-shadow-hover: var(--shadow-button-hover);
+$shadow-toast: var(--shadow-toast);
+$shadow-navbar: var(--shadow-navbar);
+$shadow-modal-sheet: var(--shadow-modal-sheet);
+$shadow-admin-bar: var(--shadow-admin-bar);
+$shadow-card-soft: var(--shadow-card-soft);
+$shadow-card-medium: var(--shadow-card-medium);
+$shadow-focus-ring: var(--shadow-focus-ring);
+$shadow-navbar-accent: var(--shadow-navbar-accent);
+$shadow-glow-accent: var(--shadow-glow-accent);
+$shadow-glow-accent-strong: var(--shadow-glow-accent-strong);
+$shadow-glow-accent-text: var(--shadow-glow-accent-text);
+$shadow-glow-accent-hero: var(--shadow-glow-accent-hero);
+$shadow-button-soft: var(--shadow-button-soft);
 
 // Spacing
-$spacing-xs: 0.25rem;
-$spacing-sm: 0.5rem;
-$spacing-md: 1rem;
-$spacing-lg: 1.5rem;
-$spacing-xl: 2rem;
-$spacing-xxl: 3rem;
+$spacing-xs: var(--spacing-xs);
+$spacing-sm: var(--spacing-sm);
+$spacing-md: var(--spacing-md);
+$spacing-lg: var(--spacing-lg);
+$spacing-xl: var(--spacing-xl);
+$spacing-2xl: var(--spacing-2xl);
+$spacing-3xl: var(--spacing-3xl);
+$spacing-4xl: var(--spacing-4xl);
 
-// Breakpoints
+// Breakpoints - SCSS only (cannot use CSS vars in media queries)
 $breakpoint-sm: 576px;
 $breakpoint-md: 768px;
 $breakpoint-lg: 992px;
 $breakpoint-xl: 1200px;
 
-// Misc
-$border-radius: 4px;
-$transition-speed: 0.2s;
-$navbar-height: 90px;
+// Radii
+$border-radius: var(--radius-md);
+$border-radius-lg: var(--radius-lg);
+$border-radius-xl: var(--radius-xl);
+$border-radius-full: var(--radius-full);
+
+// Motion
+$transition-speed: var(--transition-speed);
+$transition-smooth: var(--transition-smooth);
+$transition-bounce: var(--transition-bounce);
+$transition-elegant: var(--transition-elegant);

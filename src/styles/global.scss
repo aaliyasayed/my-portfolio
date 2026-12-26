@@ -1,5 +1,6 @@
-@use "sass:color";
-@use "variables" as vars;
+@use 'sass:color';
+@use 'css-variables'; // Exposes :root custom properties for DevTools
+@use 'variables' as vars;
 
 * {
   margin: 0;
@@ -9,36 +10,34 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 17px; // slightly larger base for readability
-}
-
-:root {
-  // CSS Custom Properties for selection styles
-  --primary-100: #{color.adjust(vars.$primary-color, $lightness: 20%)};
-  --primary-800: #{color.adjust(vars.$primary-color, $lightness: -40%)};
+  height: 100%;
 }
 
 body {
-  font-family: "Work Sans", serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
+  font-family: vars.$font-body;
+  font-weight: 400;
   font-optical-sizing: auto;
-  font-display: swap;
-  background-color: vars.$secondary-color-light;
-  color: vars.$text-color;
-  line-height: 1.65;
+  background-color: vars.$bg-base;
+  color: vars.$text-primary;
+  line-height: 1.7;
   overflow-x: hidden;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 p {
-  margin-bottom: 25px;
+  margin-bottom: 1.25rem;
+  color: vars.$text-secondary;
 }
 
 a {
   text-decoration: none;
-  color: vars.$primary-color;
-
+  color: vars.$accent-pink;
+  transition: color vars.$transition-speed vars.$transition-smooth;
+  
   &:hover {
-    text-decoration: none;
+    color: vars.$accent-pink-light;
   }
 }
 
@@ -46,63 +45,78 @@ button {
   cursor: pointer;
   border: none;
   background: vars.$primary-color;
-  color: vars.$light-text;
-  padding: vars.$spacing-sm vars.$spacing-md;
-  border-radius: vars.$border-radius;
-  font-weight: 600;
-  letter-spacing: 0.2px;
+  color: var(--color-text-primary);
+  padding: vars.$spacing-md vars.$spacing-xl;
+  border-radius: vars.$border-radius-full;
+  transition: all vars.$transition-speed vars.$transition-smooth;
+  box-shadow: vars.$button-shadow;
+  
+  &:hover {
+    box-shadow: vars.$button-shadow-hover;
+  }
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: "Work Sans", serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
+h1, h2, h3, h4, h5, h6 {
+  font-family: vars.$font-display;
   font-weight: 500;
-  line-height: 1.2;
+  color: vars.$heading-color;
 }
 
 h1 {
-  font-size: 98px;
+  font-size: clamp(3.5rem, 10vw, 6.5rem);
+  font-weight: 600;
+  line-height: 1.05;
 
   @media (max-width: vars.$breakpoint-md) {
-    font-size: 64px;
+    font-size: clamp(2.75rem, 12vw, 4rem);
   }
 }
 
 h2 {
-  font-size: 42px;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
 
   @media (max-width: vars.$breakpoint-md) {
-    font-size: 32px;
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
   }
 }
 
 h3 {
-  font-size: 22px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+h4 {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: vars.$text-secondary;
+}
+
+#root {
+  min-height: 100%;
+}
+
+main {
+  min-height: 100vh;
+  width: 100%;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 section {
   width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
 }
 
-/* ===== SELECTION STYLES ===== */
-::selection {
-  background-color: var(--primary-100);
-  color: var(--primary-800);
-}
-
-::-moz-selection {
-  background-color: var(--primary-100);
-  color: var(--primary-800);
-}
-
-// Fix for Firefox
-@-moz-document url-prefix() {
-  .textPath {
-    letter-spacing: 1px;
-  }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

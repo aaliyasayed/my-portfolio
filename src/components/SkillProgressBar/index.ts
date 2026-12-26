@@ -1,1 +1,0 @@
-export { SkillProgressBar } from './SkillProgressBar'; 

@@ -1,0 +1,22 @@
+@use '../../styles/variables' as vars;
+
+.confirmModal {
+  max-width: 420px;
+}
+
+.confirmContent {
+  padding: vars.$spacing-lg vars.$spacing-xl vars.$spacing-xl;
+}
+
+.message {
+  margin: 0 0 vars.$spacing-xl;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: vars.$text-secondary;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: vars.$spacing-md;
+}

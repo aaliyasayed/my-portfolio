@@ -1,0 +1,46 @@
+@use "../../styles/variables" as vars;
+
+.card {
+  border: 1px solid vars.$border-color;
+  box-shadow: vars.$card-shadow;
+  transition: all vars.$transition-speed vars.$transition-smooth;
+}
+
+.radiusMd {
+  border-radius: vars.$border-radius;
+}
+
+.radiusLg {
+  border-radius: vars.$border-radius-lg;
+}
+
+.solid {
+  background: vars.$bg-card;
+}
+
+.gradient {
+  background: linear-gradient(135deg, vars.$bg-card 0%, vars.$bg-card-dark 100%);
+}
+
+.hoverable {
+  &:hover {
+    border-color: vars.$accent-pink;
+    box-shadow: vars.$card-shadow-hover;
+  }
+}
+
+.paddingNone {
+  padding: 0;
+}
+
+.paddingSm {
+  padding: vars.$spacing-md;
+}
+
+.paddingMd {
+  padding: vars.$spacing-xl;
+}
+
+.paddingLg {
+  padding: vars.$spacing-2xl;
+}

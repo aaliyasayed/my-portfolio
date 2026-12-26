@@ -1,150 +1,140 @@
-import { useState, useEffect, useCallback, memo, useRef } from "react";
-import styles from "./Navbar.module.scss";
-import { useNavigation } from "../../context/NavigationContext";
-import { useTracking } from "../../hooks/useTracking";
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState, useEffect, useCallback, memo } from 'react';
+import styles from './navbar.module.scss';
+import { useNavigation } from '@/features/portfolio/context/navigation-context';
+import { useTracking } from '@/hooks/use-tracking';
+import { NAVBAR_BREAKPOINT_MD, SECTION_IDS } from '@/constants';
+
+function isRouteHref(href: string): boolean {
+  return href.startsWith('/');
+}
 
 export const Navbar = memo(() => {
+  const pathname = usePathname();
   const { activeSection, navigateTo, navItems } = useNavigation();
   const { trackCtaClick } = useTracking();
   const [scrolled, setScrolled] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const navbarRef = useRef<HTMLElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
 
-  // Memoize scroll handler to prevent recreation on each render
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < NAVBAR_BREAKPOINT_MD);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   const handleScroll = useCallback(() => {
-    const scrollY = window.scrollY;
-    const hideThreshold = 100; // Hide navbar when scrolled less than 100px
-
-    // Hide navbar when at the top (in hero section)
-    if (scrollY < hideThreshold) {
-      setIsVisible(false);
-      setScrolled(false);
-    } else {
-      // Show navbar after scrolling down
-      setIsVisible(true);
-      setScrolled(true);
-    }
+    setScrolled(window.scrollY > 24);
   }, []);
 
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
-  // Close mobile menu when clicking outside
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        mobileMenuOpen &&
-        navbarRef.current &&
-        !navbarRef.current.contains(event.target as Node)
-      ) {
-        setMobileMenuOpen(false);
-      }
-    };
-
-    if (mobileMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
+    if (!mobileMenuOpen || !isMobile) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = previousOverflow;
     };
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, isMobile]);
 
-  // Memoize click handlers
   const toggleMobileMenu = useCallback(() => {
-    trackCtaClick("mobile-menu-toggle", "button");
+    trackCtaClick('mobile-menu-toggle', 'button');
     setMobileMenuOpen((prev) => !prev);
   }, [trackCtaClick]);
 
-  const handleHomeClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.preventDefault();
-      trackCtaClick("nav-home", "link");
-      navigateTo("home");
-    },
-    [navigateTo, trackCtaClick]
-  );
-
   const handleContactClick = useCallback(
     (e: React.MouseEvent) => {
+      if (pathname !== '/') return;
       e.preventDefault();
-      trackCtaClick("nav-contact", "link");
-      navigateTo("contact");
+      trackCtaClick('nav-contact', 'link');
+      navigateTo('contact');
     },
-    [navigateTo, trackCtaClick]
+    [navigateTo, trackCtaClick, pathname],
   );
 
   const handleNavItemClick = useCallback(
     (e: React.MouseEvent, id: string) => {
+      trackCtaClick(`nav-${id}`, 'link');
+      if (pathname !== '/') return;
       e.preventDefault();
-      trackCtaClick(`nav-${id}`, "link");
       navigateTo(id);
       setMobileMenuOpen(false);
     },
-    [navigateTo, trackCtaClick]
+    [navigateTo, trackCtaClick, pathname],
   );
 
+  const isItemActive = (item: { id: string; href: string }) => {
+    if (isRouteHref(item.href)) {
+      return pathname === item.href || pathname.startsWith(`${item.href}/`);
+    }
+    if (pathname !== '/') return false;
+    return activeSection === item.id && activeSection !== SECTION_IDS.CONTACT;
+  };
+
+  const contactActive = pathname === '/' && activeSection === SECTION_IDS.CONTACT;
+
   return (
-    <nav
-      ref={navbarRef}
-      className={`${styles.navbar} ${scrolled ? styles.scrolled : ""} ${
-        !isVisible ? styles.hidden : ""
-      }`}
-    >
-      <div className={styles.logo}>
-        <a href="#home" onClick={handleHomeClick}>
-          <img src="/icons/home.svg" alt="Home" width="24" height="24" />
-        </a>
+    <>
+      {mobileMenuOpen && isMobile && (
+        <div
+          className={styles.menuBackdrop}
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden
+        />
+      )}
+      <nav
+        className={`${styles.navbar} ${scrolled || isMobile ? styles.visible : ''} ${mobileMenuOpen && isMobile ? styles.menuOpen : ''}`}
+        aria-hidden={!scrolled && !isMobile}
+      >
+      <div className={styles.navLeft}>
+        <div
+          className={`${styles.menuToggle} ${mobileMenuOpen ? styles.active : ''}`}
+          onClick={toggleMobileMenu}
+        >
+          <span />
+          <span />
+          <span />
+        </div>
+        <ul className={`${styles.navItems} ${mobileMenuOpen ? styles.open : ''}`}>
+          {navItems.map((item) => {
+            const hashHref = `#${item.id}`;
+            const active = isItemActive(item);
+            return (
+              <li key={item.id} className={active ? styles.active : ''}>
+                {isRouteHref(item.href) ? (
+                  <Link href={item.href} onClick={() => setMobileMenuOpen(false)}>
+                    {item.label}
+                  </Link>
+                ) : (
+                  <a href={hashHref} onClick={(e) => handleNavItemClick(e, item.id)}>
+                    {item.label}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
-
-      <button
-        type="button"
-        className={`${styles.menuToggle} ${
-          mobileMenuOpen ? styles.active : ""
-        }`}
-        onClick={toggleMobileMenu}
-        aria-label={
-          mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
-        }
-        aria-expanded={mobileMenuOpen}
-        aria-controls="primary-navigation"
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
-      <ul
-        id="primary-navigation"
-        className={`${styles.navItems} ${mobileMenuOpen ? styles.open : ""}`}
-      >
-        {navItems.map((item) => (
-          <li
-            key={item.id}
-            className={activeSection === item.id ? styles.active : ""}
-          >
-            <a
-              href={`#${item.id}`}
-              onClick={(e) => handleNavItemClick(e, item.id)}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      <div className={styles.emailButton}>
-        <a
-          href="#home"
+      <div className={`${styles.emailButton} ${contactActive ? styles.emailActive : ''}`}>
+        <Link
+          href={pathname === '/' ? `#${SECTION_IDS.CONTACT}` : '/#contact'}
           onClick={handleContactClick}
           aria-label="Contact via email"
         >
           <img src="/icons/email.svg" alt="Email" width="24" height="24" />
-        </a>
+        </Link>
       </div>
-    </nav>
+      </nav>
+    </>
   );
 });
+
+Navbar.displayName = 'Navbar';

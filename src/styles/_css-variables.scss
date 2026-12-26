@@ -1,0 +1,152 @@
+/**
+ * Centralized CSS Custom Properties
+ * Visible in Chrome DevTools. Use var(--name) in components.
+ * SCSS $variables map to these for consistency.
+ */
+:root {
+  /* Typography */
+  --font-display: 'BR Sonoma', sans-serif;
+  --font-body: 'BR Sonoma', sans-serif;
+
+  /* Primary */
+  --color-primary: #312e81;
+  --color-primary-dark: #152a45;
+  --color-primary-light: #2e2b8c;
+  --color-primary-muted: rgba(30, 58, 95, 0.3);
+  --color-primary-glow: rgba(99, 102, 241, 0.2);
+
+  /* Accent */
+  --color-accent-pink: #a78bfa;
+  --color-accent-pink-light: #c4b5fd;
+  --color-accent-pink-muted: rgba(167, 139, 250, 0.2);
+  --color-accent-warm: #a78bfa;
+  --color-accent-cool: #818cf8;
+
+  /* Surfaces */
+  --color-bg-base: #0f172a;
+  --color-bg-base-92: rgba(15, 23, 42, 0.92);
+  --color-bg-elevated: #1e293b;
+  --color-bg-card: #11182b;
+  --color-bg-card-dark: #0f1628;
+  --color-bg-card-hover: #334155;
+  --color-bg-glass: rgba(30, 41, 59, 0.95);
+  --color-bg-light: rgba(0, 0, 0, 0.6);
+  --color-bg-light-warm: #334155;
+
+  /* Text */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-heading: #ffffff;
+
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-subtle: rgba(255, 255, 255, 0.06);
+
+  /* Semantic */
+  --color-error: #ef4444;
+  --color-error-muted: rgba(239, 68, 68, 0.15);
+  --color-error-border: rgba(248, 113, 113, 0.35);
+  --color-error-overlay-bg: rgba(248, 113, 113, 0.15);
+  --color-error-overlay-shadow: rgba(248, 113, 113, 0.1);
+  --color-error-text: #fca5a5;
+  --color-success: #f87171;
+  --color-success-text: #86efac;
+
+  /* Overlays */
+  --color-bg-base-60: rgba(15, 23, 42, 0.6);
+  --color-bg-base-88: rgba(15, 23, 42, 0.88);
+  --color-bg-base-96: rgba(15, 23, 42, 0.96);
+  --color-bg-base-98: rgba(15, 23, 42, 0.98);
+  --color-bg-input: rgba(17, 24, 43, 0.85);
+  --color-bg-input-focus: rgba(10, 15, 30, 0.95);
+  --color-bg-card-gradient-start: rgba(17, 24, 43, 0.9);
+  --color-bg-card-gradient-end: rgba(30, 41, 59, 0.6);
+
+  /* Surface overlays */
+  --color-surface-faint: rgba(255, 255, 255, 0.02);
+  --color-surface-subtle: rgba(255, 255, 255, 0.04);
+  --color-surface-muted: rgba(255, 255, 255, 0.05);
+  --color-surface-hover: rgba(255, 255, 255, 0.08);
+  --color-surface-active: rgba(255, 255, 255, 0.1);
+  --color-surface-emphasis: rgba(255, 255, 255, 0.12);
+  --color-surface-dot: rgba(255, 255, 255, 0.4);
+  --color-surface-shimmer: rgba(255, 255, 255, 0.3);
+  --color-surface-grid: rgba(255, 255, 255, 0.04);
+
+  /* Accent alpha */
+  --color-accent-border-subtle: rgba(167, 139, 250, 0.12);
+  --color-accent-border-hover: rgba(167, 139, 250, 0.18);
+  --color-accent-border: rgba(167, 139, 250, 0.25);
+  --color-accent-border-medium: rgba(167, 139, 250, 0.3);
+  --color-accent-border-strong: rgba(167, 139, 250, 0.35);
+  --color-accent-border-focus: rgba(167, 139, 250, 0.4);
+  --color-accent-border-focus-strong: rgba(167, 139, 250, 0.55);
+  --color-accent-surface: rgba(167, 139, 250, 0.08);
+  --color-accent-surface-hover: rgba(167, 139, 250, 0.06);
+  --color-accent-surface-strong: rgba(167, 139, 250, 0.12);
+  --color-accent-glow-soft: rgba(167, 139, 250, 0.15);
+  --color-accent-glow: rgba(167, 139, 250, 0.2);
+  --color-accent-glow-strong: rgba(167, 139, 250, 0.4);
+  --color-accent-gradient-end: rgba(167, 139, 250, 0.5);
+  --color-accent-ring-subtle: rgba(167, 139, 250, 0.08);
+  --color-accent-ring: rgba(167, 139, 250, 0.12);
+  --color-accent-text-glow: rgba(167, 139, 250, 0.12);
+
+  --color-primary-indigo-soft: rgba(99, 102, 241, 0.06);
+  --color-primary-border: rgba(99, 102, 241, 0.4);
+
+  /* Gradient stops */
+  --color-gradient-mid: #1e1b4b;
+  --color-gradient-end: #4c1d95;
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-card-hover: 0 8px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(167, 139, 250, 0.2);
+  --shadow-card-elevated: 0 16px 48px rgba(0, 0, 0, 0.4);
+  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-button-hover: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-glow-primary: 0 0 40px rgba(167, 139, 250, 0.15);
+  --shadow-toast: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --shadow-navbar: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-modal-sheet: 0 -10px 40px rgba(0, 0, 0, 0.3);
+  --shadow-admin-bar: 0 4px 24px rgba(0, 0, 0, 0.25);
+  --shadow-card-soft: 0 4px 20px rgba(0, 0, 0, 0.2);
+  --shadow-card-medium: 0 4px 24px rgba(0, 0, 0, 0.25);
+  --shadow-focus-ring: inset 0 0 0 1px rgba(167, 139, 250, 0.35);
+  --shadow-navbar-accent: 0 4px 24px -4px rgba(167, 139, 250, 0.12);
+  --shadow-glow-accent: 0 0 20px rgba(167, 139, 250, 0.2);
+  --shadow-glow-accent-strong: 0 0 24px rgba(167, 139, 250, 0.15);
+  --shadow-glow-accent-text: 0 0 32px rgba(167, 139, 250, 0.4);
+  --shadow-glow-accent-hero: 0 0 60px rgba(167, 139, 250, 0.15);
+  --shadow-button-soft: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  --spacing-3xl: 4rem;
+  --spacing-4xl: 6rem;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 32px;
+
+  /* Motion */
+  --transition-speed: 0.3s;
+  --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-elegant: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* Z-index scale */
+  --z-dropdown: 100;
+  --z-modal: 200;
+  --z-modal-backdrop: 199;
+  --z-navbar: 50;
+}

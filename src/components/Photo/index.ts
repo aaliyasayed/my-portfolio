@@ -1,1 +1,1 @@
-export { default } from './Photo'; 
+export { Photo } from './photo';

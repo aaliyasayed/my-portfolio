@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import styles from './Tags.module.scss';
+import styles from './tags.module.scss';
 
 // For single tag
 interface TagProps {

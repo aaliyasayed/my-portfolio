@@ -1,35 +1,36 @@
 @use "sass:color";
 @use "../../styles/variables" as vars;
 
-// Tag styles
 .tag {
   display: inline-block;
-  padding: 4px 15px;
-  border-radius: 20px;
-  font-size: 12px;
-  background-color: vars.$primary-color;
-  color: vars.$light-text;
+  padding: 0.25rem 0.875rem;
+  border-radius: vars.$border-radius-full;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: vars.$accent-pink-muted;
+  color: vars.$accent-pink;
+  border: 1px solid vars.$accent-border-subtle;
 
   &.default {
-    padding: 2px 8px;
-    font-size: 12px;
+    padding: 0.2rem 0.625rem;
+    font-size: 0.6875rem;
   }
   
   &.large {
-    padding: 4px 12px;
-    font-size: 14px;
+    padding: 0.35rem 1rem;
+    font-size: 0.8125rem;
   }
 
   &.secondary {
-    background-color: vars.$secondary-color-dark;
-    color: vars.$dark-text;
+    background: vars.$surface-hover;
+    color: vars.$text-secondary;
+    border-color: vars.$border-color;
   }
 }
 
-// Tag list styles
 .tagList {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-} 
+  gap: vars.$spacing-sm;
+  margin-top: vars.$spacing-md;
+}

@@ -1,0 +1,16 @@
+@use 'variables' as vars;
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px vars.$accent-pink-muted;
+  }
+}
+
+@mixin focus-ring-border {
+  &:focus-visible {
+    outline: none;
+    border-color: vars.$accent-pink;
+    box-shadow: 0 0 0 3px vars.$accent-pink-muted;
+  }
+}

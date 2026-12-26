@@ -1,0 +1,205 @@
+@use "../../styles/variables" as vars;
+@use "../../styles/focus-ring" as focus;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: vars.$bg-base-60;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: vars.$spacing-xl;
+  animation: fadeIn 0.3s ease-out;
+
+  @media (max-width: vars.$breakpoint-md) {
+    padding: 0;
+    align-items: flex-end;
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.modal {
+  position: relative;
+  background: linear-gradient(135deg, vars.$bg-card 0%, vars.$bg-card-dark 100%);
+  border-radius: vars.$border-radius-lg;
+  border: 1px solid vars.$border-color;
+  box-shadow: vars.$card-shadow;
+  padding: 0;
+  max-width: 928px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.4s vars.$transition-elegant;
+
+  @media (max-width: vars.$breakpoint-md) {
+    max-width: none;
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: vars.$border-radius-lg vars.$border-radius-lg 0 0;
+    border-bottom: none;
+    box-shadow: vars.$shadow-modal-sheet;
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modalHeader {
+  padding: vars.$spacing-lg;
+  border-bottom: 1px solid vars.$border-color-subtle;
+  position: relative;
+}
+
+.modalHeaderMinimal {
+  position: absolute;
+  top: vars.$spacing-md;
+  right: vars.$spacing-md;
+  z-index: 1;
+}
+
+.modalNoTitle .content {
+  padding-top: calc(#{vars.$spacing-xl} + 36px);
+}
+
+.closeButton {
+  position: absolute;
+  top: vars.$spacing-md;
+  right: vars.$spacing-md;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0;
+  background: vars.$surface-muted;
+  border: 1px solid vars.$surface-hover;
+  border-radius: vars.$border-radius;
+  color: vars.$text-muted;
+  cursor: pointer;
+  transition: all vars.$transition-speed ease;
+
+  &:hover {
+    color: vars.$text-primary;
+    background: vars.$surface-active;
+    border-color: vars.$accent-pink;
+  }
+
+  @include focus.focus-ring-border;
+}
+
+.modalHeaderBody {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: vars.$spacing-lg;
+
+  @media (max-width: vars.$breakpoint-md) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: vars.$spacing-sm;
+    padding-right: calc(36px + vars.$spacing-sm);
+  }
+}
+
+.modalHeaderMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.headerContent {
+  margin-top: vars.$spacing-xs;
+}
+
+.headerAside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  padding-top: calc(36px + vars.$spacing-xs);
+  gap: vars.$spacing-xs;
+
+  @media (max-width: vars.$breakpoint-md) {
+    align-items: flex-start;
+    padding-top: 0;
+    width: 100%;
+  }
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: vars.$heading-color;
+  margin: 0;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  word-break: break-word;
+
+  @media (max-width: vars.$breakpoint-md) {
+    font-size: 1.125rem;
+    display: block;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 32px;
+    height: 2px;
+    background: linear-gradient(90deg, vars.$accent-pink, transparent);
+    border-radius: 2px;
+  }
+}
+
+.content {
+  color: vars.$text-secondary;
+  line-height: 1.6;
+  padding: vars.$spacing-lg;
+  overflow-y: auto;
+  flex: 1;
+
+  @media (max-width: vars.$breakpoint-md) {
+    padding: vars.$spacing-lg vars.$spacing-lg vars.$spacing-xl;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideUpMobile {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,10 +1,10 @@
-import styles from './Button.module.scss'
+import styles from './button.module.scss'
 import { ButtonHTMLAttributes, AnchorHTMLAttributes, ReactNode } from 'react';
 
 type ButtonBaseProps = {
   children: ReactNode;
   variant?: 'primary' | 'secondary' | 'link';
-  size?: 'medium' | 'small';
+  size?: 'medium' | 'small' | 'large' | 'compact';
   className?: string;
 };
 
@@ -32,7 +32,7 @@ export function Button({
   
   if (href) {
     return (
-      <a 
+      <a
         className={buttonClassName} 
         href={href}
         {...(props as Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'className'>)}

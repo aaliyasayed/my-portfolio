@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 import classNames from 'classnames';
-import styles from './Section.module.scss';
-import { Background as BackgroundType } from '../../context/types';
-import { Background } from '../Background';
+import styles from './section.module.scss';
+import { isBackgroundActive, type Background as BackgroundType } from '@/lib/types';
+import { BackgroundSection } from '../background-section';
 
 interface SectionProps {
   className?: string;
@@ -15,47 +15,51 @@ interface SectionProps {
   children: ReactNode;
 }
 
-export const Section = ({ 
-  className, 
-  id, 
-  highlighted = false, 
+export const Section = ({
+  className,
+  id,
+  highlighted = false,
   title,
   subtitle,
   titleAlign = 'center',
   background,
-  children 
+  children,
 }: SectionProps) => {
   return (
-    <section 
-      id={id} 
+    <section
+      id={id}
       className={classNames(
         styles.section,
         { [styles.sectionHighlighted]: highlighted },
-        className
+        className,
       )}
     >
-      {background && (
-        <Background background={background} />
-      )}
+      {isBackgroundActive(background) && <BackgroundSection background={background!} />}
+      {highlighted && <div className={styles.highlightLayer} aria-hidden />}
       <div className={styles.sectionInner}>
         {(title || subtitle) && (
-          <div className={classNames(
-            styles.sectionTitle,
-            styles[`sectionTitle${titleAlign.charAt(0).toUpperCase() + titleAlign.slice(1)}`]
-          )}>
+          <div
+            className={classNames(
+              styles.sectionTitle,
+              styles[`sectionTitle${titleAlign.charAt(0).toUpperCase() + titleAlign.slice(1)}`],
+            )}
+          >
             <div className={styles.sectionTitleContainer}>
-              {title && <h2 className={classNames(
-                styles.sectionHeading,
-                { [styles.sectionHeadingHighlighted]: highlighted }
-              )}>{title}</h2>}
+              {title && (
+                <h2
+                  className={classNames(styles.sectionHeading, {
+                    [styles.sectionHeadingHighlighted]: highlighted,
+                  })}
+                >
+                  {title}
+                </h2>
+              )}
               {subtitle && <h3 className={styles.sectionSubheading}>{subtitle}</h3>}
             </div>
-            <div className={styles.sectionDivider}></div>
+            <div className={styles.sectionDivider} />
           </div>
         )}
-        <div className={styles.sectionContent}>
-          {children}
-        </div>
+        <div className={styles.sectionContent}>{children}</div>
       </div>
     </section>
   );
