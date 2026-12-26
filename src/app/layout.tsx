@@ -7,6 +7,8 @@ import '@/styles/global.scss';
 const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 const UMAMI_HOST = process.env.NEXT_PUBLIC_UMAMI_HOST;
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata(): Promise<Metadata> {
   const portfolio = await getPortfolio();
   return buildMetadataFromPortfolio(portfolio.meta);
