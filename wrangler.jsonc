@@ -1,0 +1,42 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "aliya-sayed-portfolio-app",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-05-01",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		"NEXT_PUBLIC_SITE_URL": "https://aliya-sayed.example.com"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "aliya-sayed-portfolio-db",
+			"database_id": "8a429e51-6281-4fae-96b9-bb5f24c5b707",
+			"migrations_dir": "migrations"
+			// Local SQLite in `next dev` (no wrangler login). Set "remote": true to hit production D1.
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "aliya-sayed-portfolio-media"
+			// Local R2 simulation in `next dev`. Set "remote": true for the production bucket.
+		}
+	]
+	// Secrets (set via `wrangler secret put`):
+	//   BREVO_API_KEY
+	//   CONTACT_RECIPIENT_EMAIL
+	//   CONTACT_SENDER_EMAIL
+	//   AUTH_SECRET
+	//   R2_PUBLIC_BASE_URL
+}
