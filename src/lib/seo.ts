@@ -17,10 +17,7 @@ const OG_TYPES = new Set([
 ]);
 
 export function getSiteUrl(): string {
-  const url = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!url) {
-    throw new Error('NEXT_PUBLIC_SITE_URL is not configured.');
-  }
+  const url = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://aaliyasayed.com';
   return url.replace(/\/$/, '');
 }
 

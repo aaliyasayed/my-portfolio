@@ -9,7 +9,8 @@ function readWranglerPublicVars(): Record<string, string> {
     const raw = fs.readFileSync(configPath, 'utf8');
     const withoutComments = raw
       .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/^\s*\/\/.*$/gm, '');
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace(/,\s*([}\]])/g, '$1');
     const config = JSON.parse(withoutComments) as { vars?: Record<string, string> };
     return config.vars ?? {};
   } catch {
@@ -23,9 +24,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   env: {
     NEXT_PUBLIC_SITE_URL:
-      process.env.NEXT_PUBLIC_SITE_URL ?? wranglerVars.NEXT_PUBLIC_SITE_URL ?? '',
+      process.env.NEXT_PUBLIC_SITE_URL || wranglerVars.NEXT_PUBLIC_SITE_URL || '',
     NEXT_PUBLIC_UMAMI_WEBSITE_ID:
-      process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? wranglerVars.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? '',
+      process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || wranglerVars.NEXT_PUBLIC_UMAMI_WEBSITE_ID || '',
   },
 };
 
