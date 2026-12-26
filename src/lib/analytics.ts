@@ -1,5 +1,3 @@
-// Umami tracking utility functions
-
 declare global {
   interface Window {
     umami?: {
@@ -8,16 +6,19 @@ declare global {
   }
 }
 
-export const trackEvent = (eventName: string, eventData?: Record<string, string | number | boolean>) => {
+function trackEvent(
+  eventName: string,
+  eventData?: Record<string, string | number | boolean>
+): void {
   if (typeof window !== 'undefined' && window.umami) {
     window.umami.track(eventName, eventData);
   }
-};
+}
 
-export const trackClick = (elementName: string, elementType: string = 'button') => {
+export function trackClick(elementName: string, elementType = 'button'): void {
   trackEvent('click', {
     element: elementName,
     type: elementType,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
-}; 
+}

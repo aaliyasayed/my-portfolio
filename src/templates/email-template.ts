@@ -42,7 +42,6 @@ export const generateEmailTemplate = (data: EmailTemplateData): string => {
               font-size: 28px;
               font-weight: 600;
               margin: 0;
-              letter-spacing: -0.5px;
             ">New Contact Form Submission</h1>
             <p style="
               color: #6b7280;
@@ -63,7 +62,6 @@ export const generateEmailTemplate = (data: EmailTemplateData): string => {
               font-size: 18px;
               font-weight: 600;
               margin: 0 0 16px;
-              letter-spacing: -0.3px;
             ">Contact Details</h2>
             
             <table style="width: 100%; border-collapse: collapse;">
@@ -105,7 +103,6 @@ export const generateEmailTemplate = (data: EmailTemplateData): string => {
               font-size: 18px;
               font-weight: 600;
               margin: 0 0 16px;
-              letter-spacing: -0.3px;
             ">Message</h2>
             <div style="
               background-color: #f9fafb;
