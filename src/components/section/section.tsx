@@ -12,6 +12,7 @@ interface SectionProps {
   subtitle?: string;
   titleAlign?: 'left' | 'center' | 'right';
   background?: BackgroundType;
+  priorityBackground?: boolean;
   children: ReactNode;
 }
 
@@ -23,6 +24,7 @@ export const Section = ({
   subtitle,
   titleAlign = 'center',
   background,
+  priorityBackground = false,
   children,
 }: SectionProps) => {
   return (
@@ -34,7 +36,9 @@ export const Section = ({
         className,
       )}
     >
-      {isBackgroundActive(background) && <BackgroundSection background={background!} />}
+      {isBackgroundActive(background) && (
+        <BackgroundSection background={background!} priority={priorityBackground} />
+      )}
       {highlighted && <div className={styles.highlightLayer} aria-hidden />}
       <div className={styles.sectionInner}>
         {(title || subtitle) && (

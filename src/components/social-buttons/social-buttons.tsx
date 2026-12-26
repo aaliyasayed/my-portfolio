@@ -49,10 +49,13 @@ const SocialIcon = ({
       onClick={handleClick}
       aria-label={`${label} (opens in new tab)`}
     >
-      <img 
-        src={platformIcons[platform]} 
-        alt="" 
+      <img
+        src={platformIcons[platform]}
+        alt=""
         aria-hidden
+        width={20}
+        height={20}
+        decoding="async"
         className={styles.icon}
       />
     </a>
@@ -98,7 +101,7 @@ export function SocialButtons({
           onClick={handleWhatsAppClick}
           aria-label="WhatsApp (opens in new tab)"
         >
-          <img src="/icons/whatsapp.svg" alt="WhatsApp" className={styles.icon} />
+          <img src="/icons/whatsapp.svg" alt="" aria-hidden="true" width={20} height={20} decoding="async" className={styles.icon} />
           <span>WhatsApp</span>
         </Button>
       )}

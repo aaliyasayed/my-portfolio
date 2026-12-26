@@ -39,6 +39,7 @@ export function ParticlesCanvas({
 
   useEffect(() => {
     if (!enabled) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -49,11 +50,30 @@ export function ParticlesCanvas({
     const host = canvas.parentElement;
     if (!host) return;
 
+    // Pre-render a single reusable radial glow sprite to avoid per-frame gradient allocations.
+    const spriteSize = 32;
+    const sprite = document.createElement('canvas');
+    sprite.width = spriteSize;
+    sprite.height = spriteSize;
+    const spriteCtx = sprite.getContext('2d');
+    if (spriteCtx) {
+      const half = spriteSize / 2;
+      const gradient = spriteCtx.createRadialGradient(half, half, 0, half, half, half);
+      gradient.addColorStop(0, 'rgba(196, 181, 253, 1)');
+      gradient.addColorStop(0.5, 'rgba(167, 139, 250, 0.4)');
+      gradient.addColorStop(1, 'rgba(129, 140, 248, 0)');
+      spriteCtx.fillStyle = gradient;
+      spriteCtx.beginPath();
+      spriteCtx.arc(half, half, half * 0.55, 0, Math.PI * 2);
+      spriteCtx.fill();
+    }
+
     const config = DENSITY[density] ?? DENSITY.medium;
     let frame = 0;
     let particles: Particle[] = [];
     let width = 0;
     let height = 0;
+    let running = !document.hidden;
 
     const buildParticles = () => {
       const area = width * height;
@@ -85,14 +105,9 @@ export function ParticlesCanvas({
     };
 
     const drawParticle = (x: number, y: number, p: Particle) => {
-      const gradient = ctx.createRadialGradient(x, y, 0, x, y, p.radius * 4);
-      gradient.addColorStop(0, `rgba(196, 181, 253, ${p.alpha})`);
-      gradient.addColorStop(0.5, `rgba(167, 139, 250, ${p.alpha * 0.4})`);
-      gradient.addColorStop(1, 'rgba(129, 140, 248, 0)');
-      ctx.beginPath();
-      ctx.fillStyle = gradient;
-      ctx.arc(x, y, p.radius * 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      const size = p.radius * 8;
+      ctx.globalAlpha = p.alpha;
+      ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
     };
 
     const drawLinks = (positions: { x: number; y: number; alpha: number }[]) => {
@@ -115,6 +130,7 @@ export function ParticlesCanvas({
     };
 
     const draw = () => {
+      if (!running) return;
       ctx.clearRect(0, 0, width, height);
       const parallaxY = scrollShift * 0.35;
       const positions: { x: number; y: number; alpha: number }[] = [];
@@ -137,19 +153,35 @@ export function ParticlesCanvas({
       for (let i = 0; i < particles.length; i++) {
         drawParticle(positions[i].x, positions[i].y, particles[i]);
       }
+      ctx.globalAlpha = 1;
 
       frame = requestAnimationFrame(draw);
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        running = false;
+        cancelAnimationFrame(frame);
+      } else {
+        running = true;
+        frame = requestAnimationFrame(draw);
+      }
+    };
+
     resize();
-    draw();
+    if (running) {
+      draw();
+    }
 
     const observer = new ResizeObserver(resize);
     observer.observe(host);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      running = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [enabled, density, scrollShift]);
 

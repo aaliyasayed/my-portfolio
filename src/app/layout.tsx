@@ -17,7 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
 };
 
@@ -28,7 +27,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang}>
       <head>
+        <link rel="preconnect" href="https://assets.aaliyasayed.com" crossOrigin="" />
         <link rel="preconnect" href="https://fonts.cdnfonts.com" crossOrigin="" />
+        <link rel="dns-prefetch" href="https://fonts.cdnfonts.com" />
         <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/br-sonoma" />
       </head>
       <body style={{ fontFamily: "'BR Sonoma', sans-serif" }}>

@@ -33,6 +33,10 @@ export function CompanyLogo({ logoUrl, company, className = '' }: CompanyLogoPro
       <img
         src={logoUrl}
         alt=""
+        width={32}
+        height={32}
+        loading="lazy"
+        decoding="async"
         onError={() => setHasError(true)}
       />
     </div>

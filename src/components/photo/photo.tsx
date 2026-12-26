@@ -9,10 +9,12 @@ export const Photo: React.FC<PhotoProps> = ({ customImage }) => {
   return (
     <div className={styles.container}>
       {customImage && (
-        <img 
-          src={customImage} 
-          alt="Profile" 
-          className={`${styles.image} ${styles.customImage}`} 
+        <img
+          src={customImage}
+          alt="Profile"
+          loading="lazy"
+          decoding="async"
+          className={`${styles.image} ${styles.customImage}`}
         />
       )}
     </div>

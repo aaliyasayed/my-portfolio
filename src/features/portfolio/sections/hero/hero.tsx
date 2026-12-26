@@ -41,7 +41,7 @@ export const Hero = ({ hero, about }: HeroProps) => {
   };
 
   return (
-    <Section id={SECTION_IDS.HOME} background={hero.background} highlighted={!!hero.highlighted} className={styles.hero}>
+    <Section id={SECTION_IDS.HOME} background={hero.background} priorityBackground highlighted={!!hero.highlighted} className={styles.hero}>
       <div className={styles.heroLayout}>
         <div className={styles.heroMain}>
           <div className={styles.heroContent}>
