@@ -9,7 +9,8 @@
     "dev": "nodemon --watch src --ext ts,tsx --exec \"next dev\"",
     "dev:3001": "nodemon --watch src --ext ts,tsx --exec \"next dev -p 3001\"",
     "db:migrate:local": "wrangler d1 migrations apply aliya-sayed-portfolio-db --local",
-    "build": "npm run cf-typegen && next build",
+    "build:next": "npm run cf-typegen && next build",
+    "build": "opennextjs-cloudflare build",
     "start": "next start",
     "lint": "eslint .",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
@@ -39,6 +40,6 @@
     "nodemon": "^3.1.14",
     "sass": "^1.87.0",
     "typescript": "~5.7.2",
-    "wrangler": "^4.93.0"
+    "wrangler": "^4.177.0"
   }
 }

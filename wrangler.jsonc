@@ -15,7 +15,7 @@
 		"enabled": true
 	},
 	"vars": {
-		"NEXT_PUBLIC_SITE_URL": "https://aliya-sayed.example.com"
+		"NEXT_PUBLIC_SITE_URL": "https://aaliyasayed.com"
 	},
 	"d1_databases": [
 		{
@@ -32,7 +32,13 @@
 			"bucket_name": "aliya-sayed-portfolio-media"
 			// Local R2 simulation in `next dev`. Set "remote": true for the production bucket.
 		}
-	]
+	],
+	"previews": {
+		"vars": {
+			"NEXT_PUBLIC_SITE_URL": "https://staging.aaliyasayed.com"
+		}
+		// Add staging d1_databases and r2_buckets here once created so Previews do not write to production data.
+	}
 	// Secrets (set via `wrangler secret put`):
 	//   BREVO_API_KEY
 	//   CONTACT_RECIPIENT_EMAIL
