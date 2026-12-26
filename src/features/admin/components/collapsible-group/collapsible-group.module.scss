@@ -1,0 +1,96 @@
+@use '../../../../styles/variables' as vars;
+@use '../../styles/admin-mixins' as admin;
+
+.collapsible {
+  overflow: hidden;
+}
+
+.collapsibleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: vars.$spacing-md;
+  padding: vars.$spacing-lg vars.$spacing-xl;
+  border-bottom: 1px solid transparent;
+}
+
+.collapsibleActions {
+  display: inline-flex;
+  align-items: center;
+  gap: vars.$spacing-sm;
+  flex-shrink: 0;
+}
+
+.collapsible:has(.collapsibleBodyOpen) .collapsibleHeader {
+  border-bottom-color: vars.$border-color-subtle;
+}
+
+.collapsibleTrigger {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: vars.$spacing-md;
+  padding: 0;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+
+  &:hover {
+    transform: none;
+    box-shadow: none;
+    background: transparent;
+  }
+}
+
+.collapsibleChevron {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid vars.$text-muted;
+  border-bottom: 2px solid vars.$text-muted;
+  transform: rotate(-45deg);
+  transition: transform vars.$transition-speed vars.$transition-smooth;
+}
+
+.collapsibleChevronOpen {
+  transform: rotate(45deg);
+}
+
+.collapsibleTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.collapsibleTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: vars.$text-primary;
+}
+
+.collapsibleSummary {
+  font-size: 0.875rem;
+  color: vars.$text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.collapsibleBody {
+  display: none;
+}
+
+.collapsibleBodyOpen {
+  display: block;
+}
+
+.collapsibleInner {
+  @include admin.admin-field-grid(2);
+  padding: vars.$spacing-xl;
+}

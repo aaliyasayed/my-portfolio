@@ -1,0 +1,62 @@
+@use '../../../styles/variables' as vars;
+
+.shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: vars.$text-primary;
+}
+
+.loginWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: vars.$spacing-xl;
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacing-xl;
+}
+
+.loginTitle {
+  margin: 0;
+  font-family: vars.$font-display;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: vars.$text-primary;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: vars.$text-muted;
+}
+
+.loadingWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+}
+
+.alert {
+  padding: vars.$spacing-md vars.$spacing-lg;
+  border-radius: vars.$border-radius;
+  font-size: 0.9375rem;
+  margin-bottom: vars.$spacing-lg;
+}
+
+.alertError {
+  background: vars.$color-error-muted;
+  color: vars.$color-error-text;
+  border: 1px solid vars.$color-error-border;
+}

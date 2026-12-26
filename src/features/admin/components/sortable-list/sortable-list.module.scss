@@ -1,0 +1,111 @@
+@use '../../../../styles/variables' as vars;
+@use '../../styles/admin-mixins' as admin;
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.listGrouped {
+  gap: 0;
+  overflow: hidden;
+  @include admin.admin-control-shell;
+}
+
+.itemDragging {
+  opacity: 1;
+  z-index: 2;
+
+  [data-admin-sortable-row] {
+    background: vars.$surface-hover;
+    box-shadow: inset 0 0 0 1px vars.$accent-border-subtle;
+  }
+}
+
+.itemGrouped {
+  border-bottom: 1px solid vars.$border-color-subtle;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  @include admin.admin-icon-control-size;
+  border: 1px solid vars.$border-color;
+  border-radius: vars.$border-radius;
+  background: vars.$surface-faint;
+  color: vars.$text-muted;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    color vars.$transition-speed vars.$transition-smooth,
+    background vars.$transition-speed vars.$transition-smooth,
+    border-color vars.$transition-speed vars.$transition-smooth;
+
+  &:hover {
+    color: vars.$text-primary;
+    border-color: vars.$accent-pink;
+    background: vars.$accent-pink-muted;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: none;
+    @include admin.admin-control-focus;
+  }
+}
+
+.dragIcon {
+  display: block;
+  opacity: 0.55;
+  transition: opacity vars.$transition-speed vars.$transition-smooth;
+}
+
+.dragHandleGrouped {
+  @include admin.admin-list-row-action;
+  width: auto;
+  min-width: calc(2.75rem * #{admin.$admin-compact} + #{vars.$spacing-md});
+  height: auto !important;
+  min-height: 100%;
+  border: none;
+  border-right: 1px solid vars.$border-color-subtle;
+  border-radius: 0;
+  cursor: grab;
+
+  .dragIcon {
+    opacity: 0.45;
+  }
+
+  &:hover {
+    border: none;
+    border-right: 1px solid vars.$border-color-subtle;
+    background: vars.$surface-hover;
+    color: vars.$text-secondary;
+
+    .dragIcon {
+      opacity: 0.85;
+    }
+  }
+
+  &:active {
+    cursor: grabbing;
+    background: vars.$surface-active;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border: none;
+    border-right: 1px solid vars.$border-color-subtle;
+    background: vars.$surface-hover;
+    box-shadow: inset 0 0 0 2px vars.$accent-pink-muted;
+  }
+}

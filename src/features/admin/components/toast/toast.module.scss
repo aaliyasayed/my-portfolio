@@ -1,0 +1,86 @@
+@use '../../../../styles/variables' as vars;
+
+.toast {
+  position: fixed;
+  top: calc(4.75rem + env(safe-area-inset-top, 0px));
+  right: vars.$spacing-xl;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  gap: vars.$spacing-md;
+  max-width: min(24rem, calc(100vw - 2 * #{vars.$spacing-xl}));
+  padding: vars.$spacing-md vars.$spacing-lg;
+  border-radius: vars.$border-radius;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  border: 1px solid vars.$border-color;
+  box-shadow: vars.$shadow-toast;
+  animation: toastSlideIn 0.3s vars.$transition-smooth both;
+
+  @media (max-width: vars.$breakpoint-sm) {
+    left: vars.$spacing-md;
+    right: vars.$spacing-md;
+    max-width: none;
+  }
+}
+
+.toastSuccess {
+  background: vars.$bg-base-96;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  .message {
+    color: vars.$color-success-text;
+  }
+}
+
+.toastError {
+  background: vars.$bg-base-96;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  .message {
+    color: vars.$color-error-text;
+  }
+}
+
+.message {
+  flex: 1;
+  margin: 0;
+}
+
+.dismiss {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.125rem -0.25rem 0 0;
+  padding: 0;
+  border: none;
+  border-radius: vars.$border-radius;
+  background: transparent;
+  color: vars.$text-muted;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background vars.$transition-speed ease;
+
+  &:hover {
+    color: vars.$text-primary;
+    background: vars.$surface-hover;
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + #{vars.$spacing-md}));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

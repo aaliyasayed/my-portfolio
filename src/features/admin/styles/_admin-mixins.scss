@@ -1,0 +1,52 @@
+@use '../../../styles/variables' as vars;
+
+$admin-compact: 0.675;
+$admin-input-padding-y: calc(0.875rem * #{$admin-compact});
+$admin-input-padding-x: calc(1rem * #{$admin-compact});
+$admin-input-min-height: calc(3rem * #{$admin-compact});
+$admin-btn-padding-x: calc(1rem * #{$admin-compact});
+
+@mixin admin-field-grid($columns: 2) {
+  display: grid;
+  grid-template-columns: repeat($columns, minmax(0, 1fr));
+  gap: vars.$spacing-lg;
+
+  @media (max-width: vars.$breakpoint-md) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/** Shared shell for inputs, editors, and grouped field lists. */
+@mixin admin-control-shell {
+  border: 1px solid vars.$border-color;
+  border-radius: vars.$border-radius;
+  background: vars.$bg-input;
+  transition:
+    border-color vars.$transition-speed vars.$transition-smooth,
+    box-shadow vars.$transition-speed vars.$transition-smooth;
+}
+
+@mixin admin-control-focus {
+  border-color: vars.$accent-border-focus-strong;
+  box-shadow: 0 0 0 3px vars.$accent-pink-muted;
+}
+
+@mixin admin-icon-control-size {
+  width: calc(2.75rem * #{$admin-compact});
+  height: calc(2.75rem * #{$admin-compact});
+}
+
+/** Side action column in grouped sortable rows (drag / delete). */
+@mixin admin-list-row-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  align-self: stretch;
+  padding: vars.$spacing-md;
+  color: vars.$text-muted;
+  background: transparent;
+  transition:
+    color vars.$transition-speed vars.$transition-smooth,
+    background vars.$transition-speed vars.$transition-smooth;
+}

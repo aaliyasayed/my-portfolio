@@ -1,0 +1,128 @@
+@use '../../../../styles/variables' as vars;
+@use '../../styles/admin-mixins' as admin;
+
+$admin-compact: admin.$admin-compact;
+$input-padding-y: calc(0.875rem * #{$admin-compact});
+$input-padding-x: calc(1rem * #{$admin-compact});
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacing-sm;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: vars.$text-secondary;
+}
+
+.editor {
+  overflow: hidden;
+  @include admin.admin-control-shell;
+
+  &:focus-within {
+    @include admin.admin-control-focus;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacing-xs;
+  padding: calc(#{vars.$spacing-sm} * #{$admin-compact}) calc(#{vars.$spacing-md} * #{$admin-compact});
+  border-bottom: 1px solid vars.$border-color-subtle;
+  background: vars.$bg-base-60;
+}
+
+.toolBtn {
+  min-width: auto;
+  padding: calc(0.35rem * #{$admin-compact}) calc(0.65rem * #{$admin-compact});
+  border: 1px solid vars.$border-color;
+  border-radius: vars.$border-radius;
+  background: vars.$surface-subtle;
+  color: vars.$text-secondary;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    transform: none;
+    color: vars.$text-primary;
+    border-color: vars.$accent-pink;
+    background: vars.$accent-pink-muted;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.toolBtnActive {
+  color: vars.$text-primary;
+  border-color: vars.$accent-pink;
+  background: vars.$accent-pink-muted;
+}
+
+.source {
+  display: block;
+  width: 100%;
+  min-height: 10rem;
+  padding: $input-padding-y $input-padding-x;
+  border: none;
+  border-radius: 0;
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: vars.$text-primary;
+  background: vars.$bg-input-focus;
+  resize: vertical;
+  outline: none;
+
+  &:focus {
+    box-shadow: vars.$shadow-focus-ring;
+  }
+}
+
+.editable {
+  padding: $input-padding-y $input-padding-x;
+  min-height: 10rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: vars.$text-primary;
+  outline: none;
+
+  &:empty::before {
+    content: 'Start typing…';
+    color: vars.$text-muted;
+  }
+
+  p {
+    margin: 0 0 0.75rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+  }
+
+  a {
+    color: vars.$accent-pink;
+    text-decoration: underline;
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: vars.$text-muted;
+  line-height: 1.5;
+}
