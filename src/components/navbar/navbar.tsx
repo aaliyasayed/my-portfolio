@@ -7,6 +7,7 @@ import styles from './navbar.module.scss';
 import { useNavigation } from '@/features/portfolio/context/navigation-context';
 import { useTracking } from '@/hooks/use-tracking';
 import { SECTION_IDS } from '@/constants';
+import { BrandMark } from '@/components/brand-mark/brand-mark';
 
 function isRouteHref(href: string): boolean {
   return href.startsWith('/');
@@ -123,11 +124,7 @@ export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) 
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Aliya Sayed home"
             >
-              <span className={styles.bars} aria-hidden="true">
-                <span className={styles.barCyan} />
-                <span className={styles.barPink} />
-                <span className={styles.barAmber} />
-              </span>
+              <BrandMark size={24} />
               <span className={styles.brandText}>aliya.sayed</span>
             </Link>
           </div>

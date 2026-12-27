@@ -128,6 +128,8 @@
 
   &:focus-within {
     border-color: rgba(255, 63, 160, 0.75);
+    box-shadow: var(--celer-shadow-ring, 0px 0px 0px 4px rgba(255, 63, 160, 0.25)),
+      0 20px 60px rgba(0, 0, 0, 0.72);
   }
 }
 
@@ -239,7 +241,7 @@
   &:hover {
     background: #ff5cb0;
     transform: translate3d(0, -1px, 0);
-    box-shadow: 0 8px 24px -8px rgba(255, 63, 160, 0.6);
+    box-shadow: var(--celer-shadow-glow, 0px 0px 24px rgba(255, 63, 160, 0.45));
   }
 
   @include focus.focus-ring;
@@ -306,7 +308,8 @@
   border: 1px solid rgba(255, 63, 160, 0.35);
   background: #121116;
   padding: 1.25rem;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--celer-shadow-inset, inset 0px 0px 0px 1px rgba(244, 243, 247, 0.1)),
+    var(--celer-shadow-xl, 0px 24px 48px -24px rgba(0, 0, 0, 0.45));
 }
 
 .answerTop {

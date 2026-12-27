@@ -3,7 +3,7 @@
 @mixin focus-ring {
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px vars.$accent-pink-muted;
+    box-shadow: var(--celer-shadow-ring, 0px 0px 0px 4px rgba(255, 63, 160, 0.25));
   }
 }
 
@@ -11,6 +11,6 @@
   &:focus-visible {
     outline: none;
     border-color: vars.$accent-pink;
-    box-shadow: 0 0 0 3px vars.$accent-pink-muted;
+    box-shadow: var(--celer-shadow-ring, 0px 0px 0px 4px rgba(255, 63, 160, 0.25));
   }
 }

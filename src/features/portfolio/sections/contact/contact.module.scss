@@ -248,7 +248,8 @@
 
   &:focus {
     outline: none;
-    border-color: #ff3fa0;
+    border-color: var(--celer-pink, #ff3fa0);
+    box-shadow: var(--celer-shadow-ring, 0px 0px 0px 4px rgba(255, 63, 160, 0.25));
   }
 
   &.inputError {
@@ -296,9 +297,9 @@
     box-shadow 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: #ff5cb0;
+    background: var(--celer-pink-hot, #ff5cb0);
     transform: translate3d(0, -1px, 0);
-    box-shadow: 0 8px 24px -8px rgba(255, 63, 160, 0.6);
+    box-shadow: var(--celer-shadow-glow, 0px 0px 24px rgba(255, 63, 160, 0.45));
   }
 
   &:disabled {
