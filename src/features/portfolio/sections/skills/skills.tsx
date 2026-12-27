@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, memo } from 'react';
+import { createPortal } from 'react-dom';
 import type { AboutItem, SkillsData } from '@/lib/types';
 import { BrandMark } from '@/components/brand-mark/brand-mark';
 import styles from './skills.module.scss';
@@ -33,25 +34,6 @@ const ORBIT_SKILLS: OrbitSkill[] = [
   { id: 'docker', name: 'Docker', note: 'Docker · Containerized dev environments & repeatable builds' },
   { id: 'playwright', name: 'Playwright', note: 'Playwright · End-to-end browser testing & visual verification' },
   { id: 'jest', name: 'Jest', note: 'Jest · Unit testing, TDD components & regression safety' },
-];
-
-const CHAOS_POS: Array<[number, number, number]> = [
-  [-515, -180, -16],
-  [-335, -222, 13],
-  [-120, -210, -10],
-  [115, -225, 14],
-  [340, -192, -12],
-  [520, -140, 10],
-  [540, 20, -15],
-  [455, 165, 12],
-  [265, 215, -9],
-  [45, 224, 15],
-  [-195, 212, -13],
-  [-410, 178, 11],
-  [-535, 62, -8],
-  [-505, -52, 17],
-  [-220, -98, -14],
-  [235, -92, 10],
 ];
 
 function SkillIcon({ id }: { id: string }) {
@@ -198,24 +180,49 @@ function SkillIcon({ id }: { id: string }) {
   }
 }
 
-function lerp(a: number, b: number, t: number) {
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-function easeOutCubic(t: number) {
-  return 1 - Math.pow(1 - t, 3);
+function smoothstep(t: number): number {
+  return t * t * (3 - 2 * t);
+}
+
+function sineInOut(p: number): number {
+  return 0.5 - 0.5 * Math.cos(Math.PI * p);
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function chaosHash(i: number, seed: number): number {
+  const x = Math.sin(12.9898 * i + 78.233 * seed) * 43758.5453;
+  return x - Math.floor(x);
 }
 
 export const Skills = memo(({ skills }: SkillsProps) => {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const lightBandRef = useRef<HTMLDivElement>(null);
+  const lightSheetRef = useRef<HTMLDivElement>(null);
+
   const tileRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const slotRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const portalRefs = useRef<Array<HTMLDivElement | null>>([]);
+
   const ringOuterRef = useRef<HTMLDivElement>(null);
   const ringInnerRef = useRef<HTMLDivElement>(null);
   const hubRef = useRef<HTMLDivElement>(null);
+  const readoutWrapRef = useRef<HTMLDivElement>(null);
   const chaosHeadingRef = useRef<HTMLDivElement>(null);
   const orbitHeadingRef = useRef<HTMLDivElement>(null);
 
@@ -228,100 +235,239 @@ export const Skills = memo(({ skills }: SkillsProps) => {
     [skills?.items],
   );
 
-  // Auto-cycle active spotlight every 2.6s when not hovered/focused
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Auto-cycle active spotlight every 2.4s when not hovered/focused
   useEffect(() => {
     if (isPaused || ORBIT_SKILLS.length <= 1) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % ORBIT_SKILLS.length);
-    }, 2600);
+    }, 2400);
     return () => window.clearInterval(id);
   }, [isPaused]);
 
-  // Zero-re-render rAF lerp-damped scroll choreography: Chaos (0) → Orbit (1)
+  // Unified passive rAF scroll choreography:
+  // 1) Dark sticky Chaos (0) → Orbit (1)
+  // 2) Light RisingSheet entry over #000
+  // 3) Cross-section Flying-Tile Portal Morph (Orbit → Light Dock Row)
   useEffect(() => {
     const trackEl = trackRef.current;
-    if (!trackEl) return;
+    const stageEl = stageRef.current;
+    const lightBand = lightBandRef.current;
+    const lightSheet = lightSheetRef.current;
+    if (!trackEl || !stageEl || !lightBand || !lightSheet) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
-    let targetP = reduced ? 1 : 0;
-    let displayP = reduced ? 1 : 0;
+    let orbitTarget = reduced ? 1 : 0;
+    let orbitDisplay = reduced ? 1 : 0;
+    let sheetTarget = reduced ? 1 : 0;
+    let sheetDisplay = reduced ? 1 : 0;
+    let flightTarget = 0;
+    let flightDisplay = 0;
 
-    const computeScrollTarget = () => {
-      if (window.innerWidth < 768) return 1;
-      const rect = trackEl.getBoundingClientRect();
-      const scrollable = Math.max(1, rect.height - window.innerHeight);
-      return Math.max(0, Math.min(1, -rect.top / scrollable));
-    };
-
-    const applyProgress = (rawP: number) => {
-      const p = Math.max(0, Math.min(1, rawP));
-      const e = easeOutCubic(p);
-      const winW = window.innerWidth;
-      const isMobile = winW < 768;
-      const stageH = stageRef.current?.clientHeight || (isMobile ? 410 : 620);
+    const applyOrbit = (p: number) => {
+      const stageW = stageEl.clientWidth || window.innerWidth;
+      const stageH = stageEl.clientHeight || Math.min(720, window.innerHeight - 104);
+      const isMobile = window.innerWidth < 768;
       const orbitRadius = isMobile
-        ? Math.round(Math.min(stageH * 0.39, winW * 0.39, 152))
-        : Math.round(Math.min(stageH * 0.43, winW * 0.36, 252));
-      const chaosScale = Math.min(1, Math.max(0.42, (winW - 96) / 1160));
-      const chaosScaleY = isMobile ? 0.65 : Math.min(1, Math.max(0.7, stageH / 520));
+        ? Math.round(Math.min(stageW * 0.39, stageH * 0.34, 152))
+        : Math.round(Math.min(stageW * 0.38, stageH * 0.33, 248));
+      const centerOffsetY = isMobile ? 24 : stageH * 0.08;
 
-      tileRefs.current.slice(0, ORBIT_SKILLS.length).forEach((el, i) => {
+      ORBIT_SKILLS.forEach((_, i) => {
+        const el = tileRefs.current[i];
         if (!el) return;
-        const [cx, cy, rot] = CHAOS_POS[i % CHAOS_POS.length];
-        const angle = (i / ORBIT_SKILLS.length) * Math.PI * 2 - Math.PI / 2;
-        const ox = Math.cos(angle) * orbitRadius;
-        const oy = Math.sin(angle) * orbitRadius;
 
-        const tx = lerp(cx * chaosScale, ox, e);
-        const ty = lerp(cy * chaosScaleY, oy, e);
-        const r = lerp(rot, 0, e);
-        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg)`;
+        const h1 = chaosHash(i, 1.3);
+        const h2 = chaosHash(i, 2.7);
+        const h3 = chaosHash(i, 4.1);
+        const h4 = chaosHash(i, 5.9);
+
+        // Push scattered tiles left/right so the center Chaos heading stays readable
+        const chaosX = (i % 2 ? 1 : -1) * (0.18 + 0.3 * h1) * stageW;
+        const chaosY = (-0.42 + 0.84 * h2) * stageH;
+        const chaosRot = (h3 - 0.5) * 36;
+        const chaosScale = 0.85 + 0.35 * h4;
+
+        const angle = (i / ORBIT_SKILLS.length) * Math.PI * 2 - Math.PI / 2;
+        const targetX = Math.cos(angle) * orbitRadius;
+        const targetY = centerOffsetY + Math.sin(angle) * orbitRadius;
+
+        const raw = clamp01((p - 0.12 - (i / ORBIT_SKILLS.length) * 0.45) / 0.35);
+        const u = smoothstep(raw);
+
+        const x = lerp(chaosX, targetX, u);
+        const y = lerp(chaosY, targetY, u);
+        const rot = chaosRot * (1 - u);
+        const scale = lerp(chaosScale, 1, u);
+
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
       });
 
+      const ringT = clamp01((p - 0.5) / 0.3);
       if (ringOuterRef.current) {
         const d = orbitRadius * 2;
         ringOuterRef.current.style.width = `${d}px`;
         ringOuterRef.current.style.height = `${d}px`;
-        ringOuterRef.current.style.opacity = e.toFixed(3);
-        ringOuterRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${lerp(0.84, 1, e).toFixed(3)})`;
+        ringOuterRef.current.style.opacity = ringT.toFixed(3);
+        ringOuterRef.current.style.transform = `translate3d(-50%, calc(-50% + ${centerOffsetY.toFixed(1)}px), 0) scale(${lerp(0.84, 1, ringT).toFixed(3)})`;
       }
 
       if (ringInnerRef.current) {
         const d = Math.round(orbitRadius * 1.26);
         ringInnerRef.current.style.width = `${d}px`;
         ringInnerRef.current.style.height = `${d}px`;
-        ringInnerRef.current.style.opacity = e.toFixed(3);
-        ringInnerRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${lerp(0.78, 1, e).toFixed(3)})`;
+        ringInnerRef.current.style.opacity = ringT.toFixed(3);
+        ringInnerRef.current.style.transform = `translate3d(-50%, calc(-50% + ${centerOffsetY.toFixed(1)}px), 0) scale(${lerp(0.78, 1, ringT).toFixed(3)})`;
       }
 
+      const hubT = clamp01((p - 0.6) / 0.2);
       if (hubRef.current) {
-        hubRef.current.style.opacity = lerp(0.32, 1, e).toFixed(3);
-        hubRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${lerp(0.78, 1, e).toFixed(3)})`;
+        hubRef.current.style.opacity = hubT.toFixed(3);
+        hubRef.current.style.transform = `translate3d(-50%, calc(-50% + ${centerOffsetY.toFixed(1)}px), 0) scale(${(0.8 + 0.2 * hubT).toFixed(3)})`;
       }
 
-      if (chaosHeadingRef.current && orbitHeadingRef.current) {
-        const chaosOp = Math.max(0, 1 - p * 2.1);
-        const orbitOp = Math.max(0, (p - 0.38) * 1.9);
-        chaosHeadingRef.current.style.opacity = Math.min(1, chaosOp).toFixed(3);
-        chaosHeadingRef.current.style.transform = `translate3d(0, ${(-p * 14).toFixed(1)}px, 0)`;
-        orbitHeadingRef.current.style.opacity = Math.min(1, orbitOp).toFixed(3);
-        orbitHeadingRef.current.style.transform = `translate3d(0, ${((1 - Math.min(1, orbitOp)) * 14).toFixed(1)}px, 0)`;
+      if (readoutWrapRef.current) {
+        readoutWrapRef.current.style.opacity = clamp01((p - 0.72) / 0.18).toFixed(3);
+      }
+
+      if (chaosHeadingRef.current) {
+        const chaosOp = 1 - clamp01((p - 0.3) / 0.15);
+        chaosHeadingRef.current.style.opacity = chaosOp.toFixed(3);
+        chaosHeadingRef.current.style.transform = `translate3d(0, ${(-clamp01((p - 0.25) / 0.25) * 18).toFixed(1)}px, 0)`;
+      }
+
+      if (orbitHeadingRef.current) {
+        const orbitOp = clamp01((p - 0.55) / 0.2);
+        orbitHeadingRef.current.style.opacity = orbitOp.toFixed(3);
+        orbitHeadingRef.current.style.transform = `translate3d(0, ${((1 - orbitOp) * 24).toFixed(1)}px, 0)`;
+      }
+    };
+
+    const applySheet = (p: number) => {
+      const eased = sineInOut(p);
+      const sx = 0.9 + 0.1 * eased;
+      const sy = (1 - eased) * 80;
+      const radius = (1 - eased) * 16;
+      lightSheet.style.transform = `translate3d(0, ${sy.toFixed(1)}px, 0) scaleX(${sx.toFixed(4)})`;
+      lightSheet.style.borderTopLeftRadius = `${radius.toFixed(1)}px`;
+      lightSheet.style.borderTopRightRadius = `${radius.toFixed(1)}px`;
+    };
+
+    const applyFlight = (t: number) => {
+      const active = !reduced && t > 0;
+      ORBIT_SKILLS.forEach((_, i) => {
+        const src = tileRefs.current[i];
+        const dst = slotRefs.current[i];
+        const clone = portalRefs.current[i];
+        if (!src || !dst) return;
+
+        if (reduced) {
+          src.style.visibility = 'visible';
+          dst.style.visibility = 'visible';
+          if (clone) clone.style.visibility = 'hidden';
+          return;
+        }
+
+        const r = clamp01((t - (i / ORBIT_SKILLS.length) * 0.3) / 0.7);
+        src.style.visibility = active ? 'hidden' : 'visible';
+        dst.style.visibility = r < 1 ? 'hidden' : 'visible';
+
+        if (!clone) return;
+        const flying = active && r < 1;
+        clone.style.visibility = flying ? 'visible' : 'hidden';
+
+        if (flying) {
+          const srcRect = src.getBoundingClientRect();
+          const dstRect = dst.getBoundingClientRect();
+          const u = easeInOutCubic(r);
+          const size = lerp(srcRect.width, dstRect.width, u);
+          const srcCx = srcRect.left + srcRect.width / 2;
+          const srcCy = srcRect.top + srcRect.height / 2;
+          const dstCx = dstRect.left + dstRect.width / 2;
+          const dstCy = dstRect.top + dstRect.height / 2;
+
+          // Cubic-eased X paired with linear Y produces the sweeping curved arc
+          const x = lerp(srcCx, dstCx, u) - size / 2;
+          const y = lerp(srcCy, dstCy, r) - size / 2;
+          const rot = Math.sin(Math.PI * r) * (i % 2 ? 14 : -14);
+          const day = clamp01((r - 0.25) / 0.5);
+
+          clone.style.width = `${size.toFixed(1)}px`;
+          clone.style.height = `${size.toFixed(1)}px`;
+          clone.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+          clone.style.setProperty('--day', day.toFixed(3));
+        }
+      });
+    };
+
+    const computeTargets = () => {
+      if (reduced) {
+        orbitTarget = 1;
+        sheetTarget = 1;
+        flightTarget = 0;
+        return;
+      }
+      const vh = window.innerHeight || 1;
+      const trackRect = trackEl.getBoundingClientRect();
+      const scrubDist = Math.max(1, 1.4 * vh);
+      orbitTarget = clamp01(-trackRect.top / scrubDist);
+
+      const bandRect = lightBand.getBoundingClientRect();
+      sheetTarget = clamp01((vh - bandRect.top) / Math.max(1, vh * 0.5));
+
+      const slot0 = slotRefs.current[0];
+      if (slot0) {
+        const slot0Rect = slot0.getBoundingClientRect();
+        const slot0Offset = slot0Rect.top + slot0Rect.height / 2 - bandRect.top;
+        const startTop = vh;
+        const endTop = vh * 0.42 - slot0Offset;
+        flightTarget = clamp01((startTop - bandRect.top) / Math.max(1, startTop - endTop));
+      } else {
+        flightTarget = 0;
       }
     };
 
     const tick = () => {
-      const diff = targetP - displayP;
-      if (Math.abs(diff) < 0.001) {
-        displayP = targetP;
-        applyProgress(displayP);
-        rafId = 0;
-        return;
+      let moving = false;
+
+      const oDiff = orbitTarget - orbitDisplay;
+      if (Math.abs(oDiff) >= 0.001) {
+        orbitDisplay += oDiff * 0.14;
+        moving = true;
+      } else {
+        orbitDisplay = orbitTarget;
       }
-      displayP += diff * 0.1;
-      applyProgress(displayP);
-      rafId = window.requestAnimationFrame(tick);
+
+      const sDiff = sheetTarget - sheetDisplay;
+      if (Math.abs(sDiff) >= 0.001) {
+        sheetDisplay += sDiff * 0.14;
+        moving = true;
+      } else {
+        sheetDisplay = sheetTarget;
+      }
+
+      const fDiff = flightTarget - flightDisplay;
+      if (Math.abs(fDiff) >= 0.0008) {
+        flightDisplay += fDiff * 0.18;
+        moving = true;
+      } else {
+        flightDisplay = flightTarget;
+      }
+
+      applyOrbit(orbitDisplay);
+      applySheet(sheetDisplay);
+      applyFlight(flightDisplay);
+
+      if (moving) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
     };
 
     const kick = () => {
@@ -331,19 +477,31 @@ export const Skills = memo(({ skills }: SkillsProps) => {
 
     const onScroll = () => {
       if (reduced) return;
-      targetP = computeScrollTarget();
+      computeTargets();
       kick();
     };
 
     const onResize = () => {
-      targetP = reduced ? 1 : computeScrollTarget();
-      displayP = targetP;
-      applyProgress(displayP);
+      computeTargets();
+      orbitDisplay = orbitTarget;
+      sheetDisplay = sheetTarget;
+      flightDisplay = flightTarget;
+      applyOrbit(orbitDisplay);
+      applySheet(sheetDisplay);
+      applyFlight(flightDisplay);
     };
 
-    targetP = reduced ? 1 : computeScrollTarget();
-    displayP = targetP;
-    applyProgress(displayP);
+    computeTargets();
+    orbitDisplay = orbitTarget;
+    sheetDisplay = sheetTarget;
+    flightDisplay = flightTarget;
+    applyOrbit(orbitDisplay);
+    applySheet(sheetDisplay);
+    applyFlight(flightDisplay);
+
+    const portals = portalRefs.current;
+    const sources = tileRefs.current;
+    const slots = slotRefs.current;
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
@@ -351,8 +509,17 @@ export const Skills = memo(({ skills }: SkillsProps) => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      portals.forEach((c) => {
+        if (c) c.style.visibility = 'hidden';
+      });
+      sources.forEach((s) => {
+        if (s) s.style.visibility = 'visible';
+      });
+      slots.forEach((d) => {
+        if (d) d.style.visibility = 'visible';
+      });
     };
-  }, []);
+  }, [mounted]);
 
   const activeSkill = ORBIT_SKILLS[activeIdx] ?? ORBIT_SKILLS[0];
 
@@ -361,34 +528,31 @@ export const Skills = memo(({ skills }: SkillsProps) => {
       {/* Part A: Dark #000 Sticky Scroll-Scrubbed 16-Icon Chaos → Orbit */}
       <div ref={trackRef} className={styles.scrollTrack}>
         <div className={styles.stickyStage}>
-          <div className={styles.stageWrap}>
-            <div className={styles.header}>
-              <div className={styles.headingStack}>
-                <p className={styles.kicker}>05 / {skills?.heading || 'Skills'} &amp; Architecture</p>
-                <div className={styles.headingOverlay}>
-                  <h2 ref={chaosHeadingRef} className={`${styles.heading} ${styles.headingLayer}`}>
-                    <span className={styles.primary}>Scattered Tools</span>
-                    <br />
-                    <span className={styles.muted}>Are Chaos.</span>
-                  </h2>
-                  <h2
-                    ref={orbitHeadingRef}
-                    className={`${styles.heading} ${styles.headingLayer} ${styles.headingOrbit}`}
-                  >
-                    <span className={styles.primary}>Every Tool, One Stack</span>
-                    <br />
-                    <span className={styles.muted}>In One Orbit.</span>
-                  </h2>
-                </div>
-              </div>
+          <div
+            ref={stageRef}
+            className={styles.stage}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            <div ref={chaosHeadingRef} className={styles.chaosHeadingWrap}>
+              <p className={styles.kicker}>05 / {skills?.heading || 'Skills'} &amp; Architecture</p>
+              <h2 className={styles.heading}>
+                <span className={styles.primary}>Scattered Tools</span>
+                <br />
+                <span className={styles.muted}>Are Chaos.</span>
+              </h2>
             </div>
 
-            <div
-              ref={stageRef}
-              className={styles.stage}
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
-            >
+            <div ref={orbitHeadingRef} className={styles.orbitHeadingWrap}>
+              <p className={styles.kicker}>05 / {skills?.heading || 'Skills'} &amp; Architecture</p>
+              <h2 className={styles.heading}>
+                <span className={styles.primary}>Every Tool, One Stack</span>
+                <br />
+                <span className={styles.muted}>In One Orbit.</span>
+              </h2>
+            </div>
+
+            <div className={styles.originAnchor}>
               <div ref={ringOuterRef} className={styles.ringOuter} aria-hidden="true" />
               <div ref={ringInnerRef} className={styles.ringInner} aria-hidden="true" />
 
@@ -430,7 +594,7 @@ export const Skills = memo(({ skills }: SkillsProps) => {
             </div>
 
             {activeSkill && (
-              <div className={styles.readoutWrap}>
+              <div ref={readoutWrapRef} className={styles.readoutWrap}>
                 <div className={styles.readout} aria-live="polite">
                   <span className={styles.readoutDot} aria-hidden="true" />
                   <span className={styles.readoutText}>{activeSkill.note}</span>
@@ -441,18 +605,37 @@ export const Skills = memo(({ skills }: SkillsProps) => {
         </div>
       </div>
 
-      {/* Part B: Light #f4f3f7 Skill Details & Animated SVG Illustrations */}
-      <div className={styles.lightBand}>
+      {/* Part B: Light #f4f3f7 RisingSheet with Flying-Tile Dock Row */}
+      <div ref={lightBandRef} className={styles.lightBand}>
+        <div aria-hidden="true" className={styles.lightSheetWrap}>
+          <div ref={lightSheetRef} className={styles.lightSheet} />
+        </div>
+
         <div className={styles.wrap}>
+          <ul className={styles.dockRow} aria-label="Core engineering skills">
+            {ORBIT_SKILLS.map((skill, i) => (
+              <li
+                key={skill.id}
+                ref={(el) => {
+                  slotRefs.current[i] = el;
+                }}
+                className={styles.dockSlot}
+                title={skill.name}
+                aria-label={skill.name}
+              >
+                <span className={styles.dockIcon}>
+                  <SkillIcon id={skill.id} />
+                </span>
+              </li>
+            ))}
+          </ul>
+
           <div className={styles.lightHeader}>
-            <div>
-              <p className={styles.kicker}>Architecture &amp; Craft</p>
-              <h2 className={styles.lightHeading}>
-                <span className={styles.inkPrimary}>Crafted in</span>
-                <br />
-                <span className={styles.inkMuted}>Every Layer.</span>
-              </h2>
-            </div>
+            <h2 className={styles.lightHeading}>
+              <span className={styles.inkPrimary}>Crafted in</span>
+              <br />
+              <span className={styles.inkMuted}>Every Layer.</span>
+            </h2>
             <p className={styles.lightLead}>
               How each core discipline connects — from reusable component systems and runtime profiling to accessible, edge-ready delivery.
             </p>
@@ -581,6 +764,34 @@ export const Skills = memo(({ skills }: SkillsProps) => {
           )}
         </div>
       </div>
+
+      {/* Fixed-position portal clones flying from Orbit to the Light Dock Row */}
+      {mounted &&
+        createPortal(
+          <div aria-hidden="true">
+            {ORBIT_SKILLS.map((skill, i) => (
+              <div
+                key={skill.id}
+                ref={(el) => {
+                  portalRefs.current[i] = el;
+                }}
+                className={styles.portalTile}
+              >
+                <div className={styles.portalFaceDark}>
+                  <span className={styles.portalIcon}>
+                    <SkillIcon id={skill.id} />
+                  </span>
+                </div>
+                <div className={styles.portalFaceLight}>
+                  <span className={styles.portalIcon}>
+                    <SkillIcon id={skill.id} />
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>,
+          document.body,
+        )}
     </section>
   );
 });
