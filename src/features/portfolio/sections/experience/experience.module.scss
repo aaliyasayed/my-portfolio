@@ -3,6 +3,7 @@
 .section {
   background: var(--celer-light, #f4f3f7);
   color: var(--celer-ink, #0d0c12);
+  border-top: 1px solid var(--celer-hairline-light, rgba(13, 12, 18, 0.1));
   padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0 3rem;
 }
 
@@ -46,7 +47,7 @@
 }
 
 .list {
-  border-top: 1px solid rgba(13, 12, 18, 0.12);
+  border-top: 1px solid var(--celer-hairline-light, rgba(13, 12, 18, 0.1));
 }
 
 .row {
@@ -54,7 +55,7 @@
   grid-template-columns: 1fr;
   gap: 1rem;
   padding: 2rem 0.5rem;
-  border-bottom: 1px solid rgba(13, 12, 18, 0.12);
+  border-bottom: 1px solid var(--celer-hairline-light, rgba(13, 12, 18, 0.1));
   cursor: pointer;
   border-radius: 6px;
   transition: background-color 0.2s ease;
