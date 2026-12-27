@@ -24,7 +24,12 @@ export function academicSummary(item: AcademicItem): string {
 export function navSummary(item: NavigationItem): string {
   const parts = [item.label, item.href].filter(Boolean);
   const base = parts.length > 0 ? parts.join(' · ') : item.id || 'New menu item';
-  return item.visible === false ? `${base} · Hidden` : base;
+  const navHidden = item.visible === false;
+  const sectionHidden = item.showSection === false;
+  if (navHidden && sectionHidden) return `${base} · Hidden`;
+  if (navHidden) return `${base} · Nav hidden`;
+  if (sectionHidden) return `${base} · Section hidden`;
+  return base;
 }
 
 export function certificationSummary(item: CertificationItem): string {

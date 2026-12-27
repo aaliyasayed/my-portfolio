@@ -12,6 +12,7 @@ export const emptyNavItem = (): NavigationItem => ({
   label: '',
   href: '',
   visible: true,
+  showSection: true,
 });
 
 export const emptySkillItem = (): SkillItem => ({

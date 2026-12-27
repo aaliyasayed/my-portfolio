@@ -42,6 +42,8 @@ export interface NavigationItem {
   href: string;
   /** When false, hidden from the navbar (default: shown). */
   visible?: boolean;
+  /** When false, hides the corresponding section on the home page (default: shown). */
+  showSection?: boolean;
 }
 
 export interface PortfolioMetaSeo {

@@ -27,8 +27,8 @@ export function resolveNavItems(
 ): NavigationItem[] {
   return navigation.filter((item) => {
     if (item.visible === false) return false;
-    if (projects && isProjectsNavItem(item) && !projects.visible) return false;
-    if (caseStudies && isCaseStudiesNavItem(item) && !caseStudies.visible) return false;
+    if (isProjectsNavItem(item) && !projects?.visible) return false;
+    if (isCaseStudiesNavItem(item) && !caseStudies?.visible) return false;
     return true;
   });
 }

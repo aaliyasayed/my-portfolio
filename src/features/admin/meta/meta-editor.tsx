@@ -124,15 +124,26 @@ export function MetaDataEditor({ data, onChange }: { data: PortfolioData; onChan
                 }}
               />
             </FieldRow3>
-            <CheckboxField
-              label="Show in navbar"
-              checked={item.visible !== false}
-              onChange={(visible) => {
-                const next = [...navItems];
-                next[index] = { ...item, visible };
-                setNavItems(next);
-              }}
-            />
+            <FieldRow>
+              <CheckboxField
+                label="Show in navbar"
+                checked={item.visible !== false}
+                onChange={(visible) => {
+                  const next = [...navItems];
+                  next[index] = { ...item, visible };
+                  setNavItems(next);
+                }}
+              />
+              <CheckboxField
+                label="Show section on home page"
+                checked={item.showSection !== false}
+                onChange={(showSection) => {
+                  const next = [...navItems];
+                  next[index] = { ...item, showSection };
+                  setNavItems(next);
+                }}
+              />
+            </FieldRow>
               </CollapsibleGroup>
             )}
           </SortableListItem>
