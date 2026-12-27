@@ -3,11 +3,34 @@
 .section {
   background: var(--celer-light, #f4f3f7);
   color: var(--celer-ink, #0d0c12);
-  padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0;
   border-top: 1px solid rgba(13, 12, 18, 0.1);
 }
 
-.wrap {
+.scrollTrack {
+  position: relative;
+  padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0;
+
+  @media (min-width: 768px) {
+    padding: 0;
+  }
+}
+
+.stickyStage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+
+  @media (min-width: 768px) {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    padding: 3rem 0 2.25rem;
+  }
+}
+
+.headerWrap {
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
@@ -18,7 +41,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  margin-bottom: 3rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
 
   @media (min-width: 768px) {
     flex-direction: row;
@@ -33,11 +56,11 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #ff3fa0;
-  margin: 0 0 1rem;
+  margin: 0 0 0.9rem;
 }
 
 .heading {
-  font-size: clamp(2.1rem, 1.3rem + 3.2vw, 4.25rem);
+  font-size: clamp(2.1rem, 1.3rem + 3.2vw, 4.1rem);
   font-weight: 300;
   letter-spacing: -0.045em;
   line-height: 1.02;
@@ -102,9 +125,8 @@
   @include focus.focus-ring;
 }
 
-.rail {
-  display: flex;
-  gap: 1.5rem;
+.railViewport {
+  width: 100%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -119,11 +141,29 @@
     cursor: grabbing;
     scroll-snap-type: none;
   }
+
+  @media (min-width: 768px) {
+    overflow: hidden;
+    scroll-snap-type: none;
+    cursor: default;
+  }
+}
+
+.railTrack {
+  display: flex;
+  gap: clamp(1.25rem, 2.2vw, 2rem);
+  width: max-content;
+  padding-inline: max(clamp(1.25rem, 4vw, 3rem), calc((100vw - 1320px) / 2 + clamp(1.25rem, 4vw, 3rem)));
+  will-change: transform;
 }
 
 .item {
-  flex: 0 0 min(86vw, 400px);
+  flex: 0 0 min(86vw, 390px);
   scroll-snap-align: start;
+
+  @media (min-width: 768px) {
+    flex: 0 0 clamp(320px, 32vw, 440px);
+  }
 }
 
 .cardLink {
@@ -139,7 +179,7 @@
 }
 
 .surface {
-  aspect-ratio: 4 / 4.55;
+  aspect-ratio: 4 / 4.25;
   border-radius: 18px;
   padding: 1.5rem;
   display: flex;
@@ -247,8 +287,7 @@
 .widgetMetrics {
   margin-top: 1rem;
   padding-top: 0.85rem;
-  border-top: 1px solid currentColor;
-  border-top-color: rgba(127, 127, 138, 0.22);
+  border-top: 1px solid rgba(127, 127, 138, 0.22);
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -281,8 +320,8 @@
 }
 
 .caption {
-  margin: 1.15rem 0 0;
-  font-size: 1.14rem;
+  margin: 1rem 0 0;
+  font-size: 1.06rem;
   line-height: 1.4;
   letter-spacing: -0.025em;
   color: #0d0c12;
@@ -295,4 +334,60 @@
 
 .captionText {
   color: rgba(13, 12, 18, 0.54);
+}
+
+.progressWrap {
+  display: none;
+  width: 100%;
+  max-width: 1320px;
+  margin: 1.5rem auto 0;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+
+  @media (min-width: 768px) {
+    display: block;
+  }
+}
+
+.progressTrack {
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(13, 12, 18, 0.1);
+  overflow: hidden;
+}
+
+.progressFill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--celer-pink, #ff3fa0);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollTrack {
+    height: auto !important;
+    padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0;
+  }
+
+  .stickyStage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+
+  .railViewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .railTrack {
+    transform: none !important;
+  }
+
+  .progressWrap {
+    display: none;
+  }
 }

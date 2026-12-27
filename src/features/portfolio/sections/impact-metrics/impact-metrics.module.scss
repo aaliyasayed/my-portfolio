@@ -1,7 +1,29 @@
 .section {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow-x: clip;
   background: var(--celer-night, #000000);
   color: var(--celer-light, #f4f3f7);
   padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0;
+}
+
+/* RisingSheet inverted shadow mask in previous section's #f4f3f7 surface */
+.sheetWrap {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  transform-origin: top center;
+  will-change: transform, border-radius;
+  box-shadow: 0 0 0 max(12vw, 120px) var(--celer-light, #f4f3f7);
 }
 
 .wrap {
@@ -15,9 +37,9 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  margin-bottom: 3rem;
+  margin-bottom: clamp(2.5rem, 4vw, 3.75rem);
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 18px, 0);
   transition: opacity 0.72s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
     transform 0.72s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 
@@ -66,41 +88,84 @@
   margin: 0;
 }
 
+/* Flush-stacked deck-of-cards list */
 .rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0;
+}
+
+/* Untransformed wrapper holding stable scroll geometry and descending z-index */
+.rowSlot {
+  position: relative;
+}
+
+.slot0 {
+  z-index: 4;
+}
+
+.slot1 {
+  z-index: 3;
+}
+
+.slot2 {
+  z-index: 2;
+}
+
+.slot3 {
+  z-index: 1;
 }
 
 .row {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.5rem;
   align-items: center;
-  padding: 1.5rem;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.75rem 1.5rem;
   background: var(--celer-panel, #121116);
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition:
-    opacity 0.72s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
-    transform 0.72s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
-    border-color 0.25s ease;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  transform-origin: top right;
+  will-change: transform;
+  --shade: 0;
 
-  &:hover {
-    border-color: rgba(255, 63, 160, 0.35);
+  /* Cast-shadow veil driven by --shade (1 tucked → 0 flat) */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(0, 0, 0, calc(var(--shade, 0) * 0.72));
+    pointer-events: none;
+    z-index: 2;
   }
 
   @media (min-width: 768px) {
-    grid-template-columns: 3fr 5fr 4fr;
-    padding: 2rem;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 2.5rem;
+    padding: 2rem 2.5rem;
+    min-height: 14.5rem;
   }
 }
 
-.visible .row {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+.slot0 .row {
+  border-top: none;
+  border-radius: 8px 8px 0 0;
+  --shade: 0;
+}
+
+.slot3 .row {
+  border-radius: 0 0 8px 8px;
+}
+
+.valueCol,
+.copyCol,
+.vizCol {
+  position: relative;
+  z-index: 1;
 }
 
 .value {
@@ -109,6 +174,7 @@
   letter-spacing: -0.05em;
   line-height: 1;
   color: #f4f3f7;
+  font-variant-numeric: tabular-nums;
 }
 
 .valuePink {
@@ -116,18 +182,19 @@
 }
 
 .rowTitle {
-  font-size: 1.22rem;
+  font-size: clamp(1.22rem, 1.05rem + 0.65vw, 1.65rem);
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
   color: #f4f3f7;
   margin: 0;
 }
 
 .rowText {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   line-height: 1.55;
   color: rgba(244, 243, 247, 0.58);
-  margin: 0.35rem 0 0;
+  margin: 0.4rem 0 0;
 }
 
 .vizCol {
@@ -171,10 +238,10 @@
   border-radius: 999px;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 1.05s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: transform 1.05s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) 140ms;
 }
 
-.visible .fill {
+.rowRevealed .fill {
   transform: scaleX(var(--sx, 1));
 }
 
@@ -199,10 +266,10 @@
 .sparkLine {
   stroke-dasharray: 340;
   stroke-dashoffset: 340;
-  transition: stroke-dashoffset 1.2s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: stroke-dashoffset 1.2s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) 140ms;
 }
 
-.visible .sparkLine {
+.rowRevealed .sparkLine {
   stroke-dashoffset: 0;
 }
 
@@ -229,11 +296,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header,
-  .row {
+  .sheet {
+    transform: none !important;
+    border-radius: 0 !important;
+  }
+
+  .header {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .row {
+    transform: none !important;
+    --shade: 0 !important;
   }
 
   .fill {

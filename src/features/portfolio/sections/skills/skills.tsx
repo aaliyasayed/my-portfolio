@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, memo } from 'react';
 import type { AboutItem, SkillsData } from '@/lib/types';
+import { BrandMark } from '@/components/brand-mark/brand-mark';
 import styles from './skills.module.scss';
 
 interface SkillsProps {
@@ -35,22 +36,22 @@ const ORBIT_SKILLS: OrbitSkill[] = [
 ];
 
 const CHAOS_POS: Array<[number, number, number]> = [
-  [-305, -145, -14],
-  [-175, -195, 11],
-  [-35, -185, -8],
-  [125, -198, 12],
-  [275, -148, -10],
-  [335, -42, 9],
-  [290, 78, -13],
-  [215, 168, 10],
-  [85, 190, -7],
-  [-65, 195, 13],
-  [-210, 166, -11],
-  [-315, 68, 8],
-  [-340, -48, -6],
-  [-140, -78, 15],
-  [148, -72, -12],
-  [112, 84, 9],
+  [-515, -180, -16],
+  [-335, -222, 13],
+  [-120, -210, -10],
+  [115, -225, 14],
+  [340, -192, -12],
+  [520, -140, 10],
+  [540, 20, -15],
+  [455, 165, 12],
+  [265, 215, -9],
+  [45, 224, 15],
+  [-195, 212, -13],
+  [-410, 178, 11],
+  [-535, 62, -8],
+  [-505, -52, 17],
+  [-220, -98, -14],
+  [235, -92, 10],
 ];
 
 function SkillIcon({ id }: { id: string }) {
@@ -205,13 +206,15 @@ function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-export const Skills = memo(({ skills, about }: SkillsProps) => {
+export const Skills = memo(({ skills }: SkillsProps) => {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const ringRef = useRef<SVGSVGElement>(null);
+  const ringOuterRef = useRef<HTMLDivElement>(null);
+  const ringInnerRef = useRef<HTMLDivElement>(null);
   const hubRef = useRef<HTMLDivElement>(null);
   const chaosHeadingRef = useRef<HTMLDivElement>(null);
   const orbitHeadingRef = useRef<HTMLDivElement>(null);
@@ -255,31 +258,47 @@ export const Skills = memo(({ skills, about }: SkillsProps) => {
     const applyProgress = (rawP: number) => {
       const p = Math.max(0, Math.min(1, rawP));
       const e = easeOutCubic(p);
-      const isMobile = window.innerWidth < 768;
-      const radius = isMobile ? 144 : 216;
-      const chaosScale = isMobile ? 0.44 : 1;
+      const winW = window.innerWidth;
+      const isMobile = winW < 768;
+      const stageH = stageRef.current?.clientHeight || (isMobile ? 410 : 620);
+      const orbitRadius = isMobile
+        ? Math.round(Math.min(stageH * 0.39, winW * 0.39, 152))
+        : Math.round(Math.min(stageH * 0.43, winW * 0.36, 252));
+      const chaosScale = Math.min(1, Math.max(0.42, (winW - 96) / 1160));
+      const chaosScaleY = isMobile ? 0.65 : Math.min(1, Math.max(0.7, stageH / 520));
 
       tileRefs.current.slice(0, ORBIT_SKILLS.length).forEach((el, i) => {
         if (!el) return;
         const [cx, cy, rot] = CHAOS_POS[i % CHAOS_POS.length];
         const angle = (i / ORBIT_SKILLS.length) * Math.PI * 2 - Math.PI / 2;
-        const ox = Math.cos(angle) * radius;
-        const oy = Math.sin(angle) * radius;
+        const ox = Math.cos(angle) * orbitRadius;
+        const oy = Math.sin(angle) * orbitRadius;
 
         const tx = lerp(cx * chaosScale, ox, e);
-        const ty = lerp(cy * chaosScale, oy, e);
+        const ty = lerp(cy * chaosScaleY, oy, e);
         const r = lerp(rot, 0, e);
         el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg)`;
       });
 
-      if (ringRef.current) {
-        ringRef.current.style.opacity = e.toFixed(3);
-        ringRef.current.style.transform = `scale(${lerp(0.84, 1, e).toFixed(3)})`;
+      if (ringOuterRef.current) {
+        const d = orbitRadius * 2;
+        ringOuterRef.current.style.width = `${d}px`;
+        ringOuterRef.current.style.height = `${d}px`;
+        ringOuterRef.current.style.opacity = e.toFixed(3);
+        ringOuterRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${lerp(0.84, 1, e).toFixed(3)})`;
+      }
+
+      if (ringInnerRef.current) {
+        const d = Math.round(orbitRadius * 1.26);
+        ringInnerRef.current.style.width = `${d}px`;
+        ringInnerRef.current.style.height = `${d}px`;
+        ringInnerRef.current.style.opacity = e.toFixed(3);
+        ringInnerRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${lerp(0.78, 1, e).toFixed(3)})`;
       }
 
       if (hubRef.current) {
         hubRef.current.style.opacity = lerp(0.32, 1, e).toFixed(3);
-        hubRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${lerp(0.76, 1, e).toFixed(3)})`;
+        hubRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${lerp(0.78, 1, e).toFixed(3)})`;
       }
 
       if (chaosHeadingRef.current && orbitHeadingRef.current) {
@@ -336,14 +355,13 @@ export const Skills = memo(({ skills, about }: SkillsProps) => {
   }, []);
 
   const activeSkill = ORBIT_SKILLS[activeIdx] ?? ORBIT_SKILLS[0];
-  const years = about?.yearsOfExperience?.trim() || '8+';
 
   return (
     <section id="skills" aria-label="Skills and architecture" className={styles.section}>
       {/* Part A: Dark #000 Sticky Scroll-Scrubbed 16-Icon Chaos → Orbit */}
       <div ref={trackRef} className={styles.scrollTrack}>
         <div className={styles.stickyStage}>
-          <div className={styles.wrap}>
+          <div className={styles.stageWrap}>
             <div className={styles.header}>
               <div className={styles.headingStack}>
                 <p className={styles.kicker}>05 / {skills?.heading || 'Skills'} &amp; Architecture</p>
@@ -366,30 +384,22 @@ export const Skills = memo(({ skills, about }: SkillsProps) => {
             </div>
 
             <div
+              ref={stageRef}
               className={styles.stage}
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
             >
-              <svg ref={ringRef} className={styles.ringSvg} viewBox="0 0 600 600" aria-hidden="true">
-                <circle
-                  cx="300"
-                  cy="300"
-                  r="222"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.12)"
-                  strokeDasharray="4 6"
-                />
-                <circle cx="300" cy="300" r="146" fill="none" stroke="rgba(255,63,160,0.24)" />
-              </svg>
+              <div ref={ringOuterRef} className={styles.ringOuter} aria-hidden="true" />
+              <div ref={ringInnerRef} className={styles.ringInner} aria-hidden="true" />
 
               <div ref={hubRef} className={styles.hub}>
-                <span className={styles.bars} aria-hidden="true">
-                  <span className={styles.barCyan} />
-                  <span className={styles.barPink} />
-                  <span className={styles.barAmber} />
-                </span>
-                <span className={styles.hubTitle}>Full-Stack</span>
-                <span className={styles.hubMeta}>{years} yrs</span>
+                <div className={styles.hubCircle}>
+                  <BrandMark size={26} />
+                </div>
+                <div className={styles.hubLabels}>
+                  <span className={styles.hubTitle}>UI Engineer</span>
+                  <span className={styles.hubMeta}>Design × Code</span>
+                </div>
               </div>
 
               {ORBIT_SKILLS.map((skill, i) => (
