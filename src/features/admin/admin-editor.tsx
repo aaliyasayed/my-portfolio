@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { PortfolioData } from '@/lib/types';
 import { Button } from '@/components/button';
+import { BrandMark } from '@/components/brand-mark/brand-mark';
 import { Loader } from '@/components/loader';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LogoutButton, VisitSiteButton } from '@/features/admin/components/icon-button';
@@ -110,7 +111,7 @@ export function AdminEditor() {
     return (
       <main className={styles.main}>
         <div className={`${styles.alert} ${styles.alertError}`}>
-          {error ?? 'Could not load portfolio'}
+          {error ?? 'Could not load portfolio data. Refresh or try again.'}
         </div>
       </main>
     );
@@ -143,10 +144,9 @@ export function AdminEditor() {
       >
         <div className={styles.sidebarHeader}>
           <div className={styles.brand}>
-            <span className={styles.monogram} aria-hidden="true">
-              A
-            </span>
-            <span className={styles.brandName}>Portfolio CMS</span>
+            <BrandMark size={22} />
+            <span className={styles.brandName}>aliya.dev</span>
+            <span className={styles.cmsBadge}>CMS</span>
           </div>
           <button
             type="button"
@@ -234,7 +234,7 @@ export function AdminEditor() {
                 onClick={() => void save()}
                 disabled={saving}
               >
-                {saving ? 'Saving…' : 'Save changes'}
+                {saving ? 'Saving…' : 'Save Changes'}
               </Button>
             </div>
           </div>

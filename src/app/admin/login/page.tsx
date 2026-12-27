@@ -3,8 +3,10 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, useState, Suspense } from 'react';
 import { Button } from '@/components/button';
+import { BrandMark } from '@/components/brand-mark/brand-mark';
 import { Card } from '@/components/card';
 import { Loader } from '@/components/loader';
+import { ThemeToggle } from '@/components/theme-toggle';
 import shellStyles from '@/features/admin/shell/admin-shell.module.scss';
 import panelStyles from '@/features/admin/components/panel/admin-panel.module.scss';
 import formStyles from '@/features/admin/components/form-fields/form-fields.module.scss';
@@ -43,7 +45,13 @@ function LoginForm() {
     <div className={shellStyles.loginWrap}>
       <Card variant="gradient" padding="lg" hoverable={false} className={shellStyles.loginCard}>
         <div>
-          <h1 className={shellStyles.loginTitle}>Portfolio Admin</h1>
+          <div className={shellStyles.loginHeader}>
+            <div className={shellStyles.loginBrand}>
+              <BrandMark size={26} />
+              <h1 className={shellStyles.loginTitle}>Portfolio Admin</h1>
+            </div>
+            <ThemeToggle compact />
+          </div>
           <p className={shellStyles.subtitle}>Sign in with your D1 admin account.</p>
         </div>
         {error && <div className={`${shellStyles.alert} ${shellStyles.alertError}`}>{error}</div>}
@@ -76,7 +84,7 @@ function LoginForm() {
             />
           </div>
           <Button type="submit" variant="primary" size="compact" disabled={loading}>
-            {loading ? 'Signing in…' : 'Sign in'}
+            {loading ? 'Signing in…' : 'Sign In'}
           </Button>
         </form>
       </Card>

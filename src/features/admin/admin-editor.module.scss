@@ -69,17 +69,16 @@ $bp-sidebar: 900px;
   min-width: 0;
 }
 
-.monogram {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
+.cmsBadge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.4rem;
   border-radius: 6px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 0.78rem;
-  font-weight: 700;
+  color: var(--color-accent-pink);
+  background: var(--color-accent-surface);
+  border: 1px solid var(--color-accent-border-subtle);
   flex-shrink: 0;
 }
 
@@ -165,11 +164,13 @@ $bp-sidebar: 900px;
 .navItemActive {
   color: var(--color-accent-pink);
   background: var(--color-accent-surface);
+  box-shadow: inset 2px 0 0 var(--color-primary);
   font-weight: 600;
 
   &:hover {
     color: var(--color-accent-pink);
     background: var(--color-accent-surface-hover);
+    box-shadow: inset 2px 0 0 var(--color-primary);
   }
 }
 
@@ -281,7 +282,8 @@ $bp-sidebar: 900px;
 }
 
 .footerHint {
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   color: var(--color-text-muted);
 
   @media (max-width: 639px) {

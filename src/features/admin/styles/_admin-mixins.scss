@@ -28,7 +28,7 @@ $admin-btn-padding-x: calc(1rem * #{$admin-compact});
 
 @mixin admin-control-focus {
   border-color: vars.$accent-border-focus-strong;
-  box-shadow: 0 0 0 3px vars.$accent-pink-muted;
+  box-shadow: var(--celer-shadow-ring, 0px 0px 0px 4px rgba(255, 63, 160, 0.25));
 }
 
 @mixin admin-icon-control-size {

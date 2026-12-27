@@ -32,10 +32,13 @@
   --color-primary: #ff3fa0;
   --color-primary-dark: #c8116f;
   --color-primary-light: #ff5cb0;
-  --color-on-primary: #09090b;
+  --color-on-primary: #000000;
   --gradient-btn: #ff3fa0;
   --gradient-accent: #ff3fa0;
   --color-primary-border: rgba(255, 63, 160, 0.45);
+
+  --celer-shadow-ring: 0px 0px 0px 4px rgba(255, 63, 160, 0.25);
+  --celer-shadow-glow: 0px 0px 24px rgba(255, 63, 160, 0.45);
 
   --color-accent-pink: #ff5cb0;
   --color-accent-pink-light: #ff7ab9;
@@ -47,10 +50,10 @@
   --color-accent-border-focus: rgba(255, 63, 160, 0.45);
   --color-accent-border-focus-strong: rgba(255, 63, 160, 0.6);
 
-  --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-button-hover: 0 2px 8px rgba(255, 63, 160, 0.22);
+  --shadow-button: none;
+  --shadow-button-hover: var(--celer-shadow-glow);
   --shadow-button-soft: none;
-  --shadow-card: none;
+  --shadow-card: var(--celer-shadow-inset, inset 0px 0px 0px 1px rgba(244, 243, 247, 0.1));
   --shadow-card-hover: none;
   --shadow-admin-bar: none;
 
@@ -110,8 +113,12 @@
   --color-accent-border-focus: rgba(200, 17, 111, 0.4);
   --color-accent-border-focus-strong: rgba(200, 17, 111, 0.55);
 
-  --shadow-button: 0 1px 2px rgba(15, 15, 18, 0.08);
-  --shadow-button-hover: 0 2px 8px rgba(200, 17, 111, 0.22);
+  --celer-shadow-ring: 0px 0px 0px 4px rgba(200, 17, 111, 0.18);
+  --celer-shadow-glow: 0px 8px 20px rgba(200, 17, 111, 0.24);
+
+  --shadow-button: none;
+  --shadow-button-hover: var(--celer-shadow-glow);
+  --shadow-card: 0 1px 2px rgba(15, 15, 18, 0.05);
 }
 
 .loginWrap {
@@ -128,6 +135,19 @@
   display: flex;
   flex-direction: column;
   gap: vars.$spacing-xl;
+}
+
+.loginHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.loginBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
 }
 
 .loginTitle {
