@@ -1,18 +1,13 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Section } from '@/components/section';
 import { Modal } from '@/components/modal';
-import { Card } from '@/components/card';
 import { Tags } from '@/components/tags';
 import { DateDisplay } from '@/features/portfolio/components/date-display';
 import { Location } from '@/features/portfolio/components/location';
-import { CompanyLogo } from '@/features/portfolio/components/company-logo';
-import { useTracking } from '@/hooks/use-tracking';
-import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
 import { HtmlContent } from '@/components/html-content';
 import { hasRichHtml } from '@/lib/html';
-import { getYearsOfService } from '@/features/portfolio/sections/experience/date-range';
+import { useTracking } from '@/hooks/use-tracking';
 import type { ExperienceData, JobItem } from '@/lib/types';
 import styles from './experience.module.scss';
 
@@ -20,10 +15,20 @@ interface ExperienceProps {
   experience: ExperienceData;
 }
 
+function summarizeDescription(html: string): string {
+  const plain = html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!plain || /^jd goes here/i.test(plain)) return '';
+  return plain.length > 190 ? `${plain.slice(0, 190).trim()}…` : plain;
+}
+
 export const Experience = ({ experience }: ExperienceProps) => {
   const { trackCtaClick } = useTracking();
   const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
-  const [gridRef, animate] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.4 });
   const modalTriggerRef = useRef<HTMLElement | null>(null);
 
   const openModal = (job: JobItem, index: number) => {
@@ -32,82 +37,75 @@ export const Experience = ({ experience }: ExperienceProps) => {
     setSelectedJob(job);
   };
 
-  const handleCardKeyDown = (
-    e: React.KeyboardEvent<HTMLElement>,
-    job: JobItem,
-    index: number
-  ) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>, job: JobItem, index: number) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       openModal(job, index);
     }
   };
 
-  const closeModal = () => {
-    setSelectedJob(null);
-  };
-
   return (
-    <Section
-      id="experience"
-      title={experience.heading}
-      subtitle={experience.subheading}
-      titleAlign="left"
-      background={experience.background}
-      highlighted={!!experience.highlighted}
-    >
-      <div
-        ref={gridRef}
-        className={`${styles.cardGrid} ${animate ? styles.animate : ''}`}
-      >
-        {experience.jobs.map((exp, index) => {
-          const years = getYearsOfService(exp.dateRange);
-          return (
-          <Card
-            key={index}
-            className={styles.card}
-            onClick={() => openModal(exp, index)}
-            onKeyDown={(e: React.KeyboardEvent<HTMLElement>) =>
-              handleCardKeyDown(e, exp, index)
-            }
-            role="button"
-            tabIndex={0}
-            aria-label={`View full experience at ${exp.company}`}
-          >
-            <div className={styles.cardContent}>
-              {years && (
-                <span className={styles.yearsBadge}>
-                  {years}
-                </span>
-              )}
-              <div className={styles.cardHeader}>
-                <CompanyLogo logoUrl={exp.logoUrl} company={exp.company} />
-                <div className={styles.cardHeaderText}>
-                  <h3>{exp.company}</h3>
-                  <h4>
-                    {exp.title}
-                    {exp.employmentType && (
-                      <span className={styles.titleSuffix}> ({exp.employmentType})</span>
-                    )}
-                  </h4>
+    <section id="experience" aria-label="Work experience" className={styles.section}>
+      <div className={styles.wrap}>
+        <p className={styles.kicker}>06 / {experience.heading || 'Work Experience'}</p>
+        <h2 className={styles.heading}>
+          <span className={styles.primary}>Career Journey</span>
+          <br />
+          <span className={styles.muted}>2018 — </span>
+          <span className={styles.presentAccent}>Present.</span>
+        </h2>
+
+        <div className={styles.list}>
+          {experience.jobs.map((exp, index) => {
+            const summary = exp.description ? summarizeDescription(exp.description) : '';
+            const isCurrent = /present/i.test(exp.dateRange);
+
+            return (
+              <article
+                key={`${exp.company}-${index}`}
+                className={styles.row}
+                role="button"
+                tabIndex={0}
+                aria-label={`View full experience at ${exp.company}`}
+                onClick={() => openModal(exp, index)}
+                onKeyDown={(e) => handleKeyDown(e, exp, index)}
+              >
+                <div className={styles.dateCol}>
+                  <p className={`${styles.dateRange} ${isCurrent ? styles.current : ''}`}>
+                    {exp.dateRange}
+                  </p>
+                  {exp.location && <p className={styles.location}>{exp.location}</p>}
                 </div>
-              </div>
-              <div className={styles.cardMeta}>
-                <DateDisplay date={exp.dateRange} />
-                {exp.location && <Location location={exp.location} />}
-              </div>
-              {exp?.skills?.length > 0 && (
-                <Tags tags={exp.skills} className={styles.cardTags} />
-              )}
-            </div>
-          </Card>
-          );
-        })}
+
+                <div className={styles.bodyCol}>
+                  <div className={styles.titleRow}>
+                    <h3 className={styles.role}>{exp.title}</h3>
+                    <span className={styles.company}>· {exp.company}</span>
+                  </div>
+                  {summary && <p className={styles.summary}>{summary}</p>}
+                  {exp.skills?.length > 0 && (
+                    <div className={styles.skills}>
+                      {exp.skills.slice(0, 5).map((skill) => (
+                        <span key={skill} className={styles.skillTag}>
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className={styles.arrowCol} aria-hidden="true">
+                  ↗
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       <Modal
         isOpen={!!selectedJob}
-        onClose={closeModal}
+        onClose={() => setSelectedJob(null)}
         returnFocusRef={modalTriggerRef}
         title={selectedJob?.company}
         headerContent={
@@ -124,9 +122,7 @@ export const Experience = ({ experience }: ExperienceProps) => {
           selectedJob ? (
             <div className={styles.modalMeta}>
               <DateDisplay date={selectedJob.dateRange} />
-              {selectedJob.location && (
-                <Location location={selectedJob.location} />
-              )}
+              {selectedJob.location && <Location location={selectedJob.location} />}
             </div>
           ) : undefined
         }
@@ -137,10 +133,7 @@ export const Experience = ({ experience }: ExperienceProps) => {
             {hasRichHtml(selectedJob.description) && (
               <div className={styles.modalSection}>
                 <h4 className={styles.modalSectionTitle}>Key responsibilities</h4>
-                <HtmlContent
-                  html={selectedJob.description}
-                  className={styles.jobDescription}
-                />
+                <HtmlContent html={selectedJob.description} className={styles.jobDescription} />
               </div>
             )}
             {selectedJob.skills?.length > 0 && (
@@ -152,6 +145,6 @@ export const Experience = ({ experience }: ExperienceProps) => {
           </>
         )}
       </Modal>
-    </Section>
+    </section>
   );
 };

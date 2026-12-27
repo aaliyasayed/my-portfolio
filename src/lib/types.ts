@@ -168,12 +168,64 @@ export interface EducationData {
   certifications: CertificationItem[];
 }
 
+export interface MetricItem {
+  label: string;
+  value: string;
+}
+
+export interface ProjectItem {
+  slug: string;
+  title: string;
+  tagline: string;
+  summary: string;
+  category: string;
+  year: string;
+  role: string;
+  featured?: boolean;
+  coverImage?: string;
+  liveUrl?: string;
+  repoUrl?: string;
+  metrics?: MetricItem[];
+  techStack: string[];
+  challenge?: string;
+  architecture?: string;
+  outcome?: string;
+}
+
 export interface ProjectsPageData {
   /** When false: no nav link and /projects returns 404 */
   visible: boolean;
   navLabel?: string;
   heading: string;
   subheading: string;
+  items?: ProjectItem[];
+}
+
+export interface CaseStudyItem {
+  slug: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  readTime: string;
+  publishedAt: string;
+  featured?: boolean;
+  coverImage?: string;
+  metrics?: MetricItem[];
+  tags: string[];
+  challenge?: string;
+  approach?: string;
+  outcome?: string;
+  bodyHtml?: string;
+  relatedProjectSlug?: string;
+}
+
+export interface CaseStudiesPageData {
+  /** When false: no nav link and /case-studies returns 404 */
+  visible: boolean;
+  navLabel?: string;
+  heading: string;
+  subheading: string;
+  items: CaseStudyItem[];
 }
 
 export interface ContactData {
@@ -211,5 +263,6 @@ export interface PortfolioData {
   education: EducationData;
   contact: ContactData;
   projects: ProjectsPageData;
+  caseStudies?: CaseStudiesPageData;
   meta: PortfolioMeta;
 }

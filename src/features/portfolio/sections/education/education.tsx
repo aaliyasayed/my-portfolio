@@ -1,83 +1,49 @@
-"use client";
+'use client';
 
-import { Section } from "@/components/section";
-import { Card } from "@/components/card";
-import { HtmlContent } from "@/components/html-content";
-import { hasRichHtml } from "@/lib/html";
-import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
-import type { EducationData } from "@/lib/types";
-import styles from "./education.module.scss";
+import type { EducationData } from '@/lib/types';
+import styles from './education.module.scss';
 
 interface EducationProps {
   education: EducationData;
 }
 
 export const Education = ({ education }: EducationProps) => {
-  const [sectionRef, animate] = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.15,
-  });
-
   const academics = education?.academics ?? [];
 
+  if (academics.length === 0) return null;
+
   return (
-    <Section
-      id="education"
-      title={education.heading}
-      subtitle={education.subheading}
-      titleAlign="left"
-      highlighted={!!education.highlighted}
-      background={education.background}
-    >
-      <div
-        className={`${styles.layout} ${animate ? styles.animate : ""}`}
-        ref={sectionRef}
-      >
-        {academics.map((academic, index) => (
-          <Card
-            key={index}
-            as="article"
-            className={`${styles.degreeCard} ${index === 0 ? styles.highest : ""}`}
-            hoverable={false}
-          >
-            <div className={styles.degreeHeader}>
-              <div className={styles.degreeTitleRow}>
-                <h4>{academic.degree}</h4>
-                <span className={styles.duration}>
-                  {academic.dateRange}
-                </span>
-              </div>
-              <div className={styles.degreeMeta}>
-                <span className={styles.institution}>
-                  {academic.school}
-                </span>
-                {index === 0 && (
-                  <span className={styles.highestBadge}>Highest</span>
+    <section id="education" aria-label="Education" className={styles.section}>
+      <div className={styles.wrap}>
+        <div className={styles.grid}>
+          <div className={styles.headingCol}>
+            <p className={styles.kicker}>07 / {education.heading || 'Education'}</p>
+            <h2 className={styles.heading}>
+              <span className={styles.primary}>Grounded in</span>
+              <br />
+              <span className={styles.muted}>Fundamentals.</span>
+            </h2>
+          </div>
+
+          <div className={styles.itemsCol}>
+            {academics.map((academic, index) => (
+              <article key={`${academic.degree}-${index}`} className={styles.card}>
+                <p className={styles.level}>
+                  {index === 0 ? 'Postgraduate' : index === 1 ? 'Undergraduate' : 'Academic'}
+                  {academic.dateRange ? ` · ${academic.dateRange}` : ''}
+                </p>
+                <h3 className={styles.degree}>{academic.degree}</h3>
+                <p className={styles.school}>{academic.school}</p>
+                {academic.coursework && academic.coursework.length > 0 && (
+                  <p className={styles.coursework}>
+                    {academic.coursework.join(' · ')}
+                  </p>
                 )}
-              </div>
-            </div>
-            {hasRichHtml(academic.highlights) && (
-              <div className={styles.highlightsBlock}>
-                <HtmlContent
-                  html={academic.highlights!}
-                  className={styles.highlightsContent}
-                />
-              </div>
-            )}
-            {academic.coursework && academic.coursework.length > 0 && (
-              <div className={styles.coursework}>
-                <span className={styles.courseworkPrefix}>Relevant:</span>
-                <div className={styles.courseworkTags}>
-                  {academic.coursework.map((course, i) => (
-                    <span key={i} className={styles.courseworkTag}>
-                      {course}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </Card>
-        ))}
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 };

@@ -6,8 +6,8 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "dev": "nodemon --watch src --ext ts,tsx --exec \"next dev\"",
-    "dev:3001": "nodemon --watch src --ext ts,tsx --exec \"next dev -p 3001\"",
+    "dev": "next dev",
+    "dev:3001": "next dev -p 3001",
     "db:migrate:local": "wrangler d1 migrations apply aliya-sayed-portfolio-db --local",
     "build:next": "npm run cf-typegen && next build",
     "build": "opennextjs-cloudflare build",
@@ -24,8 +24,7 @@
     "classnames": "^2.5.1",
     "next": "^16.2.6",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-scroll-parallax": "^3.5.0"
+    "react-dom": "^19.0.0"
   },
   "overrides": {
     "web-streams-polyfill": "4.1.0"

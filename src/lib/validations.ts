@@ -8,6 +8,44 @@ function isStringArray(v: unknown): v is string[] {
   return Array.isArray(v) && v.every((item) => typeof item === 'string');
 }
 
+function isMetricArray(v: unknown): boolean {
+  return (
+    Array.isArray(v) &&
+    v.every((m) => isObject(m) && typeof m.label === 'string' && typeof m.value === 'string')
+  );
+}
+
+function isProjectItem(v: unknown): boolean {
+  if (!isObject(v)) return false;
+  return (
+    typeof v.slug === 'string' &&
+    typeof v.title === 'string' &&
+    typeof v.tagline === 'string' &&
+    typeof v.summary === 'string' &&
+    typeof v.category === 'string' &&
+    typeof v.year === 'string' &&
+    typeof v.role === 'string' &&
+    isStringArray(v.techStack) &&
+    (v.featured === undefined || typeof v.featured === 'boolean') &&
+    (v.metrics === undefined || isMetricArray(v.metrics))
+  );
+}
+
+function isCaseStudyItem(v: unknown): boolean {
+  if (!isObject(v)) return false;
+  return (
+    typeof v.slug === 'string' &&
+    typeof v.title === 'string' &&
+    typeof v.subtitle === 'string' &&
+    typeof v.category === 'string' &&
+    typeof v.readTime === 'string' &&
+    typeof v.publishedAt === 'string' &&
+    isStringArray(v.tags) &&
+    (v.featured === undefined || typeof v.featured === 'boolean') &&
+    (v.metrics === undefined || isMetricArray(v.metrics))
+  );
+}
+
 function isSeo(v: unknown): v is PortfolioMetaSeo {
   if (!isObject(v)) return false;
   return (
@@ -32,7 +70,7 @@ export function validatePortfolio(data: unknown): data is PortfolioData {
         typeof item.id === 'string' &&
         typeof item.label === 'string' &&
         typeof item.href === 'string' &&
-        (item.visible === undefined || typeof item.visible === 'boolean')
+        (item.visible === undefined || typeof item.visible === 'boolean'),
     )
   ) {
     return false;
@@ -45,6 +83,26 @@ export function validatePortfolio(data: unknown): data is PortfolioData {
     return false;
   }
   if (projects.navLabel !== undefined && typeof projects.navLabel !== 'string') return false;
+  if (projects.items !== undefined) {
+    if (!Array.isArray(projects.items) || !projects.items.every(isProjectItem)) {
+      return false;
+    }
+  }
+
+  const caseStudies = data.caseStudies;
+  if (caseStudies !== undefined) {
+    if (!isObject(caseStudies)) return false;
+    if (typeof caseStudies.visible !== 'boolean') return false;
+    if (typeof caseStudies.heading !== 'string' || typeof caseStudies.subheading !== 'string') {
+      return false;
+    }
+    if (caseStudies.navLabel !== undefined && typeof caseStudies.navLabel !== 'string') {
+      return false;
+    }
+    if (!Array.isArray(caseStudies.items) || !caseStudies.items.every(isCaseStudyItem)) {
+      return false;
+    }
+  }
 
   return (
     isObject(data.hero) &&

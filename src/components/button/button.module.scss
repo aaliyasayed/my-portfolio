@@ -50,16 +50,16 @@
 }
 
 .primary {
-  background: vars.$primary-color;
-  color: vars.$text-primary;
+  background: var(--gradient-btn);
+  color: vars.$color-on-primary;
   font-weight: 600;
   border: 1px solid vars.$primary-border;
   box-shadow: vars.$button-shadow;
 
   &:hover {
-    color: vars.$text-primary;
+    color: vars.$color-on-primary;
     box-shadow: vars.$button-shadow-hover;
-    background: vars.$primary-color-light;
+    filter: brightness(1.06);
   }
 }
 

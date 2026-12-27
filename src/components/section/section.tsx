@@ -1,8 +1,7 @@
 import { ReactNode } from 'react';
 import classNames from 'classnames';
 import styles from './section.module.scss';
-import { isBackgroundActive, type Background as BackgroundType } from '@/lib/types';
-import { BackgroundSection } from '../background-section';
+import type { Background as BackgroundType } from '@/lib/types';
 
 interface SectionProps {
   className?: string;
@@ -23,8 +22,6 @@ export const Section = ({
   title,
   subtitle,
   titleAlign = 'center',
-  background,
-  priorityBackground = false,
   children,
 }: SectionProps) => {
   return (
@@ -36,9 +33,6 @@ export const Section = ({
         className,
       )}
     >
-      {isBackgroundActive(background) && (
-        <BackgroundSection background={background!} priority={priorityBackground} />
-      )}
       {highlighted && <div className={styles.highlightLayer} aria-hidden />}
       <div className={styles.sectionInner}>
         {(title || subtitle) && (

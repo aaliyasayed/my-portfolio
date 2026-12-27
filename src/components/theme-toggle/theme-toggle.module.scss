@@ -1,0 +1,47 @@
+@use '../../styles/variables' as vars;
+@use '../../styles/focus-ring' as focus;
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 36px;
+  padding: 0 0.85rem;
+  border-radius: vars.$border-radius-full;
+  background: vars.$surface-subtle;
+  border: 1px solid vars.$border-color;
+  color: vars.$text-primary;
+  font-family: vars.$font-mono;
+  font-size: 0.75rem;
+  font-weight: 500;
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color vars.$transition-speed vars.$transition-smooth,
+    background-color vars.$transition-speed vars.$transition-smooth;
+
+  &:hover {
+    border-color: vars.$accent-border-hover;
+    background: vars.$surface-hover;
+    box-shadow: none;
+  }
+
+  @include focus.focus-ring;
+}
+
+.compact {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.label {
+  line-height: 1;
+}

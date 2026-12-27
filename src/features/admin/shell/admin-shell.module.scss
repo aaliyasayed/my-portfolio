@@ -1,12 +1,117 @@
 @use '../../../styles/variables' as vars;
 
 .shell {
+  /* Scoped minimalist dark CMS palette with theme pink for headings & buttons */
+  color-scheme: dark;
+
+  --color-bg-base: #09090b;
+  --color-bg-base-92: rgba(9, 9, 11, 0.94);
+  --color-bg-base-96: rgba(9, 9, 11, 0.97);
+  --color-bg-elevated: #0e0e11;
+  --color-bg-card: #121215;
+  --color-bg-card-dark: #0e0e11;
+  --color-bg-card-hover: #18181c;
+  --color-bg-card-gradient-start: #121215;
+  --color-bg-card-gradient-end: #121215;
+  --color-bg-input: #141418;
+  --color-bg-input-focus: #18181d;
+  --color-bg-glass: rgba(14, 14, 17, 0.92);
+
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #71717a;
+  --color-heading: #ff5cb0;
+
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-subtle: rgba(255, 255, 255, 0.05);
+
+  --color-surface-subtle: rgba(255, 255, 255, 0.04);
+  --color-surface-muted: rgba(255, 255, 255, 0.06);
+  --color-surface-hover: rgba(255, 255, 255, 0.08);
+
+  --color-primary: #ff3fa0;
+  --color-primary-dark: #c8116f;
+  --color-primary-light: #ff5cb0;
+  --color-on-primary: #09090b;
+  --gradient-btn: #ff3fa0;
+  --gradient-accent: #ff3fa0;
+  --color-primary-border: rgba(255, 63, 160, 0.45);
+
+  --color-accent-pink: #ff5cb0;
+  --color-accent-pink-light: #ff7ab9;
+  --color-accent-pink-muted: rgba(255, 63, 160, 0.14);
+  --color-accent-gradient-end: #ff3fa0;
+  --color-accent-surface: rgba(255, 63, 160, 0.12);
+  --color-accent-surface-hover: rgba(255, 63, 160, 0.18);
+  --color-accent-border-subtle: rgba(255, 63, 160, 0.25);
+  --color-accent-border-focus: rgba(255, 63, 160, 0.45);
+  --color-accent-border-focus-strong: rgba(255, 63, 160, 0.6);
+
+  --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-button-hover: 0 2px 8px rgba(255, 63, 160, 0.22);
+  --shadow-button-soft: none;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-admin-bar: none;
+
   position: relative;
   z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  color: vars.$text-primary;
+  background: var(--color-bg-base);
+  color: var(--color-text-primary);
+}
+
+:global([data-theme='light']) .shell {
+  /* Scoped minimalist light CMS palette with WCAG-accessible theme pink */
+  color-scheme: light;
+
+  --color-bg-base: #f8f8fa;
+  --color-bg-base-92: rgba(248, 248, 250, 0.94);
+  --color-bg-base-96: rgba(248, 248, 250, 0.97);
+  --color-bg-elevated: #ffffff;
+  --color-bg-card: #ffffff;
+  --color-bg-card-dark: #f4f4f6;
+  --color-bg-card-hover: #f4f4f6;
+  --color-bg-card-gradient-start: #ffffff;
+  --color-bg-card-gradient-end: #ffffff;
+  --color-bg-input: #ffffff;
+  --color-bg-input-focus: #ffffff;
+  --color-bg-glass: rgba(255, 255, 255, 0.94);
+
+  --color-text-primary: #0f0f12;
+  --color-text-secondary: #52525b;
+  --color-text-muted: #71717a;
+  --color-heading: #c8116f;
+
+  --color-border: rgba(15, 15, 18, 0.1);
+  --color-border-subtle: rgba(15, 15, 18, 0.06);
+
+  --color-surface-subtle: rgba(15, 15, 18, 0.04);
+  --color-surface-muted: rgba(15, 15, 18, 0.06);
+  --color-surface-hover: rgba(15, 15, 18, 0.07);
+
+  --color-primary: #c8116f;
+  --color-primary-dark: #a60e5c;
+  --color-primary-light: #ff3fa0;
+  --color-on-primary: #ffffff;
+  --gradient-btn: #c8116f;
+  --gradient-accent: #c8116f;
+  --color-primary-border: rgba(200, 17, 111, 0.35);
+
+  --color-accent-pink: #c8116f;
+  --color-accent-pink-light: #ff3fa0;
+  --color-accent-pink-muted: rgba(200, 17, 111, 0.1);
+  --color-accent-gradient-end: #c8116f;
+  --color-accent-surface: rgba(200, 17, 111, 0.09);
+  --color-accent-surface-hover: rgba(200, 17, 111, 0.14);
+  --color-accent-border-subtle: rgba(200, 17, 111, 0.22);
+  --color-accent-border-focus: rgba(200, 17, 111, 0.4);
+  --color-accent-border-focus-strong: rgba(200, 17, 111, 0.55);
+
+  --shadow-button: 0 1px 2px rgba(15, 15, 18, 0.08);
+  --shadow-button-hover: 0 2px 8px rgba(200, 17, 111, 0.22);
 }
 
 .loginWrap {
@@ -19,7 +124,7 @@
 
 .loginCard {
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
   gap: vars.$spacing-xl;
@@ -28,16 +133,17 @@
 .loginTitle {
   margin: 0;
   font-family: vars.$font-display;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.2;
-  color: vars.$text-primary;
+  color: var(--color-heading);
 }
 
 .subtitle {
   margin: 0;
-  font-size: 0.9375rem;
-  color: vars.$text-muted;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
 }
 
 .loadingWrap {
@@ -51,7 +157,7 @@
 .alert {
   padding: vars.$spacing-md vars.$spacing-lg;
   border-radius: vars.$border-radius;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   margin-bottom: vars.$spacing-lg;
 }
 

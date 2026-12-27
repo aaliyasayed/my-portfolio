@@ -11,6 +11,7 @@ import {
 } from '@/features/admin/sections';
 import { MetaDataEditor } from '@/features/admin/meta';
 import { ProjectsEditor } from '@/features/admin/projects';
+import { CaseStudiesEditor } from '@/features/admin/case-studies';
 
 type EditorComponent = ComponentType<{ data: PortfolioData; onChange: EditorOnChange }>;
 
@@ -27,7 +28,7 @@ export type NavSeparatorOption = {
 
 export type NavOption = NavTabOption | NavSeparatorOption;
 
-/** Admin top nav — portfolio sections, then projects, then meta. */
+/** Admin top nav — meta, portfolio sections, projects, and case studies. */
 export const navOptions: NavOption[] = [
   { type: 'tab', id: 'metaData', label: 'Meta Data', Editor: MetaDataEditor },
   { type: 'separator' },
@@ -39,6 +40,7 @@ export const navOptions: NavOption[] = [
   { type: 'tab', id: 'contact', label: 'Contact', Editor: ContactEditor },
   { type: 'separator' },
   { type: 'tab', id: 'projects', label: 'Projects', Editor: ProjectsEditor },
+  { type: 'tab', id: 'caseStudies', label: 'Case Studies', Editor: CaseStudiesEditor },
 ];
 
 export type AdminTabId = NavTabOption['id'];

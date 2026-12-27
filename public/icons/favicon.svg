@@ -1,4 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#0f172a"/>
-  <text x="16" y="22" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#a78bfa" text-anchor="middle">AS</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <radialGradient id="glow" cx="85%" cy="15%" r="75%">
+      <stop offset="0%" stop-color="#ff3fa0" stop-opacity="0.34" />
+      <stop offset="65%" stop-color="#ff3fa0" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff3fa0" />
+      <stop offset="55%" stop-color="#ff7ab9" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+
+  <rect width="32" height="32" rx="8" fill="#000000" />
+  <rect width="32" height="32" rx="8" fill="url(#glow)" />
+  <rect x="0.4" y="0.4" width="31.2" height="31.2" rx="7.6" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="0.8" />
+
+  <text x="15.8" y="21.5" text-anchor="middle" font-size="16" letter-spacing="-0.8">
+    <tspan font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-weight="600" fill="#f4f3f7">A</tspan><tspan font-family="'Instrument Serif', Georgia, 'Times New Roman', serif" font-style="italic" font-weight="400" font-size="18.5" dx="0.4" fill="url(#accent)">S</tspan>
+  </text>
+
+  <rect x="8.5" y="26.5" width="4" height="1.6" rx="0.8" fill="#38bdf8" />
+  <rect x="13.5" y="26.5" width="5" height="1.6" rx="0.8" fill="#ff3fa0" />
+  <rect x="19.5" y="26.5" width="4" height="1.6" rx="0.8" fill="#f59e0b" />
 </svg>

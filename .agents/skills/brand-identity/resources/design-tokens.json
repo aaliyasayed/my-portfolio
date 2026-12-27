@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "brand_name": "Aliya Sayed Portfolio (aliya.dev)",
+    "description": "Implemented design tokens for the Celer-inspired public portfolio and minimalist /admin CMS dashboard. Source of truth: src/styles/_css-variables.scss and src/features/admin/shell/admin-shell.module.scss."
+  },
+  "colors": {
+    "public": {
+      "night": "#000000",
+      "night_soft": "#0c0b11",
+      "panel": "#121116",
+      "panel_hover": "#191720",
+      "light": "#f4f3f7",
+      "light_soft": "#e9e7ef",
+      "mist": "#dfe0ee",
+      "ink": "#0d0c12",
+      "ink_soft": "rgba(13, 12, 18, 0.72)",
+      "ink_muted": "rgba(13, 12, 18, 0.48)",
+      "dark_soft": "rgba(244, 243, 247, 0.72)",
+      "dark_muted": "rgba(244, 243, 247, 0.46)",
+      "hairline_light": "rgba(13, 12, 18, 0.1)",
+      "hairline_dark": "rgba(255, 255, 255, 0.09)",
+      "pink": "#ff3fa0",
+      "pink_hot": "#ff5cb0",
+      "pink_deep": "#c8116f",
+      "cyan": "#38bdf8",
+      "amber": "#f59e0b",
+      "gradient_accent_dark": "linear-gradient(90deg, #ff3fa0 0%, #ff7ab9 52%, #f59e0b 100%)",
+      "gradient_accent_light": "linear-gradient(90deg, #0284c7 0%, #c8116f 52%, #d97706 100%)",
+      "gradient_btn_dark": "linear-gradient(135deg, #ff3fa0 0%, #ff5cb0 100%)",
+      "gradient_btn_light": "linear-gradient(135deg, #c8116f 0%, #ff3fa0 100%)"
+    },
+    "admin": {
+      "dark": {
+        "bg_base": "#09090b",
+        "bg_elevated": "#0e0e11",
+        "bg_card": "#121215",
+        "bg_card_hover": "#18181c",
+        "bg_input": "#141418",
+        "bg_input_focus": "#18181d",
+        "text_primary": "#fafafa",
+        "text_secondary": "#a1a1aa",
+        "text_muted": "#71717a",
+        "heading": "#ff5cb0",
+        "primary": "#ff3fa0",
+        "primary_dark": "#c8116f",
+        "primary_light": "#ff5cb0",
+        "on_primary": "#09090b",
+        "border": "rgba(255, 255, 255, 0.08)",
+        "border_subtle": "rgba(255, 255, 255, 0.05)"
+      },
+      "light": {
+        "bg_base": "#f8f8fa",
+        "bg_elevated": "#ffffff",
+        "bg_card": "#ffffff",
+        "bg_card_dark": "#f4f4f6",
+        "bg_card_hover": "#f4f4f6",
+        "bg_input": "#ffffff",
+        "text_primary": "#0f0f12",
+        "text_secondary": "#52525b",
+        "text_muted": "#71717a",
+        "heading": "#c8116f",
+        "primary": "#c8116f",
+        "primary_dark": "#a60e5c",
+        "primary_light": "#ff3fa0",
+        "on_primary": "#ffffff",
+        "border": "rgba(15, 15, 18, 0.1)",
+        "border_subtle": "rgba(15, 15, 18, 0.06)"
+      }
+    },
+    "semantic": {
+      "dark": {
+        "error": "#ef4444",
+        "error_text": "#fca5a5",
+        "error_muted": "rgba(239, 68, 68, 0.14)",
+        "success": "#10b981",
+        "success_text": "#6ee7b7"
+      },
+      "light": {
+        "error": "#dc2626",
+        "error_text": "#b91c1c",
+        "error_muted": "rgba(220, 38, 38, 0.08)",
+        "success": "#059669",
+        "success_text": "#047857"
+      }
+    }
+  },
+  "typography": {
+    "font_family_display": ["Geist", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+    "font_family_body": ["Geist", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+    "font_family_serif_accent": ["Instrument Serif", "Georgia", "Times New Roman", "serif"],
+    "font_family_mono": ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+    "scale_fluid": {
+      "hero": "clamp(2.5rem, 1.5rem + 4.2vw, 5.25rem)",
+      "h2": "clamp(2rem, 1.35rem + 2.4vw, 3.5rem)",
+      "h3": "clamp(1.125rem, 0.98rem + 0.5vw, 1.45rem)",
+      "body": "1rem",
+      "ui": "0.875rem",
+      "kicker_mono": "0.72rem"
+    },
+    "css_vars": {
+      "display": "--font-display",
+      "body": "--font-body",
+      "serif": "--font-serif",
+      "mono": "--font-mono"
+    }
+  },
+  "motion": {
+    "ease_out_expo": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "ease_fluid": "cubic-bezier(0.625, 0.05, 0, 1)",
+    "transition_smooth": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "transition_bounce": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+    "transition_speed": "0.2s",
+    "reduced_motion_policy": "Always honor @media (prefers-reduced-motion: reduce) and pause JS/Canvas loops when offscreen or hidden."
+  },
+  "ui": {
+    "spacing_base_unit": "4px",
+    "spacing_scale": {
+      "xs": "0.25rem",
+      "sm": "0.5rem",
+      "md": "1rem",
+      "lg": "1.5rem",
+      "xl": "2rem",
+      "2xl": "3rem",
+      "3xl": "4rem",
+      "4xl": "6rem"
+    },
+    "section_padding": "clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)",
+    "radii": {
+      "sm": "6px",
+      "md": "10px",
+      "lg": "16px",
+      "xl": "24px",
+      "full": "999px"
+    },
+    "z_index": {
+      "navbar": 50,
+      "dropdown": 100,
+      "modal_backdrop": 199,
+      "modal": 200
+    }
+  }
+}

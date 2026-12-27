@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { PortfolioData } from '@/lib/types';
 import { Button } from '@/components/button';
 import { Loader } from '@/components/loader';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { LogoutButton, VisitSiteButton } from '@/features/admin/components/icon-button';
 import { Toast } from '@/features/admin/components/toast';
 import { isNavTab, navOptions, type AdminTabId, type NavTabOption } from '@/features/admin/registry';
@@ -18,6 +19,7 @@ export function AdminEditor() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const dismissToast = useCallback(() => setMessage(null), []);
 
@@ -39,6 +41,15 @@ export function AdminEditor() {
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
   }, [tab]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileNavOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -106,60 +117,131 @@ export function AdminEditor() {
   }
 
   const onChange: EditorOnChange = (next) => setData(next);
-  const activeTab = navOptions.find((o): o is NavTabOption => isNavTab(o) && o.id === tab);
+  const activeTab = navOptions.find(
+    (o): o is NavTabOption => isNavTab(o) && o.id === tab,
+  );
   const ActiveEditor = activeTab?.Editor;
 
+  const handleSelectTab = (id: AdminTabId) => {
+    setTab(id);
+    setMobileNavOpen(false);
+  };
+
   return (
-    <>
-      <header className={styles.topBar}>
-        <div className={styles.topBarInner}>
-          <div className={styles.topBarRow}>
-            <nav className={styles.tabs} aria-label="Sections">
-              {navOptions.map((option, index) =>
-                option.type === 'separator' ? (
-                  <span
-                    key={`sep-${index}`}
-                    className={styles.tabSeparator}
-                    role="separator"
-                    aria-orientation="vertical"
-                  />
-                ) : (
-                  <button
-                    key={option.id}
-                    type="button"
-                    className={`${styles.tab} ${tab === option.id ? styles.tabActive : ''}`}
-                    onClick={() => setTab(option.id)}
-                  >
-                    {option.label}
-                  </button>
-                ),
-              )}
-            </nav>
-            <div className={styles.topBarActions}>
-              <VisitSiteButton />
-              <LogoutButton onClick={() => void logout()} />
-            </div>
+    <div className={styles.layout}>
+      {mobileNavOpen && (
+        <div
+          className={styles.backdrop}
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`${styles.sidebar} ${mobileNavOpen ? styles.sidebarOpen : ''}`}
+        aria-label="Dashboard navigation"
+      >
+        <div className={styles.sidebarHeader}>
+          <div className={styles.brand}>
+            <span className={styles.monogram} aria-hidden="true">
+              A
+            </span>
+            <span className={styles.brandName}>Portfolio CMS</span>
+          </div>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation menu"
+          >
+            ×
+          </button>
+        </div>
+
+        <nav className={styles.nav} aria-label="Sections">
+          {navOptions.map((option, index) =>
+            option.type === 'separator' ? (
+              <div
+                key={`sep-${index}`}
+                className={styles.navSeparator}
+                role="separator"
+                aria-orientation="horizontal"
+              />
+            ) : (
+              <button
+                key={option.id}
+                type="button"
+                className={`${styles.navItem} ${tab === option.id ? styles.navItemActive : ''}`}
+                aria-current={tab === option.id ? 'page' : undefined}
+                onClick={() => handleSelectTab(option.id)}
+              >
+                {option.label}
+              </button>
+            ),
+          )}
+        </nav>
+
+        <div className={styles.sidebarFooter}>
+          <div className={styles.sidebarActions}>
+            <ThemeToggle compact />
+            <VisitSiteButton />
+            <LogoutButton onClick={() => void logout()} />
           </div>
         </div>
-      </header>
+      </aside>
 
-      <main className={styles.main}>
-        {error && <div className={`${styles.alert} ${styles.alertError}`}>{error}</div>}
-        {ActiveEditor && <ActiveEditor data={data} onChange={onChange} />}
-      </main>
+      <div className={styles.content}>
+        <header className={styles.mobileBar}>
+          <button
+            type="button"
+            className={styles.menuBtn}
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileNavOpen}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+          <span className={styles.mobileTitle}>{activeTab?.label ?? 'Dashboard'}</span>
+          <div className={styles.mobileActions}>
+            <ThemeToggle compact />
+          </div>
+        </header>
 
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <Button type="button" variant="secondary" size="compact" onClick={() => void load()} disabled={saving}>
-            Reload
-          </Button>
-          <Button type="button" variant="primary" size="compact" onClick={() => void save()} disabled={saving}>
-            {saving ? 'Saving…' : 'Save changes'}
-          </Button>
-        </div>
-      </footer>
+        <main className={styles.main}>
+          {error && <div className={`${styles.alert} ${styles.alertError}`}>{error}</div>}
+          {ActiveEditor && <ActiveEditor data={data} onChange={onChange} />}
+        </main>
+
+        <footer className={styles.footer}>
+          <div className={styles.footerInner}>
+            <span className={styles.footerHint}>Changes publish to D1 on save</span>
+            <div className={styles.footerActions}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="compact"
+                onClick={() => void load()}
+                disabled={saving}
+              >
+                Reload
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="compact"
+                onClick={() => void save()}
+                disabled={saving}
+              >
+                {saving ? 'Saving…' : 'Save changes'}
+              </Button>
+            </div>
+          </div>
+        </footer>
+      </div>
 
       {message && <Toast message={message} onDismiss={dismissToast} />}
-    </>
+    </div>
   );
 }

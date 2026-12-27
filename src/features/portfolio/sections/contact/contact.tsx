@@ -1,89 +1,102 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import classNames from 'classnames';
-import { Section } from '@/components/section';
-import { Card } from '@/components/card';
-import { SocialButtons } from '@/components/social-buttons';
-import { Button } from '@/components/button';
-import { useTracking } from '@/hooks/use-tracking';
-import { SECTION_IDS } from '@/constants';
-import { HtmlContent } from '@/components/html-content';
-import type { AboutItem, ContactData } from '@/lib/types';
-import styles from './contact.module.scss';
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useTracking } from "@/hooks/use-tracking";
+import { SECTION_IDS } from "@/constants";
+import { HtmlContent } from "@/components/html-content";
+import type { AboutItem, ContactData, HeroData } from "@/lib/types";
+import styles from "./contact.module.scss";
 
 interface ContactProps {
   contact: ContactData;
   about: AboutItem;
+  hero?: HeroData;
+}
+
+function stripTags(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export const Contact = ({ contact, about }: ContactProps) => {
   const { trackCtaClick } = useTracking();
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
   });
-
   const [formErrors, setFormErrors] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
   });
+  const [formStatus, setFormStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+  const [copied, setCopied] = useState(false);
+  const [utcTime, setUtcTime] = useState("UTC --:--:--");
 
-  const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  useEffect(() => {
+    const tick = () => {
+      const d = new Date();
+      setUtcTime(
+        `UTC ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}:${String(d.getUTCSeconds()).padStart(2, "0")}`,
+      );
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (formErrors[name as keyof typeof formErrors]) {
-      setFormErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
+      setFormErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
   const validateForm = () => {
     let valid = true;
-    const errors = { ...formErrors };
+    const errors = { name: "", email: "", subject: "", message: "" };
 
     if (!formData.name.trim()) {
-      errors.name = 'Name is required';
+      errors.name = "Name is required";
       valid = false;
     } else if (formData.name.trim().length < 2) {
-      errors.name = 'Name must be at least 2 characters';
+      errors.name = "Name must be at least 2 characters";
       valid = false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!formData.email.trim()) {
-      errors.email = 'Email is required';
+      errors.email = "Email is required";
       valid = false;
     } else if (!emailRegex.test(formData.email)) {
-      errors.email = 'Please enter a valid email address';
+      errors.email = "Please enter a valid email address";
       valid = false;
     }
 
     if (!formData.subject.trim()) {
-      errors.subject = 'Subject is required';
+      errors.subject = "Subject is required";
       valid = false;
     } else if (formData.subject.trim().length < 3) {
-      errors.subject = 'Subject must be at least 3 characters';
+      errors.subject = "Subject must be at least 3 characters";
       valid = false;
     }
 
     if (!formData.message.trim()) {
-      errors.message = 'Message is required';
+      errors.message = "Message is required";
       valid = false;
     } else if (formData.message.trim().length < 10) {
-      errors.message = 'Message must be at least 10 characters';
+      errors.message = "Message must be at least 10 characters";
       valid = false;
     }
 
@@ -93,256 +106,353 @@ export const Contact = ({ contact, about }: ContactProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    trackCtaClick("contact-form-submit", "form");
+    if (!validateForm()) return;
 
-    trackCtaClick('contact-form-submit', 'form');
-
-    if (!validateForm()) {
-      return;
-    }
-
-    setFormStatus('loading');
-
+    setFormStatus("loading");
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-
       if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(body?.error || 'Failed to send message');
+        const body = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(body?.error || "Failed to send message");
       }
-
-      setFormStatus('success');
-
-      setFormData({
-        name: '',
-        email: '',
-        subject: '',
-        message: ''
-      });
+      setFormStatus("success");
+      setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error) {
-      console.error('Error submitting form:', error);
-      setFormStatus('error');
+      console.error("Error submitting form:", error);
+      setFormStatus("error");
     } finally {
-      setTimeout(() => {
-        setFormStatus('idle');
-      }, 5000);
+      window.setTimeout(() => setFormStatus("idle"), 5000);
     }
   };
 
-  return (
-    <Section
-      id={SECTION_IDS.CONTACT}
-      title={contact.heading}
-      subtitle={contact.subheading}
-      titleAlign="left"
-      background={contact.background}
-      highlighted={!!contact.highlighted}
-    >
-      <div className={styles.contactContent}>
-        <div className={classNames(styles.contactInfo)}>
-          <h3>{contact.getInTouchHeading}</h3>
-          <HtmlContent html={contact.getInTouchText} className={styles.getInTouchText} />
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(contact.email);
+    } catch {
+      // Clipboard unavailable in restricted context
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
 
-          <div className={styles.infoItem}>
-            <div className={styles.infoIcon}>
-              <img src="/icons/email_black.svg" alt="Email" />
+  const plainPhone = contact.phone ? stripTags(contact.phone) : "";
+  const year = new Date().getFullYear();
+
+  return (
+    <>
+      {/* Inset Dark Contact Card on Light Alabaster */}
+      <section
+        id={SECTION_IDS.CONTACT}
+        aria-label="Contact"
+        className={styles.section}
+      >
+        <div className={styles.card}>
+          <div className={styles.grid}>
+            <div className={styles.infoCol}>
+              <div className={styles.badge}>
+                <span className={styles.badgeDot} aria-hidden="true" />
+                <span>08 / {contact.heading || "Contact"}</span>
+              </div>
+
+              <h2 className={styles.heading}>
+                <span className={styles.primary}>
+                  {contact.subheading || "Let's Talk."}
+                </span>
+                <br />
+                <span className={styles.muted}>
+                  {contact.getInTouchHeading || "Get in Touch."}
+                </span>
+              </h2>
+
+              <HtmlContent
+                html={contact.getInTouchText}
+                className={styles.lead}
+              />
+
+              <div className={styles.details}>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className={styles.emailBtn}
+                >
+                  <span>{contact.email}</span>
+                  <span className={styles.copyLabel}>
+                    {copied ? "Copied ✓" : "Copy"}
+                  </span>
+                </button>
+                <div className={styles.metaLine}>
+                  {plainPhone && <span>{plainPhone}</span>}
+                  {contact.location && <span>{contact.location}</span>}
+                </div>
+                <div className={styles.socialRow}>
+                  {about.linkedin && (
+                    <a
+                      href={about.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.socialIconBtn}
+                      aria-label="LinkedIn (opens in new tab)"
+                    >
+                      <img
+                        src="/icons/linkedin.svg"
+                        alt=""
+                        aria-hidden="true"
+                        width={20}
+                        height={20}
+                        decoding="async"
+                        className={styles.socialIconImg}
+                      />
+                    </a>
+                  )}
+                  {about.github && (
+                    <a
+                      href={about.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.socialIconBtn}
+                      aria-label="GitHub (opens in new tab)"
+                    >
+                      <img
+                        src="/icons/github.svg"
+                        alt=""
+                        aria-hidden="true"
+                        width={20}
+                        height={20}
+                        decoding="async"
+                        className={styles.socialIconImg}
+                      />
+                    </a>
+                  )}
+                  {about.codepen && (
+                    <a
+                      href={about.codepen}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.socialIconBtn}
+                      aria-label="CodePen (opens in new tab)"
+                    >
+                      <img
+                        src="/icons/codepen.svg"
+                        alt=""
+                        aria-hidden="true"
+                        width={20}
+                        height={20}
+                        decoding="async"
+                        className={styles.socialIconImg}
+                      />
+                    </a>
+                  )}
+                  {about.whatsappNumber && (
+                    <a
+                      href={`https://wa.me/${about.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(about.whatsappMessage || "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.whatsappBtn}
+                      aria-label="WhatsApp (opens in new tab)"
+                    >
+                      <img
+                        src="/icons/whatsapp.svg"
+                        alt=""
+                        aria-hidden="true"
+                        width={20}
+                        height={20}
+                        decoding="async"
+                        className={styles.socialIconImg}
+                      />
+                      <span>WhatsApp</span>
+                    </a>
+                  )}
+                </div>
+              </div>
             </div>
-            <div>
-              <h4>Email</h4>
-              <p>{contact.email}</p>
+
+            <div className={styles.formPanel}>
+              <div
+                className="visually-hidden"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                {formStatus === "loading" && contact.formButtons.sending}
+                {formStatus === "success" && contact.formMessages.success.title}
+                {formStatus === "error" && contact.formMessages.error.title}
+              </div>
+
+              <form onSubmit={handleSubmit} noValidate className={styles.form}>
+                <div className={styles.twoCol}>
+                  <label className={styles.field}>
+                    <span className={styles.label}>
+                      {contact.formLabels.name}
+                    </span>
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      autoComplete="name"
+                      placeholder="Your name"
+                      aria-invalid={!!formErrors.name}
+                      disabled={formStatus === "loading"}
+                      className={`${styles.input} ${formErrors.name ? styles.inputError : ""}`}
+                    />
+                    {formErrors.name && (
+                      <span className={styles.errorText} role="alert">
+                        {formErrors.name}
+                      </span>
+                    )}
+                  </label>
+
+                  <label className={styles.field}>
+                    <span className={styles.label}>
+                      {contact.formLabels.email}
+                    </span>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      autoComplete="email"
+                      placeholder="you@company.com"
+                      aria-invalid={!!formErrors.email}
+                      disabled={formStatus === "loading"}
+                      className={`${styles.input} ${formErrors.email ? styles.inputError : ""}`}
+                    />
+                    {formErrors.email && (
+                      <span className={styles.errorText} role="alert">
+                        {formErrors.email}
+                      </span>
+                    )}
+                  </label>
+                </div>
+
+                <label className={styles.field}>
+                  <span className={styles.label}>
+                    {contact.formLabels.subject}
+                  </span>
+                  <input
+                    type="text"
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    placeholder="Role, project, or collaboration"
+                    aria-invalid={!!formErrors.subject}
+                    disabled={formStatus === "loading"}
+                    className={`${styles.input} ${formErrors.subject ? styles.inputError : ""}`}
+                  />
+                  {formErrors.subject && (
+                    <span className={styles.errorText} role="alert">
+                      {formErrors.subject}
+                    </span>
+                  )}
+                </label>
+
+                <label className={styles.field}>
+                  <span className={styles.label}>
+                    {contact.formLabels.message}
+                  </span>
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    rows={4}
+                    placeholder="Tell me about what you're building..."
+                    aria-invalid={!!formErrors.message}
+                    disabled={formStatus === "loading"}
+                    className={`${styles.textarea} ${formErrors.message ? styles.inputError : ""}`}
+                  />
+                  {formErrors.message && (
+                    <span className={styles.errorText} role="alert">
+                      {formErrors.message}
+                    </span>
+                  )}
+                </label>
+
+                <div className={styles.submitRow}>
+                  <button
+                    type="submit"
+                    disabled={formStatus === "loading"}
+                    className={styles.submitBtn}
+                  >
+                    <span>
+                      {formStatus === "loading"
+                        ? contact.formButtons.sending
+                        : `${contact.formButtons.submit} ↗`}
+                    </span>
+                  </button>
+
+                  {formStatus === "success" && (
+                    <span className={styles.successNote} role="status">
+                      ✓ {contact.formMessages.success.title} —{" "}
+                      {contact.formMessages.success.text}
+                    </span>
+                  )}
+                  {formStatus === "error" && (
+                    <span className={styles.errorNote} role="alert">
+                      {contact.formMessages.error.title}:{" "}
+                      {contact.formMessages.error.text}
+                    </span>
+                  )}
+                </div>
+              </form>
             </div>
           </div>
+        </div>
+      </section>
 
-          {contact.phone && (
-            <div className={styles.infoItem}>
-              <div className={styles.infoIcon}>
-                <img src="/icons/phone.svg" alt="Phone" />
-              </div>
-              <div>
-                <h4>Phone</h4>
-                <HtmlContent html={contact.phone} as="p" />
-              </div>
-            </div>
-          )}
-
-          {contact.location && (
-            <div className={styles.infoItem}>
-              <div className={styles.infoIcon}>
-                <img src="/icons/location.svg" alt="Location" />
-              </div>
-              <div>
-                <h4>Location</h4>
-                <p>{contact.location}</p>
-              </div>
-            </div>
-          )}
-
-          <div className={styles.socialLinks}>
-            <SocialButtons
-              linkedin={about.linkedin}
-              github={about.github}
-              codepen={about.codepen}
-              whatsappNumber={about.whatsappNumber}
-              whatsappMessage={about.whatsappMessage}
-            />
+      {/* Closing CTA & Telemetry Footer */}
+      <footer className={styles.footer} role="contentinfo">
+        <div className={styles.footerCta}>
+          <h2 className={styles.ctaHeading}>
+            <span className={styles.primary}>Let&apos;s Build Something</span>
+            <br />
+            <span className={styles.muted}>Scalable </span>
+            <span className={styles.serifPink}>Together.</span>
+          </h2>
+          <div className={styles.ctaButtons}>
+            <a href={`#${SECTION_IDS.CONTACT}`} className={styles.btnPink}>
+              Start a Conversation ↗
+            </a>
+            <Link href="/projects" className={styles.btnLight}>
+              Explore Work
+            </Link>
           </div>
         </div>
 
-        <Card className={styles.contactForm} padding="lg" hoverable={false}>
-          <div
-            className="visually-hidden"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {formStatus === 'loading' && contact.formButtons.sending}
-            {formStatus === 'success' && contact.formMessages.success.title}
-            {formStatus === 'error' && contact.formMessages.error.title}
+        <div className={styles.pixelHorizon} aria-hidden="true" />
+
+        <div className={styles.telemetry}>
+          <div className={styles.telemetryInner}>
+            <span className={styles.telemetryLoc}>
+              <span className={styles.badgeDot} aria-hidden="true" />
+              {contact.location || "Bangalore, India"} · Remote
+            </span>
+            <span>{utcTime}</span>
+            <span className={styles.pinkText}>Next.js 16 · Cloudflare</span>
           </div>
+        </div>
 
-          {formStatus === 'loading' && (
-            <div className={styles.formOverlay} aria-hidden="true">
-              <div className={styles.spinnerContainer}>
-                <img src="/icons/spinner.svg" alt="" className={styles.spinner} />
-              </div>
-            </div>
-          )}
+        <div className={styles.wordmarkWrap} aria-hidden="true">
+          <div className={styles.wordmark}>
+            <span className={styles.primary}>From Ask to </span>
+            <span className={styles.serifPink}>Done.</span>
+          </div>
+        </div>
 
-          {formStatus === 'success' && (
-            <div
-              className={classNames(styles.messageOverlay, styles.successMessage)}
-              role="status"
-            >
-              <div className={styles.iconWrapper}>
-                <img src="/icons/success.svg" alt="" aria-hidden />
-              </div>
-              <h3>{contact.formMessages.success.title}</h3>
-              <p>{contact.formMessages.success.text}</p>
-            </div>
-          )}
-
-          {formStatus === 'error' && (
-            <div
-              className={classNames(styles.messageOverlay, styles.errorMessage)}
-              role="alert"
-            >
-              <div className={styles.iconWrapper}>
-                <img src="/icons/error.svg" alt="" aria-hidden />
-              </div>
-              <h3>{contact.formMessages.error.title}</h3>
-              <p>{contact.formMessages.error.text}</p>
-            </div>
-          )}
-
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className={classNames(
-              formStatus !== 'idle' && styles.disabledForm
-            )}
-          >
-            <div className={classNames(styles.formGroup)}>
-              <label htmlFor="name">{contact.formLabels.name}</label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                autoComplete="name"
-                aria-invalid={!!formErrors.name}
-                aria-describedby={formErrors.name ? 'name-error' : undefined}
-                className={classNames({
-                  [styles.inputFilled]: formData.name.length > 0,
-                  [styles.inputError]: formErrors.name
-                })}
-                disabled={formStatus !== 'idle'}
-              />
-              {formErrors.name && (
-                <div id="name-error" className={styles.errorText} role="alert">
-                  {formErrors.name}
-                </div>
-              )}
-            </div>
-
-            <div className={classNames(styles.formGroup)}>
-              <label htmlFor="email">{contact.formLabels.email}</label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                autoComplete="email"
-                aria-invalid={!!formErrors.email}
-                aria-describedby={formErrors.email ? 'email-error' : undefined}
-                className={classNames({
-                  [styles.inputFilled]: formData.email.length > 0,
-                  [styles.inputError]: formErrors.email
-                })}
-                disabled={formStatus !== 'idle'}
-              />
-              {formErrors.email && (
-                <div id="email-error" className={styles.errorText} role="alert">
-                  {formErrors.email}
-                </div>
-              )}
-            </div>
-
-            <div className={classNames(styles.formGroup)}>
-              <label htmlFor="subject">{contact.formLabels.subject}</label>
-              <input
-                type="text"
-                id="subject"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                aria-invalid={!!formErrors.subject}
-                aria-describedby={formErrors.subject ? 'subject-error' : undefined}
-                className={classNames({
-                  [styles.inputFilled]: formData.subject.length > 0,
-                  [styles.inputError]: formErrors.subject
-                })}
-                disabled={formStatus !== 'idle'}
-              />
-              {formErrors.subject && (
-                <div id="subject-error" className={styles.errorText} role="alert">
-                  {formErrors.subject}
-                </div>
-              )}
-            </div>
-
-            <div className={classNames(styles.formGroup)}>
-              <label htmlFor="message">{contact.formLabels.message}</label>
-              <textarea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                rows={8}
-                aria-invalid={!!formErrors.message}
-                aria-describedby={formErrors.message ? 'message-error' : undefined}
-                className={classNames({
-                  [styles.inputFilled]: formData.message.length > 0,
-                  [styles.inputError]: formErrors.message
-                })}
-                disabled={formStatus !== 'idle'}
-              />
-              {formErrors.message && (
-                <div id="message-error" className={styles.errorText} role="alert">
-                  {formErrors.message}
-                </div>
-              )}
-            </div>
-
-              <Button type="submit" disabled={formStatus !== 'idle'}>
-                {formStatus === 'loading' ? contact.formButtons.sending : contact.formButtons.submit}
-              </Button>
-            </form>
-        </Card>
-      </div>
-    </Section>
+        <div className={styles.bottomBar}>
+          <div className={styles.bottomInner}>
+            <span>© {year} Aliya Sayed. All rights reserved.</span>
+            <a href={`#${SECTION_IDS.HOME}`} className={styles.backTop}>
+              Back to Top ↑
+            </a>
+          </div>
+        </div>
+      </footer>
+    </>
   );
 };

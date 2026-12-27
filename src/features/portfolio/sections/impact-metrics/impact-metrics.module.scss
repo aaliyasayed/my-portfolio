@@ -1,0 +1,248 @@
+.section {
+  background: var(--celer-night, #000000);
+  color: var(--celer-light, #f4f3f7);
+  padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.72s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform 0.72s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  &.visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--celer-pink, #ff3fa0);
+  margin: 0 0 1rem;
+}
+
+.heading {
+  font-size: clamp(2.2rem, 1.3rem + 3.4vw, 4.5rem);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  margin: 0;
+}
+
+.primary {
+  color: #f4f3f7;
+}
+
+.muted {
+  color: rgba(244, 243, 247, 0.45);
+}
+
+.lead {
+  font-size: 1rem;
+  line-height: 1.58;
+  color: rgba(244, 243, 247, 0.6);
+  max-width: 38ch;
+  margin: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--celer-panel, #121116);
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.72s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform 0.72s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 0.25s ease;
+
+  &:hover {
+    border-color: rgba(255, 63, 160, 0.35);
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: 3fr 5fr 4fr;
+    padding: 2rem;
+  }
+}
+
+.visible .row {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.value {
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: #f4f3f7;
+}
+
+.valuePink {
+  color: #ff5cb0;
+}
+
+.rowTitle {
+  font-size: 1.22rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: #f4f3f7;
+  margin: 0;
+}
+
+.rowText {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: rgba(244, 243, 247, 0.58);
+  margin: 0.35rem 0 0;
+}
+
+.vizCol {
+  min-width: 0;
+}
+
+.barGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.barHeader {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: rgba(244, 243, 247, 0.6);
+  margin-bottom: 0.4rem;
+}
+
+.pinkText {
+  color: #ff5cb0;
+}
+
+.dimText {
+  color: rgba(244, 243, 247, 0.48);
+}
+
+.track {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.05s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.visible .fill {
+  transform: scaleX(var(--sx, 1));
+}
+
+.fillGradient {
+  background: linear-gradient(90deg, #38bdf8 0%, #ff3fa0 55%, #f59e0b 100%);
+}
+
+.fillMuted {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.fillPink {
+  background: #ff3fa0;
+}
+
+.sparkSvg {
+  width: 100%;
+  height: 48px;
+  display: block;
+}
+
+.sparkLine {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  transition: stroke-dashoffset 1.2s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.visible .sparkLine {
+  stroke-dashoffset: 0;
+}
+
+.statusPill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.55);
+  padding: 0.78rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.statusLabel {
+  color: rgba(244, 243, 247, 0.68);
+}
+
+.statusPass {
+  color: #34d399;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .row {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .fill {
+    transform: scaleX(var(--sx, 1));
+    transition: none;
+  }
+
+  .sparkLine {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+}

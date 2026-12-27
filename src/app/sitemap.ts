@@ -25,6 +25,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.8,
     });
+    for (const item of portfolio.projects.items ?? []) {
+      entries.push({
+        url: `${siteUrl}/projects/${item.slug}`,
+        lastModified,
+        changeFrequency: 'monthly',
+        priority: 0.7,
+      });
+    }
+  }
+
+  if (portfolio.caseStudies?.visible) {
+    entries.push({
+      url: `${siteUrl}/case-studies`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    });
+    for (const study of portfolio.caseStudies.items ?? []) {
+      entries.push({
+        url: `${siteUrl}/case-studies/${study.slug}`,
+        lastModified,
+        changeFrequency: 'monthly',
+        priority: 0.75,
+      });
+    }
   }
 
   return entries;

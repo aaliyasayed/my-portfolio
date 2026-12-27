@@ -1,8 +1,29 @@
 import type { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import Script from 'next/script';
 import { getPortfolio } from '@/lib/portfolio';
 import { buildMetadataFromPortfolio, localeToLang } from '@/lib/seo';
 import '@/styles/global.scss';
+
+const geist = Geist({
+  subsets: ['latin'],
+  variable: '--font-geist',
+  display: 'swap',
+});
+
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
+  display: 'swap',
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
+  display: 'swap',
+});
 
 const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 const UMAMI_HOST = process.env.NEXT_PUBLIC_UMAMI_HOST;
@@ -20,19 +41,23 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+const themeInitScript = `try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:'dark';}catch(e){document.documentElement.dataset.theme='dark';}`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const portfolio = await getPortfolio();
   const lang = localeToLang(portfolio.meta.seo.locale);
 
   return (
-    <html lang={lang}>
+    <html
+      lang={lang}
+      className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <link rel="preconnect" href="https://assets.aaliyasayed.com" crossOrigin="" />
-        <link rel="preconnect" href="https://fonts.cdnfonts.com" crossOrigin="" />
-        <link rel="dns-prefetch" href="https://fonts.cdnfonts.com" />
-        <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/br-sonoma" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body style={{ fontFamily: "'BR Sonoma', sans-serif" }}>
+      <body>
         {children}
         {UMAMI_WEBSITE_ID && UMAMI_HOST && (
           <>

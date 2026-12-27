@@ -6,6 +6,8 @@
 // Typography
 $font-display: var(--font-display);
 $font-body: var(--font-body);
+$font-serif: var(--font-serif);
+$font-mono: var(--font-mono);
 
 // Colors
 $primary-color: var(--color-primary);
@@ -13,6 +15,7 @@ $primary-color-dark: var(--color-primary-dark);
 $primary-color-light: var(--color-primary-light);
 $primary-color-muted: var(--color-primary-muted);
 $primary-glow: var(--color-primary-glow);
+$color-on-primary: var(--color-on-primary);
 
 $accent-pink: var(--color-accent-pink);
 $accent-pink-light: var(--color-accent-pink-light);
@@ -136,6 +139,8 @@ $breakpoint-lg: 992px;
 $breakpoint-xl: 1200px;
 
 // Radii
+$border-radius-sm: var(--radius-sm);
+$border-radius-md: var(--radius-md);
 $border-radius: var(--radius-md);
 $border-radius-lg: var(--radius-lg);
 $border-radius-xl: var(--radius-xl);

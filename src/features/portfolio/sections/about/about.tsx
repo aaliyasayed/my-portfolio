@@ -1,13 +1,9 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useNavigation } from '@/features/portfolio/context/navigation-context';
-import { Button } from '@/components/button';
-import { Section } from '@/components/section';
-import { Tags } from '@/components/tags';
-import { SocialButtons } from '@/components/social-buttons';
-import { Photo } from '@/components/photo';
 import { HtmlContent } from '@/components/html-content';
-import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
+import { SECTION_IDS } from '@/constants';
 import type { AboutItem } from '@/lib/types';
 import styles from './about.module.scss';
 
@@ -15,64 +11,224 @@ interface AboutProps {
   about: AboutItem;
 }
 
+const MANIFESTO_TOKENS = [
+  'Good',
+  'frontend',
+  'engineering',
+  'goes',
+  'beyond',
+  'making',
+  'interfaces',
+  'work',
+  '__YEARS__',
+  '—',
+  "it's",
+  'about',
+  'building',
+  'systems',
+  'that',
+  'are',
+  'thoughtful,',
+  'consistent,',
+  'and',
+  'easy',
+  'to',
+  'evolve',
+  '__FULLSTACK__',
+  'across',
+  'consumer',
+  'and',
+  'enterprise',
+  'products.',
+];
+
 export const About = ({ about }: AboutProps) => {
   const { navigateTo } = useNavigation();
-  const [sectionRef, animate] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.25 });
+  const manifestoRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = manifestoRef.current;
+    if (!container) return;
+    const words = Array.from(container.querySelectorAll<HTMLElement>('[data-m-word]'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduced) {
+      words.forEach((w) => {
+        w.style.opacity = '1';
+      });
+      return;
+    }
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const rect = container.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const progress = Math.max(
+        0,
+        Math.min(1, (vh * 0.86 - rect.top) / (vh * 0.58 + rect.height * 0.42)),
+      );
+      const lit = Math.floor(progress * words.length * 1.15);
+      for (let i = 0; i < words.length; i++) {
+        words[i].style.opacity = i <= lit ? '1' : '0.18';
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const years = about.yearsOfExperience?.trim() || '8+';
 
   return (
-    <Section id="about" title={about.heading} subtitle={about.subheading} titleAlign="left" background={about.background} highlighted={!!about.highlighted}>
-        <div className={`${styles.container} ${animate ? styles.animate : ''}`} ref={sectionRef}>
-        <div className={styles.contentSection}>
-          {about.titleTags && about.titleTags.length > 0 && (
-            <div className={styles.tags}>
-              <Tags
-                tags={about.titleTags}
-                size="default"
-              />
-            </div>
-          )}
-          <HtmlContent html={about.aboutContent} className={styles.description} />
-          <div className={styles.buttonGroup}>
-            <Button onClick={() => navigateTo('contact')}>
-              {about.contactButtonText}
-            </Button>
-            <Button
-              href={about.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="secondary"
-            >
-              {about.resumeButtonText}
-            </Button>
-          </div>
-          <div className={styles.socialButtons}>
-            <SocialButtons
-              linkedin={about.linkedin}
-              github={about.github}
-              codepen={about.codepen}
-              whatsappNumber={about.whatsappNumber}
-              whatsappMessage={about.whatsappMessage}
-            />
-          </div>
-        </div>
-        <div className={styles.imageSection}>
-          {about.imageUrl && about.imageUrl.trim() !== "" ? (
-            <div className={styles.imageWrapper}>
-              <Photo customImage={about.imageUrl} />
-              <div className={styles.imageDecoration}></div>
-            </div>
-          ) : (
-            <div className={styles.imagePlaceholder}>
-              <span>Profile Image</span>
-            </div>
-          )}
+    <section id="about" aria-label="About" className={styles.section}>
+      <div className={styles.wrap}>
+        <p className={styles.kicker}>02 / {about.heading || 'About'}</p>
 
-          <div className={styles.experienceBadge}>
-            <span className={styles.years}>{about.yearsOfExperience ?? '—'}</span>
-            <span className={styles.text}>{about.yearsLabel ?? 'Years of Experience'}</span>
+        <div ref={manifestoRef} className={styles.manifesto}>
+          {MANIFESTO_TOKENS.map((token, idx) => {
+            if (token === '__YEARS__') {
+              return (
+                <span key={idx} className={styles.pillDark}>
+                  {years} Years
+                </span>
+              );
+            }
+            if (token === '__FULLSTACK__') {
+              return (
+                <span key={idx} className={styles.pillPink}>
+                  Full-Stack
+                </span>
+              );
+            }
+            return (
+              <span key={idx} data-m-word className={styles.word}>
+                {token}{' '}
+              </span>
+            );
+          })}
+        </div>
+
+        <div className={styles.grid}>
+          <div className={styles.portraitCol}>
+            <div className={styles.portraitFrame}>
+              {about.imageUrl?.trim() ? (
+                <img
+                  src={about.imageUrl}
+                  alt={about.heading || 'Aliya Sayed'}
+                  loading="lazy"
+                  decoding="async"
+                  className={styles.portraitImg}
+                />
+              ) : (
+                <div className={styles.portraitFallback}>AS</div>
+              )}
+              <span className={styles.yearsBadge}>
+                {years} {about.yearsLabel || 'Years'}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.bioCol}>
+            <HtmlContent html={about.aboutContent} className={styles.bioText} />
+
+            {about.titleTags && about.titleTags.length > 0 && (
+              <div className={styles.tags}>
+                {about.titleTags.slice(0, 10).map((tag) => (
+                  <span key={tag} className={styles.tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.btnDark}
+                onClick={() => navigateTo(SECTION_IDS.CONTACT)}
+              >
+                <span>{about.contactButtonText || 'Contact'} ↗</span>
+              </button>
+              {about.resumeUrl?.trim() && (
+                <a
+                  href={about.resumeUrl.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.btnOutline}
+                >
+                  {about.resumeButtonText || 'Resume'}
+                </a>
+              )}
+              {about.linkedin && (
+                <a
+                  href={about.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.socialIconBtn}
+                  aria-label="LinkedIn (opens in new tab)"
+                >
+                  <img
+                    src="/icons/linkedin.svg"
+                    alt=""
+                    aria-hidden="true"
+                    width={18}
+                    height={18}
+                    decoding="async"
+                    className={styles.socialIconImg}
+                  />
+                </a>
+              )}
+              {about.github && (
+                <a
+                  href={about.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.socialIconBtn}
+                  aria-label="GitHub (opens in new tab)"
+                >
+                  <img
+                    src="/icons/github.svg"
+                    alt=""
+                    aria-hidden="true"
+                    width={18}
+                    height={18}
+                    decoding="async"
+                    className={styles.socialIconImg}
+                  />
+                </a>
+              )}
+              {about.codepen && (
+                <a
+                  href={about.codepen}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.socialIconBtn}
+                  aria-label="CodePen (opens in new tab)"
+                >
+                  <img
+                    src="/icons/codepen.svg"
+                    alt=""
+                    aria-hidden="true"
+                    width={18}
+                    height={18}
+                    decoding="async"
+                    className={styles.socialIconImg}
+                  />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </Section>
+    </section>
   );
 };

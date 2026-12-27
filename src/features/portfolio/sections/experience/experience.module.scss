@@ -1,313 +1,223 @@
-@use "sass:color";
-@use "../../../../styles/variables" as vars;
-@use "../../../../styles/focus-ring" as focus;
+@use '../../../../styles/focus-ring' as focus;
 
-.cardGrid {
+.section {
+  background: var(--celer-light, #f4f3f7);
+  color: var(--celer-ink, #0d0c12);
+  padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0 3rem;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ff3fa0;
+  margin: 0 0 1rem;
+}
+
+.heading {
+  font-size: clamp(2.1rem, 1.3rem + 3.2vw, 4.25rem);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  margin: 0 0 3rem;
+}
+
+.primary {
+  color: #0d0c12;
+}
+
+.muted {
+  color: rgba(13, 12, 18, 0.42);
+}
+
+.presentAccent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: #ff3fa0;
+}
+
+.list {
+  border-top: 1px solid rgba(13, 12, 18, 0.12);
+}
+
+.row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: vars.$spacing-2xl;
-  margin-top: vars.$spacing-2xl;
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: vars.$spacing-xl;
-  }
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-  }
-
-  &.animate .card {
-    animation: cardReveal 0.3s vars.$transition-elegant forwards;
-  }
-
-  &.animate .card:nth-child(1) { animation-delay: 0ms; }
-  &.animate .card:nth-child(2) { animation-delay: 40ms; }
-  &.animate .card:nth-child(3) { animation-delay: 80ms; }
-  &.animate .card:nth-child(4) { animation-delay: 120ms; }
-  &.animate .card:nth-child(5) { animation-delay: 160ms; }
-  &.animate .card:nth-child(6) { animation-delay: 200ms; }
-}
-
-@media (max-width: vars.$breakpoint-md) {
-  .cardGrid .card {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-}
-
-@keyframes cardReveal {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.card {
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 2rem 0.5rem;
+  border-bottom: 1px solid rgba(13, 12, 18, 0.12);
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: vars.$spacing-sm;
-  align-items: flex-start;
-  opacity: 0;
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.4s vars.$transition-elegant,
-    box-shadow 0.4s vars.$transition-elegant,
-    border-color 0.3s ease;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      vars.$accent-pink,
-      transparent
-    );
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: vars.$card-shadow-elevated,
-      vars.$accent-text-glow;
-
-    &::before {
-      opacity: 0.6;
-    }
+    background: rgba(13, 12, 18, 0.03);
   }
 
-  @include focus.focus-ring-border;
-}
-
-.cardHeader {
-  display: flex;
-  align-items: flex-start;
-  gap: vars.$spacing-md;
-  width: 100%;
-
-  :global([class*="logo"]) {
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
-  }
-}
-
-.card:hover .cardHeader :global([class*="logo"]) {
-  box-shadow: 0 0 0 1px vars.$accent-border-medium;
-  transform: scale(1.02);
-}
-
-.cardHeaderText {
-  flex: 1;
-  min-width: 0;
-
-  .titleSuffix {
-    font-size: 0.75em;
-    font-weight: 500;
-    color: vars.$text-muted;
-  }
-}
-
-.yearsBadge {
-  position: absolute;
-  top: vars.$spacing-md;
-  right: vars.$spacing-md;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: vars.$spacing-xs vars.$spacing-sm;
-  background: vars.$accent-pink-muted;
-  border: 1px solid vars.$accent-border-strong;
-  border-radius: vars.$border-radius;
-  color: vars.$accent-pink;
-  white-space: nowrap;
-  z-index: 1;
-}
-
-.cardContent {
-  display: flex;
-  flex-direction: column;
-  gap: vars.$spacing-md;
-  align-items: flex-start;
-  width: 100%;
-
-  h3 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: vars.$text-primary;
-    margin: 0;
+  &:hover .arrowCol {
+    color: #ff3fa0;
+    transform: translate3d(2px, -2px, 0);
   }
 
-  h4 {
-    font-size: 1rem;
-    font-weight: 500;
-    color: vars.$accent-pink;
-    margin: 0;
+  @media (min-width: 768px) {
+    grid-template-columns: 3fr 8fr 1fr;
+    gap: 2rem;
+    padding: 2rem 0.75rem;
+  }
+
+  @include focus.focus-ring;
+}
+
+.dateCol {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgba(13, 12, 18, 0.58);
+}
+
+.dateRange {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(13, 12, 18, 0.65);
+  margin: 0;
+
+  &.current {
+    color: #c8116f;
     font-weight: 600;
   }
-
-  p {
-    color: vars.$text-secondary;
-    line-height: 1.6;
-    margin: 0;
-    font-size: 0.9375rem;
-  }
 }
 
-.cardMeta {
+.location {
+  color: rgba(13, 12, 18, 0.5);
+  margin: 0.2rem 0 0;
+}
+
+.bodyCol {
   display: flex;
   flex-direction: column;
-  gap: vars.$spacing-xs;
-  padding-top: vars.$spacing-sm;
-  margin-top: vars.$spacing-xs;
-  border-top: 1px solid vars.$border-color-subtle;
-  width: 100%;
-
-  [class*="dateDisplay"],
-  [class*="location"] {
-    margin: 0 !important;
-  }
-
+  gap: 0.7rem;
 }
 
-.cardTags {
-  margin-top: vars.$spacing-md;
-  width: 100%;
-
-  :global([class*="tag"]) {
-    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-  }
-}
-
-.card:hover .cardTags :global([class*="tag"]) {
-  background: vars.$accent-pink-muted;
-  border-color: vars.$accent-border-medium;
-  color: vars.$accent-pink;
-}
-
-.modalContent {
+.titleRow {
   display: flex;
-  flex-direction: column;
-  gap: vars.$spacing-xl;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
 }
 
+.role {
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #0d0c12;
+  margin: 0;
+}
+
+.company {
+  font-size: 1.05rem;
+  color: rgba(13, 12, 18, 0.55);
+}
+
+.summary {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(13, 12, 18, 0.72);
+  max-width: 68ch;
+  margin: 0;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.skillTag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.36rem 0.65rem;
+  border-radius: 6px;
+  background: #e9e7ef;
+  color: rgba(13, 12, 18, 0.8);
+}
+
+.arrowCol {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: rgba(13, 12, 18, 0.38);
+  align-items: flex-start;
+  justify-content: flex-end;
+  transition: color 0.2s ease, transform 0.2s ease;
+
+  @media (min-width: 768px) {
+    display: flex;
+  }
+}
+
+/* Modal interior */
 .modalTitle {
-  font-size: 1rem;
-  font-weight: 600;
-  color: vars.$accent-pink;
-  margin: 0 0 vars.$spacing-sm;
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin: 0;
+  color: var(--color-text-primary);
+}
 
-  .titleSuffix {
-    font-size: 0.75em;
-    font-weight: 500;
-    color: vars.$text-muted;
-  }
-
-  @media (max-width: vars.$breakpoint-md) {
-    margin-bottom: 0;
-    padding-right: 0;
-  }
+.titleSuffix {
+  font-weight: 400;
+  opacity: 0.7;
 }
 
 .modalMeta {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: vars.$spacing-lg;
-  margin-top: 0;
-  text-align: right;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
 
-  [class*="dateDisplay"],
-  [class*="location"] {
-    margin: 0 !important;
-    font-size: 0.8125rem;
-
-    p,
-    span {
-      font-size: inherit;
-    }
-  }
-
-  @media (max-width: vars.$breakpoint-md) {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    gap: vars.$spacing-xs;
-    width: 100%;
-    text-align: left;
-  }
+.modalContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .modalSection {
-  margin-top: vars.$spacing-lg;
-
-  &:first-of-type {
-    margin-top: 0;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 .modalSectionTitle {
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: vars.$text-muted;
-  margin: 0 0 vars.$spacing-md;
+  color: #ff5cb0;
+  margin: 0;
 }
 
 .jobDescription {
-  color: vars.$text-secondary;
-  line-height: 1.75;
+  line-height: 1.65;
 
-  p {
-    margin: 0 0 vars.$spacing-md;
-    color: vars.$text-secondary;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  ul,
-  ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    position: relative;
-    padding-left: vars.$spacing-xl;
-    margin-bottom: vars.$spacing-md;
-    color: vars.$text-secondary;
-
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0.5em;
-      width: 6px;
-      height: 6px;
-      background: linear-gradient(135deg, vars.$accent-pink, vars.$accent-pink-light);
-      border-radius: 50%;
-      opacity: 0.8;
-    }
-
-    &:last-child {
-      margin-bottom: 0;
-    }
+  ul {
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
   }
 }
 
 .modalTags {
-  margin-top: vars.$spacing-md;
+  margin-top: 0.25rem;
 }

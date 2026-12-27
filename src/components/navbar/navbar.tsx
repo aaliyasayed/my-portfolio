@@ -2,141 +2,258 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect, useCallback, memo } from 'react';
+import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import styles from './navbar.module.scss';
 import { useNavigation } from '@/features/portfolio/context/navigation-context';
 import { useTracking } from '@/hooks/use-tracking';
-import { NAVBAR_BREAKPOINT_MD, SECTION_IDS } from '@/constants';
+import { SECTION_IDS } from '@/constants';
 
 function isRouteHref(href: string): boolean {
   return href.startsWith('/');
 }
 
-export const Navbar = memo(() => {
+interface NavbarProps {
+  resumeUrl?: string;
+  resumeLabel?: string;
+}
+
+export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) => {
   const pathname = usePathname();
   const { activeSection, navigateTo, navItems } = useNavigation();
   const { trackCtaClick } = useTracking();
-  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const lastScrollY = useRef(0);
+  const ticking = useRef(false);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < NAVBAR_BREAKPOINT_MD);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+    lastScrollY.current = window.scrollY;
+    const onScroll = () => {
+      if (ticking.current) return;
+      ticking.current = true;
+      window.requestAnimationFrame(() => {
+        ticking.current = false;
+        const y = window.scrollY;
+        const heroThreshold = pathname === '/' ? window.innerHeight * 0.7 : 140;
 
-  const handleScroll = useCallback(() => {
-    setScrolled(window.scrollY > 24);
-  }, []);
+        if (mobileMenuOpen || y <= heroThreshold) {
+          setHidden(false);
+        } else if (y > lastScrollY.current + 3) {
+          setHidden(true);
+        } else if (y < lastScrollY.current - 3) {
+          setHidden(false);
+        }
+        lastScrollY.current = y;
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [mobileMenuOpen, pathname]);
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
-
-  useEffect(() => {
-    if (!mobileMenuOpen || !isMobile) return;
-    const previousOverflow = document.body.style.overflow;
+    if (!mobileMenuOpen) return;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = prev;
     };
-  }, [mobileMenuOpen, isMobile]);
+  }, [mobileMenuOpen]);
 
   const toggleMobileMenu = useCallback(() => {
     trackCtaClick('mobile-menu-toggle', 'button');
     setMobileMenuOpen((prev) => !prev);
   }, [trackCtaClick]);
 
-  const handleContactClick = useCallback(
-    (e: React.MouseEvent) => {
+  const handleNavClick = useCallback(
+    (e: React.MouseEvent, id: string) => {
+      trackCtaClick(`nav-${id}`, 'link');
+      setMobileMenuOpen(false);
       if (pathname !== '/') return;
-      e.preventDefault();
-      trackCtaClick('nav-contact', 'link');
-      navigateTo('contact');
+      const targetId = id === 'home' ? SECTION_IDS.HOME : id;
+      if (document.getElementById(targetId)) {
+        e.preventDefault();
+        navigateTo(targetId);
+      }
     },
     [navigateTo, trackCtaClick, pathname],
   );
 
-  const handleNavItemClick = useCallback(
-    (e: React.MouseEvent, id: string) => {
-      trackCtaClick(`nav-${id}`, 'link');
+  const handleJump = useCallback(
+    (e: React.MouseEvent, sectionId: string, label: string) => {
+      trackCtaClick(`nav-${label}`, 'link');
+      setMobileMenuOpen(false);
       if (pathname !== '/') return;
       e.preventDefault();
-      navigateTo(id);
-      setMobileMenuOpen(false);
+      navigateTo(sectionId);
     },
     [navigateTo, trackCtaClick, pathname],
   );
+
+  const trimmedResumeUrl = resumeUrl?.trim() || '';
+  const hasResumeUrl = Boolean(trimmedResumeUrl);
+
+  const displayNavItems = navItems
+    .filter((item) => item.id !== 'home' && item.id !== 'contact')
+    .slice(0, 6);
 
   const isItemActive = (item: { id: string; href: string }) => {
     if (isRouteHref(item.href)) {
       return pathname === item.href || pathname.startsWith(`${item.href}/`);
     }
     if (pathname !== '/') return false;
-    return activeSection === item.id && activeSection !== SECTION_IDS.CONTACT;
+    return activeSection === item.id;
   };
-
-  const contactActive = pathname === '/' && activeSection === SECTION_IDS.CONTACT;
 
   return (
     <>
-      {mobileMenuOpen && isMobile && (
+      {mobileMenuOpen && (
         <div
           className={styles.menuBackdrop}
           onClick={() => setMobileMenuOpen(false)}
-          aria-hidden
+          aria-hidden="true"
         />
       )}
-      <nav
-        className={`${styles.navbar} ${scrolled || isMobile ? styles.visible : ''} ${mobileMenuOpen && isMobile ? styles.menuOpen : ''}`}
-        aria-label="Primary"
-        inert={!scrolled && !isMobile ? true : undefined}
-      >
-      <div className={styles.navLeft}>
-        <button
-          type="button"
-          className={`${styles.menuToggle} ${mobileMenuOpen ? styles.active : ''}`}
-          onClick={toggleMobileMenu}
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileMenuOpen}
+      <header className={`${styles.header} ${hidden ? styles.hidden : ''}`} role="banner">
+        <div className={styles.inner}>
+          <div className={styles.left}>
+            <Link
+              href="/"
+              className={styles.brand}
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Aliya Sayed home"
+            >
+              <span className={styles.bars} aria-hidden="true">
+                <span className={styles.barCyan} />
+                <span className={styles.barPink} />
+                <span className={styles.barAmber} />
+              </span>
+              <span className={styles.brandText}>aliya.sayed</span>
+            </Link>
+          </div>
+
+          <nav aria-label="Primary" className={styles.pillNav}>
+            {displayNavItems.map((item) => {
+              const href = isRouteHref(item.href)
+                ? item.href
+                : pathname === '/'
+                  ? `#${item.id}`
+                  : `/#${item.id}`;
+              const active = isItemActive(item);
+              return isRouteHref(item.href) ? (
+                <Link
+                  key={item.id}
+                  href={href}
+                  className={`${styles.navLink} ${active ? styles.active : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.id}
+                  href={href}
+                  className={`${styles.navLink} ${active ? styles.active : ''}`}
+                  onClick={(e) => handleNavClick(e, item.id)}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className={styles.right}>
+            {hasResumeUrl && (
+              <a
+                href={trimmedResumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  trackCtaClick('nav-resume', 'link');
+                  setMobileMenuOpen(false);
+                }}
+                className={`${styles.ctaBtn} ${styles.resumeBtn}`}
+              >
+                <span>{resumeLabel}</span>
+              </a>
+            )}
+            <Link
+              href={pathname === '/' ? `#${SECTION_IDS.CONTACT}` : '/#contact'}
+              onClick={(e) => handleJump(e, SECTION_IDS.CONTACT, 'contact')}
+              className={`${styles.ctaBtn} ${styles.talkBtn}`}
+            >
+              <span>Let&apos;s Talk ↗</span>
+            </Link>
+            <button
+              type="button"
+              className={`${styles.menuToggle} ${mobileMenuOpen ? styles.open : ''}`}
+              onClick={toggleMobileMenu}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
+        </div>
+
+        <nav
+          aria-label="Mobile"
+          className={`${styles.mobileDrawer} ${mobileMenuOpen ? styles.mobileOpen : ''}`}
+          inert={!mobileMenuOpen ? true : undefined}
         >
-          <span />
-          <span />
-          <span />
-        </button>
-        <ul className={`${styles.navItems} ${mobileMenuOpen ? styles.open : ''}`}>
           {navItems.map((item) => {
-            const hashHref = `#${item.id}`;
-            const active = isItemActive(item);
-            return (
-              <li key={item.id} className={active ? styles.active : ''}>
-                {isRouteHref(item.href) ? (
-                  <Link href={item.href} onClick={() => setMobileMenuOpen(false)}>
-                    {item.label}
-                  </Link>
-                ) : (
-                  <a href={hashHref} onClick={(e) => handleNavItemClick(e, item.id)}>
-                    {item.label}
-                  </a>
-                )}
-              </li>
+            const href = isRouteHref(item.href)
+              ? item.href
+              : pathname === '/'
+                ? `#${item.id}`
+                : `/#${item.id}`;
+            return isRouteHref(item.href) ? (
+              <Link
+                key={item.id}
+                href={href}
+                className={styles.mobileLink}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <a
+                key={item.id}
+                href={href}
+                className={styles.mobileLink}
+                onClick={(e) => handleNavClick(e, item.id)}
+              >
+                {item.label}
+              </a>
             );
           })}
-        </ul>
-      </div>
-      <div className={`${styles.emailButton} ${contactActive ? styles.emailActive : ''}`}>
-        <Link
-          href={pathname === '/' ? `#${SECTION_IDS.CONTACT}` : '/#contact'}
-          onClick={handleContactClick}
-          aria-label="Contact via email"
-        >
-          <img src="/icons/email.svg" alt="" aria-hidden="true" width="24" height="24" />
-        </Link>
-      </div>
-      </nav>
+          <div className={styles.mobileActions}>
+            {hasResumeUrl && (
+              <a
+                href={trimmedResumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  trackCtaClick('nav-mobile-resume', 'link');
+                  setMobileMenuOpen(false);
+                }}
+                className={`${styles.ctaBtn} ${styles.resumeBtn}`}
+              >
+                <span>{resumeLabel}</span>
+              </a>
+            )}
+            <Link
+              href={pathname === '/' ? `#${SECTION_IDS.CONTACT}` : '/#contact'}
+              onClick={(e) => handleJump(e, SECTION_IDS.CONTACT, 'mobile-contact')}
+              className={`${styles.ctaBtn} ${styles.talkBtn}`}
+            >
+              <span>Let&apos;s Talk ↗</span>
+            </Link>
+          </div>
+        </nav>
+      </header>
     </>
   );
 });

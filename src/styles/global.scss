@@ -8,6 +8,11 @@
   box-sizing: border-box;
 }
 
+::selection {
+  background: #ff3fa0;
+  color: #000000;
+}
+
 html {
   scroll-behavior: smooth;
   height: 100%;
@@ -17,13 +22,14 @@ body {
   font-family: vars.$font-body;
   font-weight: 400;
   font-optical-sizing: auto;
-  background-color: vars.$bg-base;
-  color: vars.$text-primary;
-  line-height: 1.7;
-  overflow-x: hidden;
+  background-color: var(--celer-night, #000000);
+  color: var(--celer-light, #f4f3f7);
+  line-height: 1.65;
+  overflow-x: clip;
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 p {
@@ -104,9 +110,6 @@ main {
 
 section {
   width: 100%;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
 }
 
 .visually-hidden {
