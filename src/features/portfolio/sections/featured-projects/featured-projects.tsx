@@ -11,12 +11,19 @@ interface FeaturedProjectsProps {
 
 const GRADIENTS = ['gradCopper', 'gradSlate', 'gradForest', 'gradPlum'] as const;
 
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+function power2Out(t: number): number {
+  return 1 - (1 - t) * (1 - t);
+}
+
 export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const scrollTrackRef = useRef<HTMLDivElement>(null);
   const railViewportRef = useRef<HTMLDivElement>(null);
   const railTrackRef = useRef<HTMLDivElement>(null);
-  const progressFillRef = useRef<HTMLDivElement>(null);
-  const maxShiftRef = useRef(0);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const dragState = useRef({ active: false, startX: 0, startScroll: 0 });
 
   const isVisible = Boolean(projects?.visible);
@@ -24,6 +31,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const featured = allItems.filter((p) => p.featured);
   const items = featured.length > 0 ? featured : allItems;
   const itemCount = items.length;
+  const fewCards = itemCount <= 3;
 
   useEffect(() => {
     if (!isVisible || itemCount === 0) return;
@@ -33,102 +41,147 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
     if (!scrollTrack || !railViewport || !railTrack) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      scrollTrack.style.height = '';
+      railTrack.style.transform = '';
+      cardRefs.current.forEach((el) => {
+        if (!el) return;
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+      return;
+    }
+
     let rafId = 0;
-    let targetP = 0;
-    let displayP = 0;
+    let dist = 0;
+    let targetX = 0;
+    let displayX = 0;
+    let targetEnter = 1;
+    let displayEnter = 1;
     let pinned = false;
 
     const measure = () => {
-      const isDesktop = window.innerWidth >= 768 && !reduced;
+      const isDesktop = window.innerWidth >= 744;
       if (!isDesktop) {
         pinned = false;
-        maxShiftRef.current = 0;
+        dist = 0;
         scrollTrack.style.height = '';
         railTrack.style.transform = '';
-        if (progressFillRef.current) {
-          progressFillRef.current.style.transform = 'scaleX(0)';
-        }
         return;
       }
 
-      const maxShift = Math.max(0, railTrack.scrollWidth - railViewport.clientWidth);
-      maxShiftRef.current = maxShift;
-      if (maxShift > 0) {
+      const last = railTrack.lastElementChild as HTMLElement | null;
+      const padLeft = parseFloat(window.getComputedStyle(railTrack).paddingLeft) || 0;
+      dist = last
+        ? Math.max(0, last.offsetLeft + last.offsetWidth - (railViewport.clientWidth - padLeft))
+        : 0;
+
+      if (dist > 0) {
         pinned = true;
-        scrollTrack.style.height = `${window.innerHeight + Math.round(maxShift * 1.15)}px`;
+        scrollTrack.style.height = `calc(100svh + ${Math.round(dist)}px + var(--tail))`;
       } else {
         pinned = false;
         scrollTrack.style.height = '';
         railTrack.style.transform = '';
-        if (progressFillRef.current) {
-          progressFillRef.current.style.transform = 'scaleX(0)';
-        }
       }
     };
 
-    const computeTarget = () => {
-      if (!pinned) return 0;
+    const computeTargets = () => {
+      const vh = window.innerHeight || 1;
       const rect = scrollTrack.getBoundingClientRect();
-      const scrollable = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
-      return Math.max(0, Math.min(1, -rect.top / scrollable));
+
+      // Phase 1: pre-pin staggered vertical card rise (section top: vh -> 0)
+      targetEnter = clamp01((vh - rect.top) / vh);
+
+      // Phase 2: uniform horizontal rail scrub (section top: 0 -> -dist)
+      if (pinned && dist > 0) {
+        targetX = Math.max(0, Math.min(dist, -rect.top));
+      } else {
+        targetX = 0;
+      }
     };
 
-    const applyProgress = (p: number) => {
-      const maxShift = maxShiftRef.current;
-      railTrack.style.transform = `translate3d(${(-p * maxShift).toFixed(1)}px, 0, 0)`;
-      if (progressFillRef.current) {
-        progressFillRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
+    const applyVisuals = () => {
+      const totalWindow = 1 + Math.max(0, itemCount - 1) * 0.14;
+      cardRefs.current.slice(0, itemCount).forEach((el, i) => {
+        if (!el) return;
+        if (window.innerWidth < 744) {
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+          return;
+        }
+        const local = clamp01((displayEnter * totalWindow - i * 0.14) / 1);
+        const eased = power2Out(local);
+        el.style.opacity = eased.toFixed(3);
+        el.style.transform = `translate3d(0, ${((1 - eased) * 140).toFixed(1)}px, 0)`;
+      });
+
+      if (pinned) {
+        railTrack.style.transform = `translate3d(${(-displayX).toFixed(1)}px, 0, 0)`;
+      } else {
+        railTrack.style.transform = '';
       }
     };
 
     const tick = () => {
-      const diff = targetP - displayP;
-      if (Math.abs(diff) < 0.0005) {
-        displayP = targetP;
-        applyProgress(displayP);
-        rafId = 0;
-        return;
+      let moving = false;
+
+      const eDiff = targetEnter - displayEnter;
+      if (Math.abs(eDiff) >= 0.001) {
+        displayEnter += eDiff * 0.14;
+        moving = true;
+      } else {
+        displayEnter = targetEnter;
       }
-      displayP += diff * 0.12;
-      applyProgress(displayP);
-      rafId = window.requestAnimationFrame(tick);
+
+      const xDiff = targetX - displayX;
+      if (Math.abs(xDiff) >= 0.25) {
+        displayX += xDiff * 0.14;
+        moving = true;
+      } else {
+        displayX = targetX;
+      }
+
+      applyVisuals();
+
+      if (moving) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
     };
 
     const kick = () => {
-      if (!pinned || rafId) return;
+      if (rafId) return;
       rafId = window.requestAnimationFrame(tick);
     };
 
     const onScroll = () => {
-      if (!pinned) return;
-      targetP = computeTarget();
+      computeTargets();
       kick();
     };
 
     const onResize = () => {
       measure();
-      if (pinned) {
-        targetP = computeTarget();
-        displayP = targetP;
-        applyProgress(displayP);
-      }
+      computeTargets();
+      displayEnter = targetEnter;
+      displayX = targetX;
+      applyVisuals();
     };
 
     const ro = new ResizeObserver(() => {
       measure();
-      if (pinned) {
-        targetP = computeTarget();
-        displayP = targetP;
-        applyProgress(displayP);
-      }
+      computeTargets();
+      displayEnter = targetEnter;
+      displayX = targetX;
+      applyVisuals();
     });
 
     measure();
-    if (pinned) {
-      targetP = computeTarget();
-      displayP = targetP;
-      applyProgress(displayP);
-    }
+    computeTargets();
+    displayEnter = targetEnter;
+    displayX = targetX;
+    applyVisuals();
 
     ro.observe(railTrack);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -146,20 +199,9 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
 
   const isPinnedMode = () =>
     typeof window !== 'undefined' &&
-    window.innerWidth >= 768 &&
+    window.innerWidth >= 744 &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    maxShiftRef.current > 0;
-
-  const scrollByCard = (dir: -1 | 1) => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isPinnedMode()) {
-      window.scrollBy({ top: dir * 420, behavior: reduced ? 'auto' : 'smooth' });
-      return;
-    }
-    const el = railViewportRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * 380, behavior: reduced ? 'auto' : 'smooth' });
-  };
+    Boolean(scrollTrackRef.current?.style.height);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isPinnedMode()) return;
@@ -188,40 +230,22 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   return (
     <section id="featured-projects" aria-label="Featured projects" className={styles.section}>
       <div ref={scrollTrackRef} className={styles.scrollTrack}>
-        <div className={styles.stickyStage}>
+        <div className={`${styles.stickyStage} ${fewCards ? styles.fewCards : ''}`}>
           <div className={styles.headerWrap}>
             <div className={styles.header}>
-              <div>
-                <p className={styles.kicker}>03 / Featured Projects</p>
-                <h2 className={styles.heading}>
-                  <span className={styles.primary}>Selected Work</span>
-                  <br />
-                  <span className={styles.muted}>Built to Scale.</span>
-                </h2>
-              </div>
+              <h2 className={styles.heading}>
+                <span className={styles.primary}>Selected Work</span>
+                <br />
+                <span className={styles.muted}>Built to Scale.</span>
+              </h2>
 
-              <div className={styles.controls}>
+              <div className={styles.headerRight}>
+                <p className={styles.lead}>
+                  Real products shipped end-to-end — from SaaS platforms and custom dashboards to accessible web apps.
+                </p>
                 <Link href="/projects" className={styles.viewAll}>
-                  View all →
+                  View all projects →
                 </Link>
-                <div className={styles.arrows}>
-                  <button
-                    type="button"
-                    className={styles.arrowBtn}
-                    aria-label="Previous project"
-                    onClick={() => scrollByCard(-1)}
-                  >
-                    ←
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.arrowBtn}
-                    aria-label="Next project"
-                    onClick={() => scrollByCard(1)}
-                  >
-                    →
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -239,14 +263,22 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                 const gradClass = styles[GRADIENTS[index % GRADIENTS.length]];
                 const isLightCard = index % 2 === 0;
                 const shortTitle = project.title.split('—')[0].trim();
+                const shortDesc = project.tagline || project.summary;
                 const host = project.liveUrl
                   ? project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
                   : project.role;
 
                 return (
-                  <article key={project.slug} className={styles.item}>
+                  <article
+                    key={project.slug}
+                    ref={(el) => {
+                      cardRefs.current[index] = el;
+                    }}
+                    className={styles.item}
+                  >
                     <Link href={`/projects/${project.slug}`} className={styles.cardLink}>
-                      <div className={`${styles.surface} ${gradClass}`}>
+                      <div className={styles.surface}>
+                        <div className={`${styles.surfaceBg} ${gradClass}`} aria-hidden="true" />
                         <div
                           className={`${styles.widget} ${isLightCard ? styles.widgetLight : styles.widgetDark}`}
                         >
@@ -287,19 +319,13 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                       </div>
                     </Link>
 
-                    <p className={styles.caption}>
-                      <strong className={styles.captionTitle}>{shortTitle}.</strong>{' '}
-                      <span className={styles.captionText}>{project.summary || project.tagline}</span>
-                    </p>
+                    <h3 className={styles.caption}>
+                      <span className={styles.captionTitle}>{shortTitle}.</span>{' '}
+                      <span className={styles.captionText}>{shortDesc}</span>
+                    </h3>
                   </article>
                 );
               })}
-            </div>
-          </div>
-
-          <div className={styles.progressWrap} aria-hidden="true">
-            <div className={styles.progressTrack}>
-              <div ref={progressFillRef} className={styles.progressFill} />
             </div>
           </div>
         </div>
