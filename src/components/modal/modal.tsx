@@ -13,6 +13,10 @@ interface ModalProps {
   headerContent?: ReactNode;
   /** Optional content aligned to the header right (e.g. metadata below close) */
   headerAside?: ReactNode;
+  /** Optional footer bar pinned below the scrolling body */
+  footer?: ReactNode;
+  /** Visual surface variant (default: 'dark' for backward compatibility) */
+  variant?: 'light' | 'dark';
   /** Optional class for the modal panel */
   modalClassName?: string;
   /** Optional class for the modal content wrapper */
@@ -31,6 +35,8 @@ export function Modal({
   title,
   headerContent,
   headerAside,
+  footer,
+  variant = 'dark',
   modalClassName = '',
   contentClassName = '',
   returnFocusRef,
@@ -42,14 +48,14 @@ export function Modal({
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     },
-    [onClose]
+    [onClose],
   );
 
   const handleTabTrap = useCallback((e: KeyboardEvent) => {
     if (e.key !== 'Tab' || !modalPanelRef.current) return;
 
     const focusable = Array.from(
-      modalPanelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      modalPanelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
     ).filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
 
     if (focusable.length === 0) return;
@@ -69,42 +75,45 @@ export function Modal({
   useEffect(() => {
     if (!isOpen) return;
 
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+
     document.addEventListener('keydown', handleEscape);
     document.addEventListener('keydown', handleTabTrap);
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
+    modalPanelRef.current?.focus({ preventScroll: true });
 
     return () => {
       document.removeEventListener('keydown', handleEscape);
       document.removeEventListener('keydown', handleTabTrap);
-      document.body.style.overflow = '';
-      returnFocusRef?.current?.focus();
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      returnFocusRef?.current?.focus({ preventScroll: true });
     };
   }, [isOpen, handleEscape, handleTabTrap, returnFocusRef]);
 
   if (!isOpen) return null;
 
+  const isLight = variant === 'light';
+  const hasHeader = Boolean(title || headerContent || headerAside);
+
   const modalContent = (
     <div
-      className={styles.overlay}
+      className={`${styles.overlay} ${isLight ? styles.overlayLight : ''}`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? 'modal-title' : undefined}
+      aria-labelledby={hasHeader ? 'modal-title' : undefined}
     >
       <div
         ref={modalPanelRef}
-        className={`${styles.modal} ${modalClassName} ${!title && !headerContent && !headerAside ? styles.modalNoTitle : ''}`}
+        tabIndex={-1}
+        className={`${styles.modal} ${isLight ? styles.modalLight : ''} ${modalClassName} ${!hasHeader ? styles.modalNoTitle : ''}`}
         onClick={(e) => e.stopPropagation()}
         role="document"
       >
-        <div
-          className={
-            title || headerContent || headerAside
-              ? styles.modalHeader
-              : styles.modalHeaderMinimal
-          }
-        >
+        <div className={hasHeader ? styles.modalHeader : styles.modalHeaderMinimal}>
           <button
             ref={closeButtonRef}
             type="button"
@@ -114,7 +123,7 @@ export function Modal({
           >
             ×
           </button>
-          {(title || headerContent || headerAside) && (
+          {hasHeader && (
             <div className={styles.modalHeaderBody}>
               <div className={styles.modalHeaderMain}>
                 {title && (
@@ -123,18 +132,15 @@ export function Modal({
                   </h2>
                 )}
                 {headerContent && (
-                  <div className={styles.headerContent}>{headerContent}</div>
+                  <div className={title ? styles.headerContent : ''}>{headerContent}</div>
                 )}
               </div>
-              {headerAside && (
-                <div className={styles.headerAside}>{headerAside}</div>
-              )}
+              {headerAside && <div className={styles.headerAside}>{headerAside}</div>}
             </div>
           )}
         </div>
-        <div className={`${styles.content} ${contentClassName}`}>
-          {children}
-        </div>
+        <div className={`${styles.content} ${contentClassName}`}>{children}</div>
+        {footer && <div className={styles.modalFooter}>{footer}</div>}
       </div>
     </div>
   );

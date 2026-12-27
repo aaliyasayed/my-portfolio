@@ -12,14 +12,23 @@
   justify-content: center;
   z-index: 1000;
   padding: vars.$spacing-xl;
-  animation: fadeIn 0.3s ease-out;
+  overscroll-behavior: contain;
+  animation: fadeIn 0.28s ease-out;
 
   @media (max-width: vars.$breakpoint-md) {
     padding: 0;
+    height: 100svh;
+    height: 100dvh;
     align-items: flex-end;
     animation: none;
     opacity: 1;
   }
+}
+
+.overlayLight {
+  background: rgba(13, 12, 18, 0.36);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .modal {
@@ -32,22 +41,122 @@
   max-width: 928px;
   width: 100%;
   max-height: 90vh;
+  max-height: 90dvh;
+  min-height: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.4s vars.$transition-elegant;
+  animation: slideUp 0.38s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+
+  &:focus {
+    outline: none;
+  }
 
   @media (max-width: vars.$breakpoint-md) {
     max-width: none;
     width: 100%;
-    height: 100vh;
-    max-height: 100vh;
-    border-radius: vars.$border-radius-lg vars.$border-radius-lg 0 0;
+    height: auto;
+    max-height: calc(100svh - max(1rem, env(safe-area-inset-top, 0px)));
+    max-height: calc(100dvh - max(1rem, env(safe-area-inset-top, 0px)));
+    border-radius: 16px 16px 0 0;
     border-bottom: none;
     box-shadow: vars.$shadow-modal-sheet;
-    animation: none;
-    opacity: 1;
-    transform: none;
+    animation: slideUpMobile 0.32s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+}
+
+.modalLight {
+  --color-text-primary: rgba(13, 12, 18, 0.78);
+  --color-text-secondary: rgba(13, 12, 18, 0.78);
+  --color-text-muted: rgba(13, 12, 18, 0.56);
+  --color-heading: #0d0c12;
+  --color-accent-pink: #c8116f;
+  --color-accent-pink-light: #9e0d57;
+
+  background: #ffffff;
+  color: var(--celer-ink, #0d0c12);
+  border: 1px solid rgba(13, 12, 18, 0.1);
+  border-radius: 14px;
+  max-width: 720px;
+  box-shadow:
+    0 32px 80px -24px rgba(13, 12, 18, 0.28),
+    0 0 0 1px rgba(13, 12, 18, 0.06);
+
+  .modalHeader {
+    padding: 1.75rem 2rem 1.4rem;
+    border-bottom: 1px solid rgba(13, 12, 18, 0.09);
+    flex-shrink: 0;
+
+    @media (max-width: vars.$breakpoint-md) {
+      padding: 1.85rem 1.25rem 1.15rem;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0.55rem;
+        left: 50%;
+        width: 36px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(13, 12, 18, 0.16);
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+    }
+  }
+
+  .modalHeaderBody {
+    @media (max-width: vars.$breakpoint-md) {
+      padding-right: 0;
+    }
+  }
+
+  .closeButton {
+    top: 1.35rem;
+    right: 1.5rem;
+    background: var(--celer-light, #f4f3f7);
+    border: 1px solid rgba(13, 12, 18, 0.1);
+    color: rgba(13, 12, 18, 0.68);
+    box-shadow: none;
+    touch-action: manipulation;
+
+    &:hover {
+      background: var(--celer-light-soft, #e9e7ef);
+      color: var(--celer-ink, #0d0c12);
+      border-color: var(--celer-pink-deep, #c8116f);
+      box-shadow: none;
+    }
+
+    @media (max-width: vars.$breakpoint-md) {
+      top: 1.1rem;
+      right: 1rem;
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .content {
+    padding: 1.75rem 2rem;
+    color: rgba(13, 12, 18, 0.78);
+
+    @media (max-width: vars.$breakpoint-md) {
+      padding: 1.35rem 1.25rem 1.5rem;
+    }
+  }
+
+  .modalFooter {
+    background: var(--celer-light, #f4f3f7);
+    border-top: 1px solid rgba(13, 12, 18, 0.09);
+    padding: 0.9rem 2rem;
+
+    @media (max-width: vars.$breakpoint-md) {
+      padding: 0.85rem 1.25rem max(0.85rem, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: vars.$breakpoint-md) {
+    max-width: none;
+    border-radius: 16px 16px 0 0;
   }
 }
 
@@ -85,7 +194,10 @@
   border-radius: vars.$border-radius;
   color: vars.$text-muted;
   cursor: pointer;
-  transition: all vars.$transition-speed ease;
+  transition:
+    color vars.$transition-speed ease,
+    background-color vars.$transition-speed ease,
+    border-color vars.$transition-speed ease;
 
   &:hover {
     color: vars.$text-primary;
@@ -166,11 +278,20 @@
   line-height: 1.6;
   padding: vars.$spacing-lg;
   overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   flex: 1;
 
   @media (max-width: vars.$breakpoint-md) {
     padding: vars.$spacing-lg vars.$spacing-lg vars.$spacing-xl;
   }
+}
+
+.modalFooter {
+  border-top: 1px solid vars.$border-color-subtle;
+  padding: vars.$spacing-md vars.$spacing-lg;
+  flex-shrink: 0;
 }
 
 @keyframes fadeIn {
@@ -185,21 +306,28 @@
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.98);
+    transform: translate3d(0, 20px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes slideUpMobile {
   from {
     opacity: 0;
-    transform: translateY(100%);
+    transform: translate3d(0, 100%, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .modal {
+    animation: none;
   }
 }
