@@ -10,6 +10,7 @@ interface ImpactMetricsProps {
   experience: ExperienceData;
   caseStudies?: CaseStudiesPageData;
   hero: HeroData;
+  sectionNumber?: string;
 }
 
 function clamp01(v: number): number {
@@ -24,7 +25,7 @@ function easeOutCubic(p: number): number {
   return 1 - Math.pow(1 - p, 3);
 }
 
-export function ImpactMetrics({ about, experience, caseStudies }: ImpactMetricsProps) {
+export function ImpactMetrics({ about, experience, caseStudies, sectionNumber }: ImpactMetricsProps) {
   const [headerRef, headerVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.16 });
   const sectionRef = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -210,7 +211,7 @@ export function ImpactMetrics({ about, experience, caseStudies }: ImpactMetricsP
       <div className={styles.wrap}>
         <div className={`${styles.header} ${headerVisible ? styles.visible : ''}`} ref={headerRef}>
           <div>
-            <p className={styles.kicker}>04 / Impact Metrics</p>
+            <p className={styles.kicker}>{sectionNumber || '03'} / Impact Metrics</p>
             <h2 className={styles.heading}>
               <span className={styles.primary}>Proven Impact</span>
               <br />

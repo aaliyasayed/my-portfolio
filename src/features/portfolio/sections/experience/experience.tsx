@@ -13,6 +13,7 @@ import styles from './experience.module.scss';
 
 interface ExperienceProps {
   experience: ExperienceData;
+  sectionNumber?: string;
 }
 
 function summarizeDescription(html: string): string {
@@ -26,7 +27,7 @@ function summarizeDescription(html: string): string {
   return plain.length > 190 ? `${plain.slice(0, 190).trim()}…` : plain;
 }
 
-export const Experience = ({ experience }: ExperienceProps) => {
+export const Experience = ({ experience, sectionNumber }: ExperienceProps) => {
   const { trackCtaClick } = useTracking();
   const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
   const modalTriggerRef = useRef<HTMLElement | null>(null);
@@ -47,7 +48,7 @@ export const Experience = ({ experience }: ExperienceProps) => {
   return (
     <section id="experience" aria-label="Work experience" className={styles.section}>
       <div className={styles.wrap}>
-        <p className={styles.kicker}>06 / {experience.heading || 'Work Experience'}</p>
+        <p className={styles.kicker}>{sectionNumber || '05'} / {experience.heading || 'Work Experience'}</p>
         <h2 className={styles.heading}>
           <span className={styles.primary}>Career Journey</span>
           <br />

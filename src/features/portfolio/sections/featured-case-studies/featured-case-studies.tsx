@@ -7,6 +7,7 @@ import styles from './featured-case-studies.module.scss';
 
 interface FeaturedCaseStudiesProps {
   caseStudies?: CaseStudiesPageData;
+  sectionNumber?: string;
 }
 
 interface CascadeStep {
@@ -111,7 +112,7 @@ function renderHighlightedTitle(title: string, extraTerms: string[]) {
   });
 }
 
-export function FeaturedCaseStudies({ caseStudies }: FeaturedCaseStudiesProps) {
+export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCaseStudiesProps) {
   const cascadeRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -381,7 +382,7 @@ export function FeaturedCaseStudies({ caseStudies }: FeaturedCaseStudiesProps) {
     >
       <div className={styles.wrap}>
         <div className={styles.header}>
-          <p className={styles.kicker}>01 / Featured Case Study</p>
+          <p className={styles.kicker}>{sectionNumber || '01'} / Featured Case Study</p>
           <h2 className={styles.heading}>
             {renderHighlightedTitle(study.title, study.tags)}
           </h2>

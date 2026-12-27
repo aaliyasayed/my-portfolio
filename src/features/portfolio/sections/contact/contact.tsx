@@ -12,6 +12,7 @@ interface ContactProps {
   contact: ContactData;
   about: AboutItem;
   hero?: HeroData;
+  sectionNumber?: string;
 }
 
 function stripTags(html: string): string {
@@ -21,7 +22,7 @@ function stripTags(html: string): string {
     .trim();
 }
 
-export const Contact = ({ contact, about }: ContactProps) => {
+export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
   const { trackCtaClick } = useTracking();
   const [formData, setFormData] = useState({
     name: "",
@@ -158,7 +159,7 @@ export const Contact = ({ contact, about }: ContactProps) => {
             <div className={styles.infoCol}>
               <div className={styles.badge}>
                 <span className={styles.badgeDot} aria-hidden="true" />
-                <span>08 / {contact.heading || "Contact"}</span>
+                <span>{sectionNumber || '07'} / {contact.heading || "Contact"}</span>
               </div>
 
               <h2 className={styles.heading}>

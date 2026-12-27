@@ -9,6 +9,7 @@ import styles from './skills.module.scss';
 interface SkillsProps {
   skills: SkillsData;
   about?: AboutItem;
+  sectionNumber?: string;
 }
 
 interface OrbitSkill {
@@ -205,7 +206,7 @@ function chaosHash(i: number, seed: number): number {
   return x - Math.floor(x);
 }
 
-export const Skills = memo(({ skills }: SkillsProps) => {
+export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -535,7 +536,7 @@ export const Skills = memo(({ skills }: SkillsProps) => {
             onMouseLeave={() => setIsPaused(false)}
           >
             <div ref={chaosHeadingRef} className={styles.chaosHeadingWrap}>
-              <p className={styles.kicker}>05 / {skills?.heading || 'Skills'} &amp; Architecture</p>
+              <p className={styles.kicker}>{sectionNumber || '04'} / {skills?.heading || 'Skills'} &amp; Architecture</p>
               <h2 className={styles.heading}>
                 <span className={styles.primary}>Scattered Tools</span>
                 <br />
@@ -544,7 +545,7 @@ export const Skills = memo(({ skills }: SkillsProps) => {
             </div>
 
             <div ref={orbitHeadingRef} className={styles.orbitHeadingWrap}>
-              <p className={styles.kicker}>05 / {skills?.heading || 'Skills'} &amp; Architecture</p>
+              <p className={styles.kicker}>{sectionNumber || '04'} / {skills?.heading || 'Skills'} &amp; Architecture</p>
               <h2 className={styles.heading}>
                 <span className={styles.primary}>Every Tool, One Stack</span>
                 <br />

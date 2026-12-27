@@ -16,7 +16,10 @@ const asView = (C: ComponentType<never>): SectionView => C as unknown as Section
 export interface PortfolioSectionDef {
   id: string;
   dataKey: keyof Omit<PortfolioData, 'meta'>;
+  navIds: string[];
+  numbered: boolean;
   label: string;
+  isAvailable?: (portfolio: PortfolioData) => boolean;
   View: SectionView;
   resolveProps: (portfolio: PortfolioData) => Record<string, unknown>;
 }
@@ -37,6 +40,8 @@ export const portfolioSections: PortfolioSectionDef[] = [
   {
     id: 'hero',
     dataKey: 'hero',
+    navIds: ['home', 'hero'],
+    numbered: false,
     label: 'Hero',
     View: asView(Hero as ComponentType<never>),
     resolveProps: (p) => ({
@@ -52,13 +57,19 @@ export const portfolioSections: PortfolioSectionDef[] = [
   {
     id: 'featured-case-studies',
     dataKey: 'caseStudies',
+    navIds: ['case-studies', 'featured-case-studies'],
+    numbered: true,
     label: 'Featured Case Studies',
+    isAvailable: (p) =>
+      Boolean(p.caseStudies?.visible && (p.caseStudies.items?.length ?? 0) > 0),
     View: asView(FeaturedCaseStudies as ComponentType<never>),
     resolveProps: (p) => ({ caseStudies: p.caseStudies }),
   },
   {
     id: 'about',
     dataKey: 'about',
+    navIds: ['about'],
+    numbered: true,
     label: 'About',
     View: asView(About as ComponentType<never>),
     resolveProps: (p) => ({ about: p.about }),
@@ -66,13 +77,19 @@ export const portfolioSections: PortfolioSectionDef[] = [
   {
     id: 'featured-projects',
     dataKey: 'projects',
+    navIds: ['projects', 'featured-projects'],
+    numbered: false,
     label: 'Featured Projects',
+    isAvailable: (p) =>
+      Boolean(p.projects?.visible && (p.projects.items?.length ?? 0) > 0),
     View: asView(FeaturedProjects as ComponentType<never>),
     resolveProps: (p) => ({ projects: p.projects }),
   },
   {
     id: 'impact-metrics',
     dataKey: 'about',
+    navIds: ['metrics', 'impact-metrics'],
+    numbered: true,
     label: 'Impact Metrics',
     View: asView(ImpactMetrics as ComponentType<never>),
     resolveProps: (p) => ({
@@ -85,6 +102,8 @@ export const portfolioSections: PortfolioSectionDef[] = [
   {
     id: 'skills',
     dataKey: 'skills',
+    navIds: ['skills'],
+    numbered: true,
     label: 'Skills',
     View: asView(Skills as ComponentType<never>),
     resolveProps: (p) => ({ skills: p.skills, about: p.about }),
@@ -92,6 +111,8 @@ export const portfolioSections: PortfolioSectionDef[] = [
   {
     id: 'experience',
     dataKey: 'experience',
+    navIds: ['experience'],
+    numbered: true,
     label: 'Experience',
     View: asView(Experience as ComponentType<never>),
     resolveProps: (p) => ({ experience: p.experience }),
@@ -99,6 +120,8 @@ export const portfolioSections: PortfolioSectionDef[] = [
   {
     id: 'education',
     dataKey: 'education',
+    navIds: ['education'],
+    numbered: true,
     label: 'Education',
     View: asView(Education as ComponentType<never>),
     resolveProps: (p) => ({ education: p.education }),
@@ -106,6 +129,8 @@ export const portfolioSections: PortfolioSectionDef[] = [
   {
     id: 'contact',
     dataKey: 'contact',
+    navIds: ['contact'],
+    numbered: true,
     label: 'Contact',
     View: asView(Contact as ComponentType<never>),
     resolveProps: (p) => ({
@@ -115,3 +140,35 @@ export const portfolioSections: PortfolioSectionDef[] = [
     }),
   },
 ];
+
+export function isSectionShownOnHome(
+  section: PortfolioSectionDef,
+  portfolio: PortfolioData,
+): boolean {
+  if (section.isAvailable && !section.isAvailable(portfolio)) {
+    return false;
+  }
+
+  const navItems = portfolio.meta?.navigation ?? [];
+  const match = navItems.find((item) => {
+    if (section.navIds.includes(item.id)) return true;
+    const href = item.href?.trim() ?? '';
+    if (href === `#${section.id}`) return true;
+    if (section.id === 'featured-projects' && (href === '/projects' || href.startsWith('/projects/'))) {
+      return true;
+    }
+    if (
+      section.id === 'featured-case-studies' &&
+      (href === '/case-studies' || href.startsWith('/case-studies/'))
+    ) {
+      return true;
+    }
+    return false;
+  });
+
+  if (match && match.showSection === false) {
+    return false;
+  }
+
+  return true;
+}

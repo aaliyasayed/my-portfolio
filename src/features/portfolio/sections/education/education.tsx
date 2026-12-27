@@ -5,9 +5,10 @@ import styles from './education.module.scss';
 
 interface EducationProps {
   education: EducationData;
+  sectionNumber?: string;
 }
 
-export const Education = ({ education }: EducationProps) => {
+export const Education = ({ education, sectionNumber }: EducationProps) => {
   const academics = education?.academics ?? [];
 
   if (academics.length === 0) return null;
@@ -17,7 +18,7 @@ export const Education = ({ education }: EducationProps) => {
       <div className={styles.wrap}>
         <div className={styles.grid}>
           <div className={styles.headingCol}>
-            <p className={styles.kicker}>07 / {education.heading || 'Education'}</p>
+            <p className={styles.kicker}>{sectionNumber || '06'} / {education.heading || 'Education'}</p>
             <h2 className={styles.heading}>
               <span className={styles.primary}>Grounded in</span>
               <br />

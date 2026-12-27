@@ -9,6 +9,7 @@ import styles from './about.module.scss';
 
 interface AboutProps {
   about: AboutItem;
+  sectionNumber?: string;
 }
 
 const MANIFESTO_TOKENS = [
@@ -42,7 +43,7 @@ const MANIFESTO_TOKENS = [
   'products.',
 ];
 
-export const About = ({ about }: AboutProps) => {
+export const About = ({ about, sectionNumber }: AboutProps) => {
   const { navigateTo } = useNavigation();
   const manifestoRef = useRef<HTMLDivElement>(null);
 
@@ -91,7 +92,7 @@ export const About = ({ about }: AboutProps) => {
   return (
     <section id="about" aria-label="About" className={styles.section}>
       <div className={styles.wrap}>
-        <p className={styles.kicker}>02 / {about.heading || 'About'}</p>
+        <p className={styles.kicker}>{sectionNumber || '02'} / {about.heading || 'About'}</p>
 
         <div ref={manifestoRef} className={styles.manifesto}>
           {MANIFESTO_TOKENS.map((token, idx) => {
