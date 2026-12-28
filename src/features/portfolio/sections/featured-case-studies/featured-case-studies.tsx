@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef } from 'react';
+import { stripHtmlToText } from '@/lib/html';
 import type { CaseStudiesPageData } from '@/lib/types';
 import styles from './featured-case-studies.module.scss';
 
@@ -34,19 +35,6 @@ const HIGHLIGHT_TERMS = [
   'React',
 ];
 
-function decodeHtml(text: string): string {
-  return text
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function parseCascadeSteps(html: string): CascadeStep[] {
   const matches = Array.from(html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi));
   if (matches.length === 0) return [];
@@ -55,9 +43,9 @@ function parseCascadeSteps(html: string): CascadeStep[] {
     const raw = m[1];
     const strongMatch = raw.match(/<strong[^>]*>([\s\S]*?)<\/strong>/i);
     const title = strongMatch
-      ? decodeHtml(strongMatch[1]).replace(/:$/, '')
+      ? stripHtmlToText(strongMatch[1]).replace(/:$/, '')
       : `Step 0${idx + 1}`;
-    const body = decodeHtml(raw.replace(/<strong[^>]*>[\s\S]*?<\/strong>\s*:?\s*/i, ''));
+    const body = stripHtmlToText(raw.replace(/<strong[^>]*>[\s\S]*?<\/strong>\s*:?\s*/i, ''));
 
     const sentences = body
       .split(/(?<=[.,;])\s+(?=[a-zA-Z0-9`"'<])/)

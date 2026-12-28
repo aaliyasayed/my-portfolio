@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTracking } from "@/hooks/use-tracking";
 import { SECTION_IDS } from "@/constants";
 import { HtmlContent } from "@/components/html-content";
+import { stripHtmlToText } from "@/lib/html";
 import type { AboutItem, ContactData, HeroData } from "@/lib/types";
 import styles from "./contact.module.scss";
 
@@ -13,13 +14,6 @@ interface ContactProps {
   about: AboutItem;
   hero?: HeroData;
   sectionNumber?: string;
-}
-
-function stripTags(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
@@ -143,7 +137,7 @@ export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
     window.setTimeout(() => setCopied(false), 1800);
   };
 
-  const plainPhone = contact.phone ? stripTags(contact.phone) : "";
+  const plainPhone = contact.phone ? stripHtmlToText(contact.phone) : "";
   const year = new Date().getFullYear();
 
   return (

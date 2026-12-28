@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/components/modal';
 import { HtmlContent } from '@/components/html-content';
-import { hasRichHtml } from '@/lib/html';
+import { hasRichHtml, stripHtmlToText } from '@/lib/html';
 import { useTracking } from '@/hooks/use-tracking';
 import type { ExperienceData, JobItem } from '@/lib/types';
 import styles from './experience.module.scss';
@@ -14,12 +14,7 @@ interface ExperienceProps {
 }
 
 function summarizeDescription(html: string): string {
-  const plain = html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const plain = stripHtmlToText(html);
   if (!plain || /^jd goes here/i.test(plain)) return '';
   return plain.length > 190 ? `${plain.slice(0, 190).trim()}…` : plain;
 }

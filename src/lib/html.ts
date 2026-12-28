@@ -1,3 +1,5 @@
+import { decode } from 'html-entities';
+
 /** Admin rich text: normalize, sanitize, and detect visible content. */
 
 const EMPTY_EDITOR = /^(<br\s*\/?>|\s)*$/i;
@@ -25,10 +27,16 @@ const GLOBAL_FORBIDDEN =
 const EVENT_HANDLER = /\s+on\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
 const JAVASCRIPT_URL = /(href|src)\s*=\s*("|')\s*javascript:/gi;
 
+export function stripHtmlToText(html: string | undefined | null): string {
+  if (!html) return '';
+  return decode(html.replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function hasRichHtml(html: string | undefined | null): boolean {
   if (!html?.trim()) return false;
-  const stripped = html.replace(/<[^>]*>/g, '').trim();
-  return stripped.length > 0;
+  return stripHtmlToText(html).length > 0;
 }
 
 function normalizeRichHtmlRegex(html: string): string {
