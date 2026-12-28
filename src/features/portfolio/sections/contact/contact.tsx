@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTracking } from "@/hooks/use-tracking";
 import { SECTION_IDS } from "@/constants";
@@ -15,6 +15,65 @@ interface ContactProps {
   hero?: HeroData;
   sectionNumber?: string;
 }
+
+const UtcClock = memo(function UtcClock() {
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const [utcTime, setUtcTime] = useState("UTC --:--:--");
+
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+
+    let inView = false;
+    let intervalId: number | null = null;
+
+    const formatNow = () => {
+      const d = new Date();
+      return `UTC ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}:${String(d.getUTCSeconds()).padStart(2, "0")}`;
+    };
+
+    const stop = () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    const start = () => {
+      if (intervalId !== null || !inView || document.hidden) return;
+      setUtcTime(formatNow());
+      intervalId = window.setInterval(() => {
+        if (!inView || document.hidden) return;
+        setUtcTime(formatNow());
+      }, 1000);
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) start();
+        else stop();
+      },
+      { threshold: 0 },
+    );
+
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+
+    io.observe(el);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      stop();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  return <span ref={spanRef}>{utcTime}</span>;
+});
 
 export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
   const { trackCtaClick } = useTracking();
@@ -34,19 +93,6 @@ export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [copied, setCopied] = useState(false);
-  const [utcTime, setUtcTime] = useState("UTC --:--:--");
-
-  useEffect(() => {
-    const tick = () => {
-      const d = new Date();
-      setUtcTime(
-        `UTC ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}:${String(d.getUTCSeconds()).padStart(2, "0")}`,
-      );
-    };
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -427,7 +473,7 @@ export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
               <span className={styles.badgeDot} aria-hidden="true" />
               {contact.location || "Bangalore, India"} · Remote
             </span>
-            <span>{utcTime}</span>
+            <UtcClock />
             <span className={styles.pinkText}>Next.js 16 · Cloudflare</span>
           </div>
         </div>

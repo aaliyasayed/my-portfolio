@@ -3,12 +3,12 @@
   isolation: isolate;
   width: 100%;
   overflow-x: clip;
-  background: var(--celer-night, #000000);
+  background: var(--celer-light, #f4f3f7);
   color: var(--celer-light, #f4f3f7);
   padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0;
 }
 
-/* RisingSheet inverted shadow mask in previous section's #f4f3f7 surface */
+/* RisingSheet solid dark rising card over previous section's #f4f3f7 surface */
 .sheetWrap {
   pointer-events: none;
   position: absolute;
@@ -20,10 +20,10 @@
 .sheet {
   position: absolute;
   inset: 0;
-  background: transparent;
+  background: var(--celer-night, #000000);
+  border-radius: 16px 16px 0 0;
   transform-origin: top center;
-  will-change: transform, border-radius;
-  box-shadow: 0 0 0 max(12vw, 120px) var(--celer-light, #f4f3f7);
+  will-change: transform;
 }
 
 .wrap {
@@ -130,18 +130,6 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   transform-origin: top right;
   will-change: transform;
-  --shade: 0;
-
-  /* Cast-shadow veil driven by --shade (1 tucked → 0 flat) */
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: rgba(0, 0, 0, calc(var(--shade, 0) * 0.72));
-    pointer-events: none;
-    z-index: 2;
-  }
 
   @media (min-width: 768px) {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.9fr);
@@ -151,10 +139,20 @@
   }
 }
 
+.rowShade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  will-change: opacity;
+}
+
 .slot0 .row {
   border-top: none;
   border-radius: 8px 8px 0 0;
-  --shade: 0;
 }
 
 .slot3 .row {
@@ -309,7 +307,10 @@
 
   .row {
     transform: none !important;
-    --shade: 0 !important;
+  }
+
+  .rowShade {
+    opacity: 0 !important;
   }
 
   .fill {

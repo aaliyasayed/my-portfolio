@@ -101,14 +101,14 @@ function renderHighlightedTitle(title: string, extraTerms: string[]) {
 }
 
 export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCaseStudiesProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const cascadeRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const summaryRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const basePathRefs = useRef<Array<SVGPathElement | null>>([]);
   const activePathRefs = useRef<Array<SVGPathElement | null>>([]);
-  const haloRef = useRef<SVGCircleElement>(null);
-  const coreRef = useRef<SVGCircleElement>(null);
+  const beaconGroupRef = useRef<SVGGElement>(null);
   const segmentsRef = useRef<SegmentMeta[]>([]);
   const totalLenRef = useRef(0);
 
@@ -143,26 +143,29 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
   useEffect(() => {
     if (!study || steps.length === 0) return;
 
+    const sectionEl = sectionRef.current;
     const cascadeEl = cascadeRef.current;
     const svgEl = svgRef.current;
-    const haloEl = haloRef.current;
-    const coreEl = coreRef.current;
+    const beaconEl = beaconGroupRef.current;
     const summaryEl = summaryRef.current;
 
-    if (!cascadeEl || !svgEl || !haloEl || !coreEl || !summaryEl) {
+    if (!sectionEl || !cascadeEl || !svgEl || !beaconEl || !summaryEl) {
       return;
     }
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let vh = window.innerHeight || 1;
+    let isListening = false;
+    let ticking = false;
     let rafId = 0;
-    let targetProgress = 0;
-    let displayProgress = 0;
+    let lastProgress = -1;
+    let beaconVisible = false;
 
     const computeScrollTarget = () => {
       const wrapRect = cascadeEl.getBoundingClientRect();
       const sumRect = summaryEl.getBoundingClientRect();
-      const startY = wrapRect.top - window.innerHeight * 0.55;
-      const endY = sumRect.top - window.innerHeight * 0.55;
+      const startY = wrapRect.top - vh * 0.55;
+      const endY = sumRect.top - vh * 0.55;
       const span = Math.max(1, endY - startY);
       return Math.max(0, Math.min(1, -startY / span));
     };
@@ -180,20 +183,17 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
         if (!pathEl) return;
 
         if (dist <= seg.startDist || seg.len <= 0) {
-          pathEl.style.opacity = '0';
-          pathEl.style.strokeDasharray = `${seg.len} ${seg.len + 10}`;
+          if (pathEl.style.opacity !== '0') pathEl.style.opacity = '0';
           pathEl.style.strokeDashoffset = `${seg.len}`;
         } else if (dist >= seg.endDist) {
-          pathEl.style.opacity = '1';
-          pathEl.style.strokeDasharray = `${seg.len} ${seg.len + 10}`;
+          if (pathEl.style.opacity !== '1') pathEl.style.opacity = '1';
           pathEl.style.strokeDashoffset = '0';
           if (i === segments.length - 1) {
             beaconPt = pathEl.getPointAtLength(seg.len);
           }
         } else {
           const local = dist - seg.startDist;
-          pathEl.style.opacity = '1';
-          pathEl.style.strokeDasharray = `${seg.len} ${seg.len + 10}`;
+          if (pathEl.style.opacity !== '1') pathEl.style.opacity = '1';
           pathEl.style.strokeDashoffset = `${seg.len - local}`;
           beaconPt = pathEl.getPointAtLength(local);
         }
@@ -201,17 +201,14 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
 
       if (beaconPt && dist > 1) {
         const pt: DOMPoint = beaconPt;
-        const cx = pt.x.toFixed(1);
-        const cy = pt.y.toFixed(1);
-        haloEl.setAttribute('cx', cx);
-        haloEl.setAttribute('cy', cy);
-        coreEl.setAttribute('cx', cx);
-        coreEl.setAttribute('cy', cy);
-        haloEl.style.opacity = '1';
-        coreEl.style.opacity = '1';
-      } else {
-        haloEl.style.opacity = '0';
-        coreEl.style.opacity = '0';
+        beaconEl.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+        if (!beaconVisible) {
+          beaconEl.style.opacity = '1';
+          beaconVisible = true;
+        }
+      } else if (beaconVisible) {
+        beaconEl.style.opacity = '0';
+        beaconVisible = false;
       }
 
       // Highlight card strictly after the beacon finishes reaching its top edge
@@ -221,37 +218,36 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
         const nextSeg = segments[idx + 1];
         const touched = enterSeg ? dist >= enterSeg.endDist - 1 : false;
         const completed = nextSeg ? dist >= nextSeg.endDist - 1 : dist >= total - 2;
-        if (completed) {
-          el.dataset.state = 'done';
-        } else if (touched) {
-          el.dataset.state = 'active';
-        } else {
-          el.dataset.state = 'idle';
+        const nextState = completed ? 'done' : touched ? 'active' : 'idle';
+        if (el.dataset.state !== nextState) {
+          el.dataset.state = nextState;
         }
       });
 
-      summaryEl.dataset.lit = total > 0 && dist >= total - 2 ? 'true' : 'false';
-    };
-
-    const tick = () => {
-      const diff = targetProgress - displayProgress;
-      if (Math.abs(diff) < 0.0004) {
-        displayProgress = targetProgress;
-        applyProgress(displayProgress);
-        rafId = 0;
-        return;
+      const nextLit = total > 0 && dist >= total - 2 ? 'true' : 'false';
+      if (summaryEl.dataset.lit !== nextLit) {
+        summaryEl.dataset.lit = nextLit;
       }
-      displayProgress += diff * 0.075;
-      applyProgress(displayProgress);
-      rafId = window.requestAnimationFrame(tick);
     };
 
-    const kickLoop = () => {
-      if (reduced || rafId) return;
-      rafId = window.requestAnimationFrame(tick);
+    const update = () => {
+      ticking = false;
+      rafId = 0;
+      if (reduced) return;
+      const progress = computeScrollTarget();
+      if (Math.abs(progress - lastProgress) < 0.0005) return;
+      lastProgress = progress;
+      applyProgress(progress);
+    };
+
+    const scheduleUpdate = () => {
+      if (reduced || ticking) return;
+      ticking = true;
+      rafId = window.requestAnimationFrame(update);
     };
 
     const measurePath = () => {
+      vh = window.innerHeight || 1;
       const wrapRect = cascadeEl.getBoundingClientRect();
       const w = wrapRect.width;
       const h = wrapRect.height;
@@ -320,6 +316,7 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
         baseEl.setAttribute('d', d);
         activeEl.setAttribute('d', d);
         const len = activeEl.getTotalLength();
+        activeEl.style.strokeDasharray = `${len} ${len + 10}`;
         meta.push({ startDist: cum, endDist: cum + len, len });
         cum += len;
       });
@@ -328,32 +325,54 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
       totalLenRef.current = cum;
 
       if (reduced) {
-        targetProgress = 1;
-        displayProgress = 1;
+        lastProgress = 1;
         applyProgress(1);
       } else {
-        targetProgress = computeScrollTarget();
-        displayProgress = targetProgress;
-        applyProgress(displayProgress);
+        const progress = computeScrollTarget();
+        lastProgress = progress;
+        applyProgress(progress);
       }
     };
 
-    const onScroll = () => {
-      if (reduced) return;
-      targetProgress = computeScrollTarget();
-      kickLoop();
+    const attachScroll = () => {
+      if (isListening || reduced) return;
+      isListening = true;
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
     };
+
+    const detachScroll = () => {
+      if (!isListening) return;
+      isListening = false;
+      window.removeEventListener('scroll', scheduleUpdate);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        ticking = false;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          attachScroll();
+          update();
+        } else {
+          detachScroll();
+        }
+      },
+      { rootMargin: '200px 0px 200px 0px' },
+    );
 
     const ro = new ResizeObserver(() => measurePath());
     ro.observe(cascadeEl);
     measurePath();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    io.observe(sectionEl);
     window.addEventListener('resize', measurePath, { passive: true });
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      detachScroll();
+      io.disconnect();
       ro.disconnect();
-      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measurePath);
     };
   }, [steps.length, study]);
@@ -364,6 +383,7 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
 
   return (
     <section
+      ref={sectionRef}
       id="featured-case-studies"
       aria-label="Featured case study trace"
       className={styles.section}
@@ -414,8 +434,10 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
                 style={{ opacity: 0 }}
               />
             ))}
-            <circle ref={haloRef} r="22" fill="url(#caseBeaconGlow)" className={styles.beaconHalo} />
-            <circle ref={coreRef} r="3.6" className={styles.beaconCore} />
+            <g ref={beaconGroupRef} style={{ opacity: 0 }}>
+              <circle cx="0" cy="0" r="22" fill="url(#caseBeaconGlow)" className={styles.beaconHalo} />
+              <circle cx="0" cy="0" r="3.6" className={styles.beaconCore} />
+            </g>
           </svg>
 
           <div className={styles.steps}>

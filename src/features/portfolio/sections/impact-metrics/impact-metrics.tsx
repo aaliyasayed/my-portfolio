@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
 import type { AboutItem, CaseStudiesPageData, ExperienceData, HeroData } from '@/lib/types';
 import styles from './impact-metrics.module.scss';
@@ -31,16 +31,11 @@ export function ImpactMetrics({ about, experience, caseStudies, sectionNumber }:
   const sheetRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<Array<HTMLLIElement | null>>([]);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const [revealedRows, setRevealedRows] = useState<Record<number, boolean>>({
-    0: false,
-    1: false,
-    2: false,
-    3: false,
-  });
+  const shadeRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-  // Single passive rAF lerp-damped loop driving:
-  // 1) Celer RisingSheet backdrop mask (full width by 30% scroll entry)
-  // 2) Deck-of-cards hinged unfold (origin-top-right) for rows 1..3
+  // IntersectionObserver-gated direct 1:1 rAF scroll choreography:
+  // 1) Celer RisingSheet backdrop mask (GPU transform only, no animated border-radius/box-shadow)
+  // 2) Deck-of-cards hinged unfold (origin-top-right) with GPU opacity shade veil
   useEffect(() => {
     const section = sectionRef.current;
     const sheet = sheetRef.current;
@@ -49,137 +44,135 @@ export function ImpactMetrics({ about, experience, caseStudies, sectionNumber }:
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       sheet.style.transform = 'translate3d(0, 0, 0) scaleX(1)';
-      sheet.style.borderTopLeftRadius = '0px';
-      sheet.style.borderTopRightRadius = '0px';
-      cardRefs.current.forEach((card) => {
+      cardRefs.current.forEach((card, i) => {
         if (!card) return;
         card.style.transform = 'none';
-        card.style.setProperty('--shade', '0');
+        card.classList.add(styles.rowRevealed);
+        const shade = shadeRefs.current[i];
+        if (shade) shade.style.opacity = '0';
       });
-      setRevealedRows({ 0: true, 1: true, 2: true, 3: true });
       return;
     }
 
+    let vh = window.innerHeight || 1;
+    let isListening = false;
+    let ticking = false;
     let rafId = 0;
-    let sheetTarget = 0;
-    let sheetDisplay = 0;
-    const rowTargets = [1, 0, 0, 0];
-    const rowDisplays = [1, 0, 0, 0];
-    const revealed = new Set<number>();
+    let lastSheetP = -1;
+    const lastRowP = [1, -1, -1, -1];
+    const revealed = new Uint8Array(4);
 
     const markRevealed = (idx: number) => {
-      if (revealed.has(idx)) return;
-      revealed.add(idx);
-      setRevealedRows((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+      if (revealed[idx]) return;
+      revealed[idx] = 1;
+      cardRefs.current[idx]?.classList.add(styles.rowRevealed);
     };
 
-    const computeTargets = () => {
-      const vh = window.innerHeight || 1;
+    const update = () => {
+      ticking = false;
+      rafId = 0;
+
+      // READ PHASE ONLY (batch all geometry reads before any style writes)
       const sectionRect = section.getBoundingClientRect();
+      const slot0Top = slotRefs.current[0]?.getBoundingClientRect().top ?? Infinity;
+      const slotTops = [
+        slot0Top,
+        slotRefs.current[1]?.getBoundingClientRect().top ?? Infinity,
+        slotRefs.current[2]?.getBoundingClientRect().top ?? Infinity,
+        slotRefs.current[3]?.getBoundingClientRect().top ?? Infinity,
+      ];
 
-      // Reaches 100% full width as soon as the section enters 30% of the viewport height
-      sheetTarget = clamp01((vh - sectionRect.top) / Math.max(1, vh * 0.3));
+      const sheetP = clamp01((vh - sectionRect.top) / Math.max(1, vh * 0.3));
+      const rowP1 = clamp01((vh * 0.95 - slotTops[1]) / Math.max(1, vh * 0.48));
+      const rowP2 = clamp01((vh * 0.95 - slotTops[2]) / Math.max(1, vh * 0.48));
+      const rowP3 = clamp01((vh * 0.95 - slotTops[3]) / Math.max(1, vh * 0.48));
+      const rowPs = [1, rowP1, rowP2, rowP3];
 
-      // Row 0 is the static top anchor; reveal its bar once it enters view
-      const slot0 = slotRefs.current[0];
-      if (slot0 && slot0.getBoundingClientRect().top < vh * 0.9) {
+      // WRITE PHASE ONLY (strictly GPU transform & opacity)
+      if (Math.abs(sheetP - lastSheetP) >= 0.0005) {
+        lastSheetP = sheetP;
+        const easedSheet = sineInOut(sheetP);
+        const sx = 0.9 + 0.1 * easedSheet;
+        const sy = (1 - easedSheet) * 80;
+        sheet.style.transform = `translate3d(0, ${sy.toFixed(1)}px, 0) scaleX(${sx.toFixed(4)})`;
+      }
+
+      if (slot0Top < vh * 0.9) {
         markRevealed(0);
       }
 
-      // Rows 1..3 unfold from underneath the preceding row using untransformed <li> slot geometry
       for (let i = 1; i <= 3; i++) {
-        const slot = slotRefs.current[i];
-        if (!slot) continue;
-        const slotTop = slot.getBoundingClientRect().top;
-        rowTargets[i] = clamp01((vh * 0.95 - slotTop) / Math.max(1, vh * 0.48));
-      }
-    };
+        const p = rowPs[i];
+        if (Math.abs(p - lastRowP[i]) < 0.0005) continue;
+        lastRowP[i] = p;
 
-    const applyVisuals = () => {
-      const easedSheet = sineInOut(sheetDisplay);
-      const sx = 0.9 + 0.1 * easedSheet;
-      const sy = (1 - easedSheet) * 80;
-      const radius = (1 - easedSheet) * 16;
-      sheet.style.transform = `translate3d(0, ${sy.toFixed(1)}px, 0) scaleX(${sx.toFixed(4)})`;
-      sheet.style.borderTopLeftRadius = `${radius.toFixed(1)}px`;
-      sheet.style.borderTopRightRadius = `${radius.toFixed(1)}px`;
-
-      for (let i = 1; i <= 3; i++) {
         const card = cardRefs.current[i];
-        if (!card) continue;
-        const p = rowDisplays[i];
-        const t = 1 - easeOutCubic(p);
-        const translateY = -t * 105;
-        const rotate = -t * 3.2;
-        card.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) rotate(${rotate.toFixed(2)}deg)`;
-        card.style.setProperty('--shade', t.toFixed(3));
+        if (card) {
+          const t = 1 - easeOutCubic(p);
+          const translateY = -t * 105;
+          const rotate = -t * 3.2;
+          card.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) rotate(${rotate.toFixed(2)}deg)`;
+          const shade = shadeRefs.current[i];
+          if (shade) {
+            shade.style.opacity = (t * 0.72).toFixed(3);
+          }
+        }
         if (p >= 0.45) {
           markRevealed(i);
         }
       }
     };
 
-    const tick = () => {
-      let moving = false;
-
-      const sDiff = sheetTarget - sheetDisplay;
-      if (Math.abs(sDiff) >= 0.001) {
-        sheetDisplay += sDiff * 0.12;
-        moving = true;
-      } else {
-        sheetDisplay = sheetTarget;
-      }
-
-      for (let i = 1; i <= 3; i++) {
-        const diff = rowTargets[i] - rowDisplays[i];
-        if (Math.abs(diff) >= 0.001) {
-          rowDisplays[i] += diff * 0.12;
-          moving = true;
-        } else {
-          rowDisplays[i] = rowTargets[i];
-        }
-      }
-
-      applyVisuals();
-
-      if (moving) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
-    };
-
-    const kick = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    const onScroll = () => {
-      computeTargets();
-      kick();
+    const scheduleUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      rafId = window.requestAnimationFrame(update);
     };
 
     const onResize = () => {
-      computeTargets();
-      sheetDisplay = sheetTarget;
-      for (let i = 1; i <= 3; i++) {
-        rowDisplays[i] = rowTargets[i];
-      }
-      applyVisuals();
+      vh = window.innerHeight || 1;
+      lastSheetP = -1;
+      lastRowP[1] = -1;
+      lastRowP[2] = -1;
+      lastRowP[3] = -1;
+      update();
     };
 
-    computeTargets();
-    sheetDisplay = sheetTarget;
-    for (let i = 1; i <= 3; i++) {
-      rowDisplays[i] = rowTargets[i];
-    }
-    applyVisuals();
+    const attachScroll = () => {
+      if (isListening) return;
+      isListening = true;
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const detachScroll = () => {
+      if (!isListening) return;
+      isListening = false;
+      window.removeEventListener('scroll', scheduleUpdate);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        ticking = false;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          attachScroll();
+          update();
+        } else {
+          detachScroll();
+        }
+      },
+      { rootMargin: '200px 0px 200px 0px' },
+    );
+
+    update();
+    io.observe(section);
     window.addEventListener('resize', onResize, { passive: true });
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
+      detachScroll();
+      io.disconnect();
       window.removeEventListener('resize', onResize);
     };
   }, []);
@@ -235,7 +228,7 @@ export function ImpactMetrics({ about, experience, caseStudies, sectionNumber }:
               ref={(el) => {
                 cardRefs.current[0] = el;
               }}
-              className={`${styles.row} ${revealedRows[0] ? styles.rowRevealed : ''}`}
+              className={styles.row}
             >
               <div className={styles.valueCol}>
                 <span className={styles.value}>{years} yrs</span>
@@ -272,8 +265,15 @@ export function ImpactMetrics({ about, experience, caseStudies, sectionNumber }:
               ref={(el) => {
                 cardRefs.current[1] = el;
               }}
-              className={`${styles.row} ${revealedRows[1] ? styles.rowRevealed : ''}`}
+              className={styles.row}
             >
+              <div
+                ref={(el) => {
+                  shadeRefs.current[1] = el;
+                }}
+                className={styles.rowShade}
+                aria-hidden="true"
+              />
               <div className={styles.valueCol}>
                 <span className={`${styles.value} ${styles.valuePink}`}>+20%</span>
               </div>
@@ -325,8 +325,15 @@ export function ImpactMetrics({ about, experience, caseStudies, sectionNumber }:
               ref={(el) => {
                 cardRefs.current[2] = el;
               }}
-              className={`${styles.row} ${revealedRows[2] ? styles.rowRevealed : ''}`}
+              className={styles.row}
             >
+              <div
+                ref={(el) => {
+                  shadeRefs.current[2] = el;
+                }}
+                className={styles.rowShade}
+                aria-hidden="true"
+              />
               <div className={styles.valueCol}>
                 <span className={styles.value}>100%</span>
               </div>
@@ -372,8 +379,15 @@ export function ImpactMetrics({ about, experience, caseStudies, sectionNumber }:
               ref={(el) => {
                 cardRefs.current[3] = el;
               }}
-              className={`${styles.row} ${revealedRows[3] ? styles.rowRevealed : ''}`}
+              className={styles.row}
             >
+              <div
+                ref={(el) => {
+                  shadeRefs.current[3] = el;
+                }}
+                className={styles.rowShade}
+                aria-hidden="true"
+              />
               <div className={styles.valueCol}>
                 <span className={styles.value}>0</span>
               </div>

@@ -52,21 +52,26 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
       return;
     }
 
+    let vh = window.innerHeight || 1;
+    let isDesktop = window.innerWidth >= 744;
+    let isListening = false;
+    let ticking = false;
     let rafId = 0;
     let dist = 0;
-    let targetX = 0;
-    let displayX = 0;
-    let targetEnter = 1;
-    let displayEnter = 1;
     let pinned = false;
+    let lastEnter = -1;
+    let lastX = -1;
 
     const measure = () => {
-      const isDesktop = window.innerWidth >= 744;
+      vh = window.innerHeight || 1;
+      isDesktop = window.innerWidth >= 744;
       if (!isDesktop) {
         pinned = false;
         dist = 0;
         scrollTrack.style.height = '';
         railTrack.style.transform = '';
+        lastEnter = -1;
+        lastX = -1;
         return;
       }
 
@@ -84,113 +89,110 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
         scrollTrack.style.height = '';
         railTrack.style.transform = '';
       }
+      lastEnter = -1;
+      lastX = -1;
     };
 
-    const computeTargets = () => {
-      const vh = window.innerHeight || 1;
-      const rect = scrollTrack.getBoundingClientRect();
-
-      // Phase 1: pre-pin staggered vertical card rise (section top: vh -> 0)
-      targetEnter = clamp01((vh - rect.top) / vh);
-
-      // Phase 2: uniform horizontal rail scrub (section top: 0 -> -dist)
-      if (pinned && dist > 0) {
-        targetX = Math.max(0, Math.min(dist, -rect.top));
-      } else {
-        targetX = 0;
-      }
-    };
-
-    const applyVisuals = () => {
-      const totalWindow = 1 + Math.max(0, itemCount - 1) * 0.14;
-      cardRefs.current.slice(0, itemCount).forEach((el, i) => {
-        if (!el) return;
-        if (window.innerWidth < 744) {
-          el.style.opacity = '1';
-          el.style.transform = 'none';
-          return;
+    const applyVisuals = (enter: number, x: number) => {
+      if (Math.abs(enter - lastEnter) >= 0.0005) {
+        lastEnter = enter;
+        const totalWindow = 1 + Math.max(0, itemCount - 1) * 0.14;
+        for (let i = 0; i < itemCount; i++) {
+          const el = cardRefs.current[i];
+          if (!el) continue;
+          if (!isDesktop) {
+            el.style.opacity = '1';
+            el.style.transform = 'none';
+            continue;
+          }
+          const local = clamp01((enter * totalWindow - i * 0.14) / 1);
+          const eased = power2Out(local);
+          el.style.opacity = eased.toFixed(3);
+          el.style.transform = `translate3d(0, ${((1 - eased) * 140).toFixed(1)}px, 0)`;
         }
-        const local = clamp01((displayEnter * totalWindow - i * 0.14) / 1);
-        const eased = power2Out(local);
-        el.style.opacity = eased.toFixed(3);
-        el.style.transform = `translate3d(0, ${((1 - eased) * 140).toFixed(1)}px, 0)`;
-      });
+      }
 
       if (pinned) {
-        railTrack.style.transform = `translate3d(${(-displayX).toFixed(1)}px, 0, 0)`;
-      } else {
+        if (Math.abs(x - lastX) >= 0.25) {
+          lastX = x;
+          railTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
+        }
+      } else if (lastX !== 0) {
+        lastX = 0;
         railTrack.style.transform = '';
       }
     };
 
-    const tick = () => {
-      let moving = false;
+    const update = () => {
+      ticking = false;
+      rafId = 0;
+      const rect = scrollTrack.getBoundingClientRect();
 
-      const eDiff = targetEnter - displayEnter;
-      if (Math.abs(eDiff) >= 0.001) {
-        displayEnter += eDiff * 0.14;
-        moving = true;
-      } else {
-        displayEnter = targetEnter;
-      }
+      // Phase 1: pre-pin staggered vertical card rise (section top: vh -> 0)
+      const enter = clamp01((vh - rect.top) / vh);
 
-      const xDiff = targetX - displayX;
-      if (Math.abs(xDiff) >= 0.25) {
-        displayX += xDiff * 0.14;
-        moving = true;
-      } else {
-        displayX = targetX;
-      }
+      // Phase 2: uniform horizontal rail scrub (section top: 0 -> -dist)
+      const x = pinned && dist > 0 ? Math.max(0, Math.min(dist, -rect.top)) : 0;
 
-      applyVisuals();
-
-      if (moving) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
+      applyVisuals(enter, x);
     };
 
-    const kick = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    const onScroll = () => {
-      computeTargets();
-      kick();
+    const scheduleUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      rafId = window.requestAnimationFrame(update);
     };
 
     const onResize = () => {
       measure();
-      computeTargets();
-      displayEnter = targetEnter;
-      displayX = targetX;
-      applyVisuals();
+      update();
     };
+
+    const attachScroll = () => {
+      if (isListening) return;
+      isListening = true;
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    };
+
+    const detachScroll = () => {
+      if (!isListening) return;
+      isListening = false;
+      window.removeEventListener('scroll', scheduleUpdate);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        ticking = false;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          attachScroll();
+          update();
+        } else {
+          detachScroll();
+        }
+      },
+      { rootMargin: '200px 0px 200px 0px' },
+    );
 
     const ro = new ResizeObserver(() => {
       measure();
-      computeTargets();
-      displayEnter = targetEnter;
-      displayX = targetX;
-      applyVisuals();
+      update();
     });
 
     measure();
-    computeTargets();
-    displayEnter = targetEnter;
-    displayX = targetX;
-    applyVisuals();
+    update();
 
+    io.observe(scrollTrack);
     ro.observe(railTrack);
-    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      detachScroll();
+      io.disconnect();
       ro.disconnect();
-      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };
   }, [isVisible, itemCount]);

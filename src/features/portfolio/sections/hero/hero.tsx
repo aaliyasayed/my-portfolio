@@ -40,12 +40,17 @@ export const Hero = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRafRef = useRef<number>(0);
   const cancelScrollRef = useRef<(() => void) | null>(null);
+  const inViewRef = useRef(true);
 
   const [flipIdx, setFlipIdx] = useState(0);
   const [exitIdx, setExitIdx] = useState<number | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
 
-  // Flip the last headline word smoothly every 2.35s
+  const handleCloseSummary = useCallback(() => {
+    setSummaryOpen(false);
+  }, []);
+
+  // Flip the last headline word smoothly every 2.35s (paused when off-screen, hidden, or modal open)
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -54,7 +59,7 @@ export const Hero = ({
 
     let clearTimer: number | null = null;
     const interval = window.setInterval(() => {
-      if (document.hidden || summaryOpen) return;
+      if (document.hidden || summaryOpen || !inViewRef.current) return;
       setFlipIdx((prev) => {
         setExitIdx(prev);
         if (clearTimer !== null) window.clearTimeout(clearTimer);
@@ -207,6 +212,7 @@ export const Hero = ({
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = entry.isIntersecting;
+        inViewRef.current = inView;
         if (inView) start();
         else stop();
       },
@@ -483,7 +489,7 @@ export const Hero = ({
 
       <HeroSummaryModal
         isOpen={summaryOpen}
-        onClose={() => setSummaryOpen(false)}
+        onClose={handleCloseSummary}
         onReadPortfolio={slowScrollDown}
         about={about}
         experience={experience}

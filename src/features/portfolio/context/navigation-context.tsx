@@ -10,7 +10,6 @@ import {
   useRef,
   useMemo,
 } from 'react';
-import { throttle } from '@/lib/throttle';
 import {
   SECTION_IDS,
   SCROLL_OFFSET,
@@ -34,11 +33,14 @@ interface NavigationProviderProps {
 
 export const NavigationProvider = ({ navItems, children }: NavigationProviderProps) => {
   const [activeSection, setActiveSection] = useState<string>(SECTION_IDS.HOME);
+  const activeSectionRef = useRef<string>(SECTION_IDS.HOME);
   const activeSectionTimer = useRef<number | null>(null);
   const isManualNavigation = useRef(false);
+  const ratiosRef = useRef<Map<string, number>>(new Map());
 
   const navigateTo = useCallback((sectionId: string) => {
     isManualNavigation.current = true;
+    activeSectionRef.current = sectionId;
     setActiveSection(sectionId);
 
     const section = document.getElementById(sectionId);
@@ -51,73 +53,65 @@ export const NavigationProvider = ({ navItems, children }: NavigationProviderPro
     }
   }, []);
 
-  const calculateVisibleSection = useCallback(() => {
-    if (isManualNavigation.current) return;
-
-    const sectionIds = [
-      SECTION_IDS.HOME,
-      ...navItems.map((item) => item.id),
-      SECTION_IDS.CONTACT,
-    ];
-
-    const sections = sectionIds
-      .map((id) => ({
-        id,
-        element: document.getElementById(id),
-        offset: document.getElementById(id)?.getBoundingClientRect().top || 0,
-      }))
-      .filter((section) => section.element);
-
-    const viewportHeight = window.innerHeight;
-    const scrollPosition = window.scrollY;
-
-    const visibleSections = sections.map((section) => {
-      const rect = section.element!.getBoundingClientRect();
-      const sectionHeight = rect.height;
-      const sectionTop = rect.top + scrollPosition;
-      const sectionBottom = sectionTop + sectionHeight;
-
-      const visibleTop = Math.max(scrollPosition, sectionTop);
-      const visibleBottom = Math.min(scrollPosition + viewportHeight, sectionBottom);
-      const visibleHeight = Math.max(0, visibleBottom - visibleTop);
-
-      const visiblePercentage = visibleHeight / sectionHeight;
-
-      return {
-        id: section.id,
-        visiblePercentage,
-      };
-    });
-
-    visibleSections.sort((a, b) => b.visiblePercentage - a.visiblePercentage);
-
-    if (visibleSections.length > 0 && visibleSections[0].visiblePercentage > 0.3) {
-      const mostVisibleSection = visibleSections[0].id;
-
-      if (activeSectionTimer.current) {
-        window.clearTimeout(activeSectionTimer.current);
-        activeSectionTimer.current = null;
-      }
-
-      activeSectionTimer.current = window.setTimeout(() => {
-        setActiveSection(mostVisibleSection);
-      }, NAV_DEBOUNCE_MS);
-    }
-  }, [navItems]);
-
   useEffect(() => {
-    const throttledScrollHandler = throttle(calculateVisibleSection, 100);
-    window.addEventListener('scroll', throttledScrollHandler);
-    calculateVisibleSection();
+    const sectionIds = Array.from(
+      new Set([SECTION_IDS.HOME, ...navItems.map((item) => item.id), SECTION_IDS.CONTACT]),
+    );
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const ratios = ratiosRef.current;
+    ratios.clear();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
+
+        if (isManualNavigation.current) return;
+
+        let bestId = '';
+        let bestRatio = 0;
+        ratios.forEach((ratio, id) => {
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
+        });
+
+        if (bestId && bestId !== activeSectionRef.current) {
+          if (activeSectionTimer.current) {
+            window.clearTimeout(activeSectionTimer.current);
+          }
+          activeSectionTimer.current = window.setTimeout(() => {
+            activeSectionTimer.current = null;
+            if (isManualNavigation.current) return;
+            activeSectionRef.current = bestId;
+            setActiveSection(bestId);
+          }, NAV_DEBOUNCE_MS);
+        }
+      },
+      {
+        threshold: [0, 0.25, 0.5, 0.75],
+        rootMargin: '-15% 0px -35% 0px',
+      },
+    );
+
+    elements.forEach((el) => observer.observe(el));
 
     return () => {
-      window.removeEventListener('scroll', throttledScrollHandler);
+      observer.disconnect();
+      ratios.clear();
       if (activeSectionTimer.current) {
         window.clearTimeout(activeSectionTimer.current);
         activeSectionTimer.current = null;
       }
     };
-  }, [calculateVisibleSection]);
+  }, [navItems]);
 
   const contextValue = useMemo(
     () => ({

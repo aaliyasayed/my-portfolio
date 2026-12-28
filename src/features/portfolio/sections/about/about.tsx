@@ -60,31 +60,91 @@ export const About = ({ about, sectionNumber }: AboutProps) => {
       return;
     }
 
+    let vh = window.innerHeight || 1;
+    let isListening = false;
     let ticking = false;
+    let rafId = 0;
+    let lastLit = -2;
+
     const update = () => {
       ticking = false;
+      rafId = 0;
       const rect = container.getBoundingClientRect();
-      const vh = window.innerHeight;
       const progress = Math.max(
         0,
         Math.min(1, (vh * 0.86 - rect.top) / (vh * 0.58 + rect.height * 0.42)),
       );
       const lit = Math.floor(progress * words.length * 1.15);
-      for (let i = 0; i < words.length; i++) {
-        words[i].style.opacity = i <= lit ? '1' : '0.18';
+      if (lit === lastLit) return;
+
+      if (lastLit === -2) {
+        for (let i = 0; i < words.length; i++) {
+          words[i].style.opacity = i <= lit ? '1' : '0.18';
+        }
+      } else if (lit > lastLit) {
+        const start = Math.max(0, lastLit + 1);
+        const end = Math.min(words.length - 1, lit);
+        for (let i = start; i <= end; i++) {
+          words[i].style.opacity = '1';
+        }
+      } else {
+        const start = Math.max(0, lit + 1);
+        const end = Math.min(words.length - 1, lastLit);
+        for (let i = start; i <= end; i++) {
+          words[i].style.opacity = '0.18';
+        }
       }
+      lastLit = lit;
     };
 
     const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
+      if (ticking) return;
+      ticking = true;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    const onResize = () => {
+      vh = window.innerHeight || 1;
+      update();
+    };
+
+    const attachScroll = () => {
+      if (isListening) return;
+      isListening = true;
+      window.addEventListener('scroll', onScroll, { passive: true });
+    };
+
+    const detachScroll = () => {
+      if (!isListening) return;
+      isListening = false;
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        ticking = false;
       }
     };
 
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          attachScroll();
+          update();
+        } else {
+          detachScroll();
+        }
+      },
+      { rootMargin: '150px 0px 150px 0px' },
+    );
+
     update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    io.observe(container);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      detachScroll();
+      io.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   const years = about.yearsOfExperience?.trim() || '8+';
@@ -125,6 +185,8 @@ export const About = ({ about, sectionNumber }: AboutProps) => {
                 <img
                   src={about.imageUrl}
                   alt={about.heading || 'Aliya Sayed'}
+                  width={480}
+                  height={600}
                   loading="lazy"
                   decoding="async"
                   className={styles.portraitImg}

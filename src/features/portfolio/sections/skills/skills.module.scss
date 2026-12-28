@@ -268,7 +268,7 @@
   position: relative;
   isolation: isolate;
   overflow-x: clip;
-  background: var(--celer-light, #f4f3f7);
+  background: var(--celer-night, #000000);
   color: var(--celer-ink, #0d0c12);
   padding: clamp(5rem, 3.6rem + 5vw, 8.25rem) 0;
 }
@@ -284,10 +284,10 @@
 .lightSheet {
   position: absolute;
   inset: 0 0 -24px 0;
-  background: transparent;
+  background: var(--celer-light, #f4f3f7);
+  border-radius: 16px 16px 0 0;
   transform-origin: top center;
-  will-change: transform, border-radius;
-  box-shadow: 0 0 0 max(12vw, 120px) #000000;
+  will-change: transform;
 }
 
 .wrap {
@@ -554,11 +554,18 @@
   position: fixed;
   top: 0;
   left: 0;
+  width: 50px;
+  height: 50px;
   z-index: 45;
   pointer-events: none;
   visibility: hidden;
-  will-change: transform, width, height;
-  --day: 0;
+  transform-origin: center center;
+  will-change: transform;
+
+  @media (min-width: 768px) {
+    width: 60px;
+    height: 60px;
+  }
 }
 
 .portalFaceDark,
@@ -581,7 +588,8 @@
   background: var(--celer-light-soft, #e9e7ef);
   color: rgba(13, 12, 18, 0.8);
   box-shadow: inset 0 0 0 1px rgba(13, 12, 18, 0.1);
-  opacity: var(--day, 0);
+  opacity: 0;
+  will-change: opacity;
 }
 
 .portalIcon {
