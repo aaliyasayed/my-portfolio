@@ -133,7 +133,8 @@ export const About = ({ about, sectionNumber }: AboutProps) => {
                 <div className={styles.portraitFallback}>AS</div>
               )}
               <span className={styles.yearsBadge}>
-                {years} {about.yearsLabel || 'Years'}
+                <span className={styles.badgeDot} aria-hidden="true" />
+                Co-Founder · Mentigo.app
               </span>
             </div>
           </div>
