@@ -73,7 +73,8 @@ export function ParticlesCanvas({
     let particles: Particle[] = [];
     let width = 0;
     let height = 0;
-    let running = !document.hidden;
+    let inView = true;
+    let running = false;
 
     const buildParticles = () => {
       const area = width * height;
@@ -158,30 +159,42 @@ export function ParticlesCanvas({
       frame = requestAnimationFrame(draw);
     };
 
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        running = false;
-        cancelAnimationFrame(frame);
-      } else {
+    const syncRunning = () => {
+      const shouldRun = !document.hidden && inView;
+      if (shouldRun && !running) {
         running = true;
         frame = requestAnimationFrame(draw);
+      } else if (!shouldRun) {
+        running = false;
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
       }
     };
 
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        syncRunning();
+      },
+      { threshold: 0 },
+    );
+
     resize();
-    if (running) {
-      draw();
-    }
+    io.observe(host);
 
     const observer = new ResizeObserver(resize);
     observer.observe(host);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('visibilitychange', syncRunning);
+    syncRunning();
 
     return () => {
       running = false;
-      cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
+      io.disconnect();
       observer.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('visibilitychange', syncRunning);
     };
   }, [enabled, density, scrollShift]);
 

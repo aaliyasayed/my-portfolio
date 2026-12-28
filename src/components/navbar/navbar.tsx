@@ -24,32 +24,50 @@ export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) 
   const { trackCtaClick } = useTracking();
   const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const hiddenRef = useRef(false);
+  const viewportHeightRef = useRef(0);
   const lastScrollY = useRef(0);
   const ticking = useRef(false);
 
   useEffect(() => {
+    viewportHeightRef.current = window.innerHeight;
     lastScrollY.current = window.scrollY;
+
+    const onResize = () => {
+      viewportHeightRef.current = window.innerHeight;
+    };
+
+    const setHiddenIfChanged = (next: boolean) => {
+      if (hiddenRef.current === next) return;
+      hiddenRef.current = next;
+      setHidden(next);
+    };
+
     const onScroll = () => {
       if (ticking.current) return;
       ticking.current = true;
       window.requestAnimationFrame(() => {
         ticking.current = false;
         const y = window.scrollY;
-        const heroThreshold = pathname === '/' ? window.innerHeight * 0.7 : 140;
+        const heroThreshold = pathname === '/' ? viewportHeightRef.current * 0.7 : 140;
 
         if (mobileMenuOpen || y <= heroThreshold) {
-          setHidden(false);
+          setHiddenIfChanged(false);
         } else if (y > lastScrollY.current + 3) {
-          setHidden(true);
+          setHiddenIfChanged(true);
         } else if (y < lastScrollY.current - 3) {
-          setHidden(false);
+          setHiddenIfChanged(false);
         }
         lastScrollY.current = y;
       });
     };
 
+    window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [mobileMenuOpen, pathname]);
 
   useEffect(() => {
