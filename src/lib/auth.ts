@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getDb } from './db';
 
 const COOKIE_NAME = 'admin_session';
@@ -9,8 +10,16 @@ interface SessionPayload {
   exp: number;
 }
 
-function getAuthSecret(): string {
-  const secret = process.env.AUTH_SECRET;
+async function getAuthSecret(): Promise<string> {
+  let secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    try {
+      const { env } = await getCloudflareContext({ async: true });
+      secret = (env as CloudflareEnv & { AUTH_SECRET?: string }).AUTH_SECRET;
+    } catch {
+      // Fallback to process.env outside Cloudflare runtime
+    }
+  }
   if (!secret || secret.length < 16) {
     throw new Error('AUTH_SECRET must be set (min 16 characters) for admin sessions.');
   }
@@ -18,9 +27,10 @@ function getAuthSecret(): string {
 }
 
 async function sign(data: string): Promise<string> {
+  const secret = await getAuthSecret();
   const key = await crypto.subtle.importKey(
     'raw',
-    new TextEncoder().encode(getAuthSecret()),
+    new TextEncoder().encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign']
