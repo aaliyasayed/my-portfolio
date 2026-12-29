@@ -1,11 +1,16 @@
 'use client';
 
-import type { MetricItem, PortfolioData, ProjectItem } from '@/lib/types';
+import { useMemo, useState } from 'react';
+import type { PortfolioData, ProjectItem } from '@/lib/types';
 import {
   CheckboxField,
   Field,
   FieldRow,
+  FieldRow3,
+  MediaField,
+  MetricsListEditor,
   RichTextField,
+  TagChipsInput,
   TextArea,
 } from '@/features/admin/components/form-fields';
 import {
@@ -38,6 +43,7 @@ function emptyProject(): ProjectItem {
     year: String(new Date().getFullYear()),
     role: 'Frontend Engineer',
     featured: false,
+    coverImage: '',
     liveUrl: '',
     repoUrl: '',
     metrics: [],
@@ -48,25 +54,6 @@ function emptyProject(): ProjectItem {
   };
 }
 
-function formatMetrics(metrics?: MetricItem[]): string {
-  return (metrics ?? []).map((m) => `${m.label}: ${m.value}`).join('\n');
-}
-
-function parseMetrics(raw: string): MetricItem[] {
-  return raw
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const idx = line.indexOf(':');
-      if (idx === -1) return { label: line, value: '' };
-      return {
-        label: line.slice(0, idx).trim(),
-        value: line.slice(idx + 1).trim(),
-      };
-    });
-}
-
 export function ProjectsEditor({
   data,
   onChange,
@@ -74,13 +61,29 @@ export function ProjectsEditor({
   data: PortfolioData;
   onChange: EditorOnChange;
 }) {
+  const [search, setSearch] = useState('');
   const projects = data.projects;
-  const items = projects.items ?? [];
+  const items = useMemo(() => projects.items ?? [], [projects.items]);
 
   const setProjects = (patch: Partial<typeof projects>) =>
     onChange({ ...data, projects: { ...projects, ...patch } });
 
   const projectList = useSortableListState(items, (next) => setProjects({ items: next }));
+
+  const duplicateSlugs = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) {
+      const s = item.slug.trim();
+      if (!s) continue;
+      counts.set(s, (counts.get(s) ?? 0) + 1);
+    }
+    return new Set(Array.from(counts.entries()).filter(([, c]) => c > 1).map(([s]) => s));
+  }, [items]);
+
+  const skillSuggestions = useMemo(
+    () => (data.skills.orbitSkills ?? []).map((s) => s.name),
+    [data.skills.orbitSkills],
+  );
 
   const updateItem = (index: number, patch: Partial<ProjectItem>) => {
     const next = [...items];
@@ -98,13 +101,15 @@ export function ProjectsEditor({
     setProjects({ items: items.filter((_, i) => i !== index) });
   };
 
+  const query = search.trim().toLowerCase();
+
   return (
     <div className={styles.panel}>
       <PanelHeader
         title="Projects"
-        description="Manage the /projects index, homepage Featured Projects bento grid, and /projects/[slug] detail pages."
+        description="Manage the homepage Featured Projects rail, /projects index, and /projects/[slug] detail pages."
       />
-      <BlockHeader title="Section settings" />
+      <BlockHeader title="Index & Homepage Rail Settings" />
       <div className={styles.settingsBlock}>
         <CheckboxField
           label="Projects page enabled"
@@ -113,7 +118,7 @@ export function ProjectsEditor({
         />
         <FieldRow>
           <Field
-            label="Page heading"
+            label="Index page heading"
             value={projects.heading}
             onChange={(heading) => setProjects({ heading })}
           />
@@ -124,17 +129,51 @@ export function ProjectsEditor({
           />
         </FieldRow>
         <Field
-          label="Subheading"
+          label="Index page subheading"
           value={projects.subheading}
           onChange={(subheading) => setProjects({ subheading })}
           fullWidth
+        />
+        <FieldRow3>
+          <Field
+            label="Homepage heading (primary)"
+            value={projects.featuredHeadingPrimary ?? ''}
+            placeholder="Selected Work"
+            onChange={(featuredHeadingPrimary) => setProjects({ featuredHeadingPrimary })}
+          />
+          <Field
+            label="Homepage heading (muted)"
+            value={projects.featuredHeadingMuted ?? ''}
+            placeholder="Built to Scale."
+            onChange={(featuredHeadingMuted) => setProjects({ featuredHeadingMuted })}
+          />
+          <Field
+            label="View all link label"
+            value={projects.viewAllLabel ?? ''}
+            placeholder="View all projects →"
+            onChange={(viewAllLabel) => setProjects({ viewAllLabel })}
+          />
+        </FieldRow3>
+        <TextArea
+          label="Homepage rail lead copy"
+          rows={2}
+          value={projects.featuredLead ?? ''}
+          onChange={(featuredLead) => setProjects({ featuredLead })}
         />
       </div>
 
       <SectionDivider />
       <div className={styles.listBlock}>
         <BlockHeader title="Projects" count={items.length} />
-        <AddListItemButton label="Add project" onClick={addItem} />
+        <FieldRow>
+          <AddListItemButton label="Add project" onClick={addItem} />
+          <Field
+            label="Filter projects"
+            value={search}
+            placeholder="Search title, category, tech…"
+            onChange={setSearch}
+          />
+        </FieldRow>
       </div>
 
       <SortableList
@@ -142,126 +181,160 @@ export function ProjectsEditor({
         onReorder={projectList.handleReorder}
         className={styles.itemList}
       >
-        {items.map((item, index) => (
-          <SortableListItem
-            key={projectList.keys[index]}
-            id={projectList.keys[index]}
-            dragLabel={`Reorder ${item.title ? item.title : `project ${index + 1}`}`}
-          >
-            {(dragHandle) => (
-              <CollapsibleGroup
-                dragHandle={dragHandle}
-                title={item.title || `Project ${index + 1}`}
-                summary={[item.category, item.year, item.featured ? 'Featured' : '']
-                  .filter(Boolean)
-                  .join(' · ')}
-                defaultOpen={index === 0}
-                onRemove={() => removeItem(index)}
-                removeLabel={`Remove ${item.title || 'project'}`}
-              >
-                <div style={{ marginBottom: '1rem' }}>
+        {items.map((item, index) => {
+          if (
+            query &&
+            !item.title.toLowerCase().includes(query) &&
+            !item.category.toLowerCase().includes(query) &&
+            !item.techStack.join(' ').toLowerCase().includes(query)
+          ) {
+            return null;
+          }
+          const isDuplicate = duplicateSlugs.has(item.slug.trim());
+
+          return (
+            <SortableListItem
+              key={projectList.keys[index]}
+              id={projectList.keys[index]}
+              dragLabel={`Reorder ${item.title ? item.title : `project ${index + 1}`}`}
+            >
+              {(dragHandle) => (
+                <CollapsibleGroup
+                  dragHandle={dragHandle}
+                  title={item.title || `Project ${index + 1}`}
+                  summary={[
+                    item.category,
+                    item.year,
+                    item.featured ? 'Featured' : '',
+                    isDuplicate ? 'Duplicate slug!' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  defaultOpen={index === 0}
+                  onRemove={() => removeItem(index)}
+                  removeLabel={`Remove ${item.title || 'project'}`}
+                >
                   <CheckboxField
-                    label="Featured on home"
+                    label="Featured on homepage rail"
                     checked={!!item.featured}
                     onChange={(featured) => updateItem(index, { featured })}
                   />
-                </div>
 
-                <FieldRow>
+                  <FieldRow>
+                    <Field
+                      label="Title"
+                      value={item.title}
+                      onChange={(title) => updateItem(index, { title })}
+                    />
+                    <Field
+                      label="Slug (URL: /projects/[slug])"
+                      value={item.slug}
+                      hint={
+                        isDuplicate
+                          ? 'Warning: duplicate slug detected. Each project must have a unique URL slug.'
+                          : undefined
+                      }
+                      action={
+                        <button
+                          type="button"
+                          onClick={() => updateItem(index, { slug: slugify(item.title) })}
+                          style={{
+                            border: 'none',
+                            background: 'transparent',
+                            color: 'var(--color-accent-pink)',
+                            fontSize: '0.74rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            padding: 0,
+                          }}
+                        >
+                          Generate from title
+                        </button>
+                      }
+                      onChange={(slug) => updateItem(index, { slug: slugify(slug) })}
+                    />
+                  </FieldRow>
+                  <FieldRow3>
+                    <Field
+                      label="Category"
+                      value={item.category}
+                      onChange={(category) => updateItem(index, { category })}
+                    />
+                    <Field
+                      label="Year"
+                      value={item.year}
+                      onChange={(year) => updateItem(index, { year })}
+                    />
+                    <Field
+                      label="Role"
+                      value={item.role}
+                      onChange={(role) => updateItem(index, { role })}
+                    />
+                  </FieldRow3>
                   <Field
-                    label="Title"
-                    value={item.title}
-                    onChange={(title) => updateItem(index, { title })}
+                    label="Tagline"
+                    value={item.tagline}
+                    onChange={(tagline) => updateItem(index, { tagline })}
+                    fullWidth
                   />
-                  <Field
-                    label="Slug (URL: /projects/[slug])"
-                    value={item.slug}
-                    onChange={(slug) => updateItem(index, { slug: slugify(slug) })}
+                  <TextArea
+                    label="Summary (shown on index cards)"
+                    value={item.summary}
+                    onChange={(summary) => updateItem(index, { summary })}
+                    rows={2}
                   />
-                </FieldRow>
-                <FieldRow>
-                  <Field
-                    label="Category"
-                    value={item.category}
-                    onChange={(category) => updateItem(index, { category })}
+                  <MediaField
+                    label="Cover image"
+                    value={item.coverImage ?? ''}
+                    onChange={(coverImage) => updateItem(index, { coverImage })}
+                    folder="projects"
                   />
-                  <Field
-                    label="Year"
-                    value={item.year}
-                    onChange={(year) => updateItem(index, { year })}
+                  <FieldRow>
+                    <Field
+                      label="Live URL"
+                      value={item.liveUrl ?? ''}
+                      onChange={(liveUrl) => updateItem(index, { liveUrl })}
+                    />
+                    <Field
+                      label="Repository URL"
+                      value={item.repoUrl ?? ''}
+                      onChange={(repoUrl) => updateItem(index, { repoUrl })}
+                    />
+                  </FieldRow>
+                  <TagChipsInput
+                    label="Tech stack"
+                    items={item.techStack}
+                    suggestions={skillSuggestions}
+                    onChange={(techStack) => updateItem(index, { techStack })}
                   />
-                  <Field
-                    label="Role"
-                    value={item.role}
-                    onChange={(role) => updateItem(index, { role })}
+                  <MetricsListEditor
+                    label="Key metrics"
+                    items={item.metrics ?? []}
+                    onChange={(metrics) => updateItem(index, { metrics })}
                   />
-                </FieldRow>
-                <Field
-                  label="Tagline"
-                  value={item.tagline}
-                  onChange={(tagline) => updateItem(index, { tagline })}
-                  fullWidth
-                />
-                <TextArea
-                  label="Summary (shown on cards)"
-                  value={item.summary}
-                  onChange={(summary) => updateItem(index, { summary })}
-                  rows={2}
-                />
-                <FieldRow>
-                  <Field
-                    label="Live URL"
-                    value={item.liveUrl ?? ''}
-                    onChange={(liveUrl) => updateItem(index, { liveUrl })}
+                  <RichTextField
+                    label="01 / Challenge"
+                    value={item.challenge ?? ''}
+                    onChange={(challenge) => updateItem(index, { challenge })}
+                    minHeight={100}
                   />
-                  <Field
-                    label="Repository URL"
-                    value={item.repoUrl ?? ''}
-                    onChange={(repoUrl) => updateItem(index, { repoUrl })}
+                  <RichTextField
+                    label="02 / Architecture & Approach"
+                    value={item.architecture ?? ''}
+                    onChange={(architecture) => updateItem(index, { architecture })}
+                    minHeight={100}
                   />
-                </FieldRow>
-                <Field
-                  label="Tech stack (comma-separated)"
-                  value={item.techStack.join(', ')}
-                  onChange={(raw) =>
-                    updateItem(index, {
-                      techStack: raw
-                        .split(',')
-                        .map((s) => s.trim())
-                        .filter(Boolean),
-                    })
-                  }
-                  fullWidth
-                />
-                <TextArea
-                  label="Metrics (one per line, format: Label: Value)"
-                  value={formatMetrics(item.metrics)}
-                  onChange={(raw) => updateItem(index, { metrics: parseMetrics(raw) })}
-                  rows={3}
-                  hint="Example: Stack: Next.js 16"
-                />
-                <RichTextField
-                  label="Challenge"
-                  value={item.challenge ?? ''}
-                  onChange={(challenge) => updateItem(index, { challenge })}
-                  minHeight={100}
-                />
-                <RichTextField
-                  label="Architecture & Approach"
-                  value={item.architecture ?? ''}
-                  onChange={(architecture) => updateItem(index, { architecture })}
-                  minHeight={100}
-                />
-                <RichTextField
-                  label="Outcome"
-                  value={item.outcome ?? ''}
-                  onChange={(outcome) => updateItem(index, { outcome })}
-                  minHeight={100}
-                />
-              </CollapsibleGroup>
-            )}
-          </SortableListItem>
-        ))}
+                  <RichTextField
+                    label="03 / Outcome"
+                    value={item.outcome ?? ''}
+                    onChange={(outcome) => updateItem(index, { outcome })}
+                    minHeight={100}
+                  />
+                </CollapsibleGroup>
+              )}
+            </SortableListItem>
+          );
+        })}
       </SortableList>
     </div>
   );

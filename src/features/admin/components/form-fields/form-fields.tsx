@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { DeleteButton } from '@/features/admin/components/icon-button';
@@ -8,6 +8,7 @@ import { SortableList, SortableListItem } from '@/features/admin/components/sort
 import { reorderArray } from '@/features/admin/lib/reorder-array';
 import { useStableKeys } from '@/features/admin/hooks/use-stable-keys';
 import { RichTextEditor } from '@/features/admin/components/rich-text-editor';
+import type { MetricItem } from '@/lib/types';
 import styles from './form-fields.module.scss';
 
 function fieldClass(fullWidth?: boolean) {
@@ -22,30 +23,101 @@ export function FieldRow3({ children }: { children: ReactNode }) {
   return <div className={styles.fieldRow3}>{children}</div>;
 }
 
+export function SyncNotice({
+  title = 'Single source of truth',
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.syncNotice} role="note">
+      <span className={styles.syncDot} aria-hidden="true" />
+      <div className={styles.syncBody}>
+        <strong className={styles.syncTitle}>{title}:</strong>{' '}
+        <span>{children}</span>
+      </div>
+    </div>
+  );
+}
+
 export function Field({
   label,
   value,
   onChange,
   type = 'text',
   hint,
+  placeholder,
   fullWidth,
+  maxLength,
+  showCount,
+  action,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
   hint?: string;
+  placeholder?: string;
+  fullWidth?: boolean;
+  maxLength?: number;
+  showCount?: number;
+  action?: ReactNode;
+}) {
+  const overLimit = typeof showCount === 'number' && value.length > showCount;
+  return (
+    <div className={fieldClass(fullWidth)}>
+      <div className={styles.labelRow}>
+        <label className={styles.label}>{label}</label>
+        {action}
+        {typeof showCount === 'number' && (
+          <span className={`${styles.charCount} ${overLimit ? styles.charCountOver : ''}`}>
+            {value.length}/{showCount}
+          </span>
+        )}
+      </div>
+      <input
+        className={styles.input}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {hint && <p className={styles.hint}>{hint}</p>}
+    </div>
+  );
+}
+
+export function SelectField<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  hint,
+  fullWidth,
+}: {
+  label: string;
+  value: T;
+  options: Array<{ value: T; label: string }>;
+  onChange: (v: T) => void;
+  hint?: string;
   fullWidth?: boolean;
 }) {
   return (
     <div className={fieldClass(fullWidth)}>
       <label className={styles.label}>{label}</label>
-      <input
-        className={styles.input}
-        type={type}
+      <select
+        className={`${styles.select} ${styles.selectFull}`}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
+        onChange={(e) => onChange(e.target.value as T)}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
       {hint && <p className={styles.hint}>{hint}</p>}
     </div>
   );
@@ -77,20 +149,33 @@ export function TextArea({
   onChange,
   rows = 4,
   hint,
+  placeholder,
+  showCount,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   rows?: number;
   hint?: string;
+  placeholder?: string;
+  showCount?: number;
 }) {
+  const overLimit = typeof showCount === 'number' && value.length > showCount;
   return (
     <div className={fieldClass(true)}>
-      <label className={styles.label}>{label}</label>
+      <div className={styles.labelRow}>
+        <label className={styles.label}>{label}</label>
+        {typeof showCount === 'number' && (
+          <span className={`${styles.charCount} ${overLimit ? styles.charCountOver : ''}`}>
+            {value.length}/{showCount}
+          </span>
+        )}
+      </div>
       <textarea
         className={styles.textarea}
         rows={rows}
         value={value}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
       />
       {hint && <p className={styles.hint}>{hint}</p>}
@@ -104,14 +189,18 @@ export function NumberField({
   onChange,
   min,
   max,
+  step,
   fullWidth,
+  hint,
 }: {
   label: string;
   value: number;
   onChange: (v: number) => void;
   min?: number;
   max?: number;
+  step?: number;
   fullWidth?: boolean;
+  hint?: string;
 }) {
   return (
     <div className={fieldClass(fullWidth)}>
@@ -121,9 +210,11 @@ export function NumberField({
         type="number"
         min={min}
         max={max}
+        step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
       />
+      {hint && <p className={styles.hint}>{hint}</p>}
     </div>
   );
 }
@@ -157,6 +248,179 @@ export function NestedGroup({
       <h3 className={styles.groupTitle}>{title}</h3>
       {children}
     </Card>
+  );
+}
+
+export function TagChipsInput({
+  label,
+  items,
+  onChange,
+  placeholder = 'Type and press Enter…',
+  hint,
+  fullWidth = true,
+  suggestions,
+}: {
+  label: string;
+  items: string[];
+  onChange: (next: string[]) => void;
+  placeholder?: string;
+  hint?: string;
+  fullWidth?: boolean;
+  suggestions?: string[];
+}) {
+  const [draft, setDraft] = useState('');
+
+  const commit = (raw: string) => {
+    const parts = raw
+      .split(/[,•·]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return;
+    const existingLower = new Set(items.map((i) => i.toLowerCase()));
+    const next = [...items];
+    for (const part of parts) {
+      if (!existingLower.has(part.toLowerCase())) {
+        next.push(part);
+        existingLower.add(part.toLowerCase());
+      }
+    }
+    onChange(next);
+    setDraft('');
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      commit(draft);
+    } else if (e.key === 'Backspace' && !draft && items.length > 0) {
+      onChange(items.slice(0, -1));
+    }
+  };
+
+  const removeAt = (index: number) => {
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  const availableSuggestions = (suggestions ?? []).filter(
+    (s) => !items.some((i) => i.toLowerCase() === s.toLowerCase()),
+  );
+
+  return (
+    <div className={fieldClass(fullWidth)}>
+      <div className={styles.labelRow}>
+        <span className={styles.label}>{label}</span>
+        <span className={styles.charCount}>{items.length}</span>
+      </div>
+      <div className={styles.chipBox}>
+        {items.map((tag, idx) => (
+          <span key={`${tag}-${idx}`} className={styles.chip}>
+            <span>{tag}</span>
+            <button
+              type="button"
+              className={styles.chipRemove}
+              aria-label={`Remove ${tag}`}
+              onClick={() => removeAt(idx)}
+            >
+              ×
+            </button>
+          </span>
+        ))}
+        <input
+          type="text"
+          className={styles.chipInput}
+          value={draft}
+          placeholder={items.length === 0 ? placeholder : 'Add more…'}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={() => {
+            if (draft.trim()) commit(draft);
+          }}
+          aria-label={label}
+        />
+      </div>
+      {availableSuggestions.length > 0 && (
+        <div className={styles.chipSuggestions}>
+          {availableSuggestions.slice(0, 8).map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={styles.chipSuggestionBtn}
+              onClick={() => commit(s)}
+            >
+              + {s}
+            </button>
+          ))}
+        </div>
+      )}
+      {hint && <p className={styles.hint}>{hint}</p>}
+    </div>
+  );
+}
+
+export function MetricsListEditor({
+  label = 'Metrics',
+  items,
+  onChange,
+  hint,
+}: {
+  label?: string;
+  items: MetricItem[];
+  onChange: (next: MetricItem[]) => void;
+  hint?: string;
+}) {
+  const updateAt = (index: number, patch: Partial<MetricItem>) => {
+    const next = [...items];
+    next[index] = { ...next[index], ...patch };
+    onChange(next);
+  };
+
+  const add = () => {
+    onChange([...items, { label: '', value: '' }]);
+  };
+
+  const removeAt = (index: number) => {
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className={fieldClass(true)}>
+      <div className={styles.labelRow}>
+        <span className={styles.label}>{label}</span>
+        <button type="button" className={styles.inlineAddBtn} onClick={add}>
+          + Add metric
+        </button>
+      </div>
+      {items.length > 0 ? (
+        <div className={styles.metricsEditorList}>
+          {items.map((metric, idx) => (
+            <div key={idx} className={styles.metricsEditorRow}>
+              <input
+                className={styles.input}
+                placeholder="Label (e.g. LCP)"
+                value={metric.label}
+                aria-label={`Metric ${idx + 1} label`}
+                onChange={(e) => updateAt(idx, { label: e.target.value })}
+              />
+              <input
+                className={styles.input}
+                placeholder="Value (e.g. <1.2s)"
+                value={metric.value}
+                aria-label={`Metric ${idx + 1} value`}
+                onChange={(e) => updateAt(idx, { value: e.target.value })}
+              />
+              <DeleteButton
+                onClick={() => removeAt(idx)}
+                label={`Remove metric ${metric.label || idx + 1}`}
+                confirmMessage={`Remove metric "${metric.label || `#${idx + 1}`}"?`}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className={styles.hint}>No metrics yet. Click “+ Add metric” to highlight outcomes.</p>
+      )}
+      {hint && <p className={styles.hint}>{hint}</p>}
+    </div>
   );
 }
 
@@ -359,22 +623,33 @@ export function BackgroundFields({
   );
 }
 
+export type MediaFolder = 'photos' | 'logos' | 'resumes' | 'bgs' | 'projects' | 'case-studies';
+
 export function MediaField({
   label,
   value,
   onChange,
   folder,
   compact,
+  fullWidth = true,
 }: {
   label?: string;
   value: string;
   onChange: (v: string) => void;
-  folder: 'photos' | 'logos' | 'resumes' | 'bgs';
+  folder: MediaFolder;
   compact?: boolean;
+  fullWidth?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const isPreviewableImage =
+    folder !== 'resumes' &&
+    Boolean(value?.trim()) &&
+    (/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(value.trim()) ||
+      value.trim().startsWith('/') ||
+      value.trim().startsWith('http'));
 
   const upload = async (file: File) => {
     setUploading(true);
@@ -441,20 +716,29 @@ export function MediaField({
   }
 
   return (
-    <div className={fieldClass(true)}>
+    <div className={fieldClass(fullWidth)}>
       {label && <label className={styles.label}>{label}</label>}
-      <input
-        className={styles.input}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="R2 public URL"
-      />
-      <div className={styles.mediaActions}>
-        {fileInput}
-        {uploadButton}
+      <div className={styles.mediaRow}>
+        {isPreviewableImage && (
+          <div className={styles.mediaPreview}>
+            <img src={value.trim()} alt="" className={styles.mediaPreviewImg} />
+          </div>
+        )}
+        <div className={styles.mediaInputCol}>
+          <input
+            className={styles.input}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="R2 public URL or /path"
+          />
+          <div className={styles.mediaActions}>
+            {fileInput}
+            {uploadButton}
+            <span className={styles.hint}>Cloudflare R2 ({folder}/)</span>
+          </div>
+        </div>
       </div>
       {uploadError && <p className={`${styles.hint} ${styles.hintError}`}>{uploadError}</p>}
-      <p className={styles.hint}>Files are stored in Cloudflare R2 ({folder}/).</p>
     </div>
   );
 }

@@ -5,9 +5,12 @@ import {
   BackgroundFields,
   Field,
   FieldRow,
+  FieldRow3,
   MediaField,
   RichTextField,
-  StringListEditor,
+  SyncNotice,
+  TagChipsInput,
+  TextArea,
 } from '@/features/admin/components/form-fields';
 import { BlockHeader, PanelHeader, SectionDivider } from '@/features/admin/components/panel';
 import styles from '@/features/admin/components/panel/admin-panel.module.scss';
@@ -19,9 +22,17 @@ export function AboutEditor({ data, onChange }: { data: PortfolioData; onChange:
 
   return (
     <div className={styles.panel}>
-      <PanelHeader title="About" description="Bio, photo, social links, and resume." />
-      <BlockHeader title="Section settings" />
+      <PanelHeader
+        title="About & Profile"
+        description="Single profile source for your bio, years of experience, portrait, manifesto, resume, and social links."
+      />
+      <BlockHeader title="Section & Shared Profile" />
       <div className={styles.settingsBlock}>
+        <SyncNotice>
+          Years of experience, career start year, portrait, badge text, and social links entered
+          here automatically populate the <strong>Hero</strong>, <strong>Summary Modal</strong>,{' '}
+          <strong>Impact Metrics</strong>, and <strong>Contact</strong> sections.
+        </SyncNotice>
         <BackgroundFields
           background={about.background}
           onChange={(background) => setAbout({ background })}
@@ -29,26 +40,70 @@ export function AboutEditor({ data, onChange }: { data: PortfolioData; onChange:
           onHighlightedChange={(highlighted) => setAbout({ highlighted })}
         />
         <FieldRow>
-          <Field label="Heading" value={about.heading} onChange={(heading) => setAbout({ heading })} />
+          <Field label="Section kicker heading" value={about.heading} onChange={(heading) => setAbout({ heading })} />
           <Field label="Subheading" value={about.subheading} onChange={(subheading) => setAbout({ subheading })} />
         </FieldRow>
-        <FieldRow>
+        <FieldRow3>
           <Field
             label="Years of experience"
             value={about.yearsOfExperience ?? ''}
+            placeholder="8+"
             onChange={(yearsOfExperience) => setAbout({ yearsOfExperience })}
           />
-          <Field label="Years label" value={about.yearsLabel ?? ''} onChange={(yearsLabel) => setAbout({ yearsLabel })} />
-        </FieldRow>
+          <Field
+            label="Career start year"
+            value={about.careerStartYear ?? ''}
+            placeholder="2018"
+            onChange={(careerStartYear) => setAbout({ careerStartYear })}
+          />
+          <Field
+            label="Years label"
+            value={about.yearsLabel ?? ''}
+            placeholder="Experience"
+            onChange={(yearsLabel) => setAbout({ yearsLabel })}
+          />
+        </FieldRow3>
+        <Field
+          label="Portrait badge text"
+          value={about.badgeText ?? ''}
+          placeholder="Co-Founder · Mentigo.app"
+          hint="Shown on both About portrait and Hero Summary Modal."
+          onChange={(badgeText) => setAbout({ badgeText })}
+          fullWidth
+        />
         <MediaField label="Photo" value={about.imageUrl} onChange={(imageUrl) => setAbout({ imageUrl })} folder="photos" />
+      </div>
+
+      <SectionDivider />
+      <BlockHeader title="Manifesto & Bio" />
+      <div className={styles.settingsBlock}>
+        <TextArea
+          label="Scroll-lit Manifesto"
+          rows={3}
+          value={about.manifestoText ?? ''}
+          hint="Use {years} for the dark years pill and {highlight} for the pink pill."
+          onChange={(manifestoText) => setAbout({ manifestoText })}
+        />
+        <Field
+          label="Manifesto pink highlight pill"
+          value={about.manifestoHighlight ?? ''}
+          placeholder="Full-Stack"
+          onChange={(manifestoHighlight) => setAbout({ manifestoHighlight })}
+          fullWidth
+        />
         <RichTextField
-          label="About content"
+          label="About bio content"
           value={about.aboutContent}
           onChange={(aboutContent) => setAbout({ aboutContent })}
-          minHeight={200}
+          minHeight={180}
           hint="Bold, lists, and links are supported on the public site."
         />
-        <StringListEditor label="Title tags" items={about.titleTags} onChange={(titleTags) => setAbout({ titleTags })} />
+        <TagChipsInput
+          label="Role & focus tags"
+          items={about.titleTags}
+          onChange={(titleTags) => setAbout({ titleTags })}
+          placeholder="Add tag and press Enter…"
+        />
         <FieldRow>
           <Field
             label="Contact button text"
@@ -61,10 +116,11 @@ export function AboutEditor({ data, onChange }: { data: PortfolioData; onChange:
             onChange={(resumeButtonText) => setAbout({ resumeButtonText })}
           />
         </FieldRow>
-        <MediaField label="Resume URL" value={about.resumeUrl} onChange={(resumeUrl) => setAbout({ resumeUrl })} folder="resumes" />
+        <MediaField label="Resume PDF URL" value={about.resumeUrl} onChange={(resumeUrl) => setAbout({ resumeUrl })} folder="resumes" />
       </div>
+
       <SectionDivider />
-      <BlockHeader title="Social links" />
+      <BlockHeader title="Social Links (shared with Contact & JSON-LD)" />
       <div className={styles.settingsBlock}>
         <FieldRow>
           <Field label="LinkedIn" value={about.linkedin ?? ''} onChange={(linkedin) => setAbout({ linkedin })} />

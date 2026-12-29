@@ -1,12 +1,19 @@
 'use client';
 
-import type { CaseStudiesPageData, CaseStudyItem, MetricItem, PortfolioData } from '@/lib/types';
+import { useMemo, useState } from 'react';
+import type { CaseStudiesPageData, CaseStudyItem, PortfolioData } from '@/lib/types';
+import { DEFAULT_CASE_STUDIES_FALLBACK } from '@/lib/portfolio-defaults';
 import { Button } from '@/components/button';
 import {
   CheckboxField,
   Field,
   FieldRow,
+  FieldRow3,
+  MediaField,
+  MetricsListEditor,
   RichTextField,
+  SelectField,
+  TagChipsInput,
   TextArea,
 } from '@/features/admin/components/form-fields';
 import {
@@ -29,14 +36,6 @@ function slugify(input: string): string {
     .replace(/(^-|-$)+/g, '');
 }
 
-const DEFAULT_CASE_STUDIES: CaseStudiesPageData = {
-  visible: true,
-  navLabel: 'Case Studies',
-  heading: 'Engineering',
-  subheading: 'Deep dives into architecture trade-offs, performance profiling, and real-world outcomes.',
-  items: [],
-};
-
 function emptyCaseStudy(): CaseStudyItem {
   return {
     slug: `case-study-${Date.now()}`,
@@ -44,8 +43,9 @@ function emptyCaseStudy(): CaseStudyItem {
     subtitle: '',
     category: 'Performance',
     readTime: '5 min read',
-    publishedAt: 'Dec 2026',
-    featured: true,
+    publishedAt: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+    featured: false,
+    coverImage: '',
     metrics: [],
     tags: [],
     challenge: '',
@@ -56,25 +56,6 @@ function emptyCaseStudy(): CaseStudyItem {
   };
 }
 
-function formatMetrics(metrics?: MetricItem[]): string {
-  return (metrics ?? []).map((m) => `${m.label}: ${m.value}`).join('\n');
-}
-
-function parseMetrics(raw: string): MetricItem[] {
-  return raw
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const idx = line.indexOf(':');
-      if (idx === -1) return { label: line, value: '' };
-      return {
-        label: line.slice(0, idx).trim(),
-        value: line.slice(idx + 1).trim(),
-      };
-    });
-}
-
 export function CaseStudiesEditor({
   data,
   onChange,
@@ -82,13 +63,35 @@ export function CaseStudiesEditor({
   data: PortfolioData;
   onChange: EditorOnChange;
 }) {
-  const caseStudies = data.caseStudies ?? DEFAULT_CASE_STUDIES;
-  const items = caseStudies.items ?? [];
+  const [search, setSearch] = useState('');
+  const caseStudies = data.caseStudies ?? DEFAULT_CASE_STUDIES_FALLBACK;
+  const items = useMemo(() => caseStudies.items ?? [], [caseStudies.items]);
 
   const setCaseStudies = (patch: Partial<CaseStudiesPageData>) =>
     onChange({ ...data, caseStudies: { ...caseStudies, ...patch } });
 
   const studyList = useSortableListState(items, (next) => setCaseStudies({ items: next }));
+
+  const duplicateSlugs = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) {
+      const s = item.slug.trim();
+      if (!s) continue;
+      counts.set(s, (counts.get(s) ?? 0) + 1);
+    }
+    return new Set(Array.from(counts.entries()).filter(([, c]) => c > 1).map(([s]) => s));
+  }, [items]);
+
+  const relatedProjectOptions = useMemo(
+    () => [
+      { value: '', label: 'None' },
+      ...(data.projects.items ?? []).map((p) => ({
+        value: p.slug,
+        label: p.title || p.slug,
+      })),
+    ],
+    [data.projects.items],
+  );
 
   const updateItem = (index: number, patch: Partial<CaseStudyItem>) => {
     const next = [...items];
@@ -119,13 +122,15 @@ export function CaseStudiesEditor({
     setCaseStudies({ items: items.filter((_, i) => i !== index) });
   };
 
+  const query = search.trim().toLowerCase();
+
   return (
     <div className={styles.panel}>
       <PanelHeader
         title="Case Studies"
-        description="Add, edit, or replace case studies shown on the homepage, /case-studies, and /case-studies/[slug]. Remember to click Save changes to persist to D1."
+        description="Manage engineering deep dives shown in the homepage trace, /case-studies, and /case-studies/[slug]."
       />
-      <BlockHeader title="Section settings" />
+      <BlockHeader title="Index & Homepage Trace Settings" />
       <div className={styles.settingsBlock}>
         <CheckboxField
           label="Case Studies page enabled"
@@ -134,7 +139,7 @@ export function CaseStudiesEditor({
         />
         <FieldRow>
           <Field
-            label="Page heading"
+            label="Index page heading"
             value={caseStudies.heading}
             onChange={(heading) => setCaseStudies({ heading })}
           />
@@ -145,17 +150,51 @@ export function CaseStudiesEditor({
           />
         </FieldRow>
         <Field
-          label="Subheading"
+          label="Index page subheading"
           value={caseStudies.subheading}
           onChange={(subheading) => setCaseStudies({ subheading })}
           fullWidth
+        />
+        <FieldRow3>
+          <Field
+            label="Homepage kicker label"
+            value={caseStudies.featuredKicker ?? ''}
+            placeholder="Featured Case Study"
+            onChange={(featuredKicker) => setCaseStudies({ featuredKicker })}
+          />
+          <Field
+            label="Summary bar subtitle"
+            value={caseStudies.featuredSummarySub ?? ''}
+            placeholder="From audit to production"
+            onChange={(featuredSummarySub) => setCaseStudies({ featuredSummarySub })}
+          />
+          <Field
+            label="Read more link label"
+            value={caseStudies.readMoreLabel ?? ''}
+            placeholder="Read full case study →"
+            onChange={(readMoreLabel) => setCaseStudies({ readMoreLabel })}
+          />
+        </FieldRow3>
+        <TagChipsInput
+          label="Homepage title highlight terms"
+          items={caseStudies.highlightTerms ?? []}
+          onChange={(highlightTerms) => setCaseStudies({ highlightTerms })}
+          hint="Words matched in the featured title are highlighted in brand pink."
         />
       </div>
 
       <SectionDivider />
       <div className={styles.listBlock}>
         <BlockHeader title="Case studies" count={items.length} />
-        <AddListItemButton label="Add case study" onClick={addItem} />
+        <FieldRow>
+          <AddListItemButton label="Add case study" onClick={addItem} />
+          <Field
+            label="Filter case studies"
+            value={search}
+            placeholder="Search title, category, tag…"
+            onChange={setSearch}
+          />
+        </FieldRow>
       </div>
 
       <SortableList
@@ -163,136 +202,176 @@ export function CaseStudiesEditor({
         onReorder={studyList.handleReorder}
         className={styles.itemList}
       >
-        {items.map((item, index) => (
-          <SortableListItem
-            key={studyList.keys[index]}
-            id={studyList.keys[index]}
-            dragLabel={`Reorder ${item.title ? item.title : `case study ${index + 1}`}`}
-          >
-            {(dragHandle) => (
-              <CollapsibleGroup
-                dragHandle={dragHandle}
-                title={item.title || `Case Study ${index + 1}`}
-                summary={[item.category, item.readTime, item.featured ? 'Featured' : '']
-                  .filter(Boolean)
-                  .join(' · ')}
-                defaultOpen={index === 0}
-                onRemove={() => removeItem(index)}
-                removeLabel={`Remove ${item.title || 'case study'}`}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '0.75rem',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    marginBottom: '1rem',
-                  }}
-                >
-                  <CheckboxField
-                    label="Featured on home"
-                    checked={!!item.featured}
-                    onChange={(featured) => updateItem(index, { featured })}
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="compact"
-                    onClick={() => replaceItem(index)}
-                  >
-                    Replace / Clear content
-                  </Button>
-                </div>
+        {items.map((item, index) => {
+          if (
+            query &&
+            !item.title.toLowerCase().includes(query) &&
+            !item.category.toLowerCase().includes(query) &&
+            !item.tags.join(' ').toLowerCase().includes(query)
+          ) {
+            return null;
+          }
+          const isDuplicate = duplicateSlugs.has(item.slug.trim());
 
-                <FieldRow>
-                  <Field
-                    label="Title"
-                    value={item.title}
-                    onChange={(title) => updateItem(index, { title })}
+          return (
+            <SortableListItem
+              key={studyList.keys[index]}
+              id={studyList.keys[index]}
+              dragLabel={`Reorder ${item.title ? item.title : `case study ${index + 1}`}`}
+            >
+              {(dragHandle) => (
+                <CollapsibleGroup
+                  dragHandle={dragHandle}
+                  title={item.title || `Case Study ${index + 1}`}
+                  summary={[
+                    item.category,
+                    item.readTime,
+                    item.featured ? 'Featured' : '',
+                    isDuplicate ? 'Duplicate slug!' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  defaultOpen={index === 0}
+                  onRemove={() => removeItem(index)}
+                  removeLabel={`Remove ${item.title || 'case study'}`}
+                >
+                  <div
+                    style={{
+                      gridColumn: '1 / -1',
+                      display: 'flex',
+                      gap: '0.75rem',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <CheckboxField
+                      label="Featured on homepage trace"
+                      checked={!!item.featured}
+                      onChange={(featured) => updateItem(index, { featured })}
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="compact"
+                      onClick={() => replaceItem(index)}
+                    >
+                      Clear content
+                    </Button>
+                  </div>
+
+                  <FieldRow>
+                    <Field
+                      label="Title"
+                      value={item.title}
+                      onChange={(title) => updateItem(index, { title })}
+                    />
+                    <Field
+                      label="Slug (URL: /case-studies/[slug])"
+                      value={item.slug}
+                      hint={
+                        isDuplicate
+                          ? 'Warning: duplicate slug detected. Each case study must have a unique URL slug.'
+                          : undefined
+                      }
+                      action={
+                        <button
+                          type="button"
+                          onClick={() => updateItem(index, { slug: slugify(item.title) })}
+                          style={{
+                            border: 'none',
+                            background: 'transparent',
+                            color: 'var(--color-accent-pink)',
+                            fontSize: '0.74rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            padding: 0,
+                          }}
+                        >
+                          Generate from title
+                        </button>
+                      }
+                      onChange={(slug) => updateItem(index, { slug: slugify(slug) })}
+                    />
+                  </FieldRow>
+                  <FieldRow3>
+                    <Field
+                      label="Category"
+                      value={item.category}
+                      onChange={(category) => updateItem(index, { category })}
+                    />
+                    <Field
+                      label="Read time"
+                      value={item.readTime}
+                      onChange={(readTime) => updateItem(index, { readTime })}
+                    />
+                    <Field
+                      label="Published date"
+                      value={item.publishedAt}
+                      onChange={(publishedAt) => updateItem(index, { publishedAt })}
+                    />
+                  </FieldRow3>
+                  <TextArea
+                    label="Subtitle / Summary"
+                    value={item.subtitle}
+                    onChange={(subtitle) => updateItem(index, { subtitle })}
+                    rows={2}
                   />
-                  <Field
-                    label="Slug (URL: /case-studies/[slug])"
-                    value={item.slug}
-                    onChange={(slug) => updateItem(index, { slug: slugify(slug) })}
+                  <MediaField
+                    label="Cover image"
+                    value={item.coverImage ?? ''}
+                    onChange={(coverImage) => updateItem(index, { coverImage })}
+                    folder="case-studies"
                   />
-                </FieldRow>
-                <FieldRow>
-                  <Field
-                    label="Category"
-                    value={item.category}
-                    onChange={(category) => updateItem(index, { category })}
+                  <FieldRow>
+                    <TagChipsInput
+                      label="Topics / tags"
+                      items={item.tags}
+                      fullWidth={false}
+                      onChange={(tags) => updateItem(index, { tags })}
+                    />
+                    <SelectField
+                      label="Related project"
+                      value={item.relatedProjectSlug ?? ''}
+                      options={relatedProjectOptions}
+                      onChange={(relatedProjectSlug) => updateItem(index, { relatedProjectSlug })}
+                    />
+                  </FieldRow>
+                  <MetricsListEditor
+                    label="Key metrics"
+                    items={item.metrics ?? []}
+                    onChange={(metrics) => updateItem(index, { metrics })}
                   />
-                  <Field
-                    label="Read time"
-                    value={item.readTime}
-                    onChange={(readTime) => updateItem(index, { readTime })}
+                  <RichTextField
+                    label="01 / Challenge"
+                    value={item.challenge ?? ''}
+                    onChange={(challenge) => updateItem(index, { challenge })}
+                    minHeight={100}
                   />
-                  <Field
-                    label="Published date"
-                    value={item.publishedAt}
-                    onChange={(publishedAt) => updateItem(index, { publishedAt })}
+                  <RichTextField
+                    label="02 / Approach & Engineering"
+                    value={item.approach ?? ''}
+                    onChange={(approach) => updateItem(index, { approach })}
+                    minHeight={130}
+                    hint="Tip: use a numbered list (<li><strong>Step:</strong> detail</li>) to drive the homepage cascade trace cards."
                   />
-                </FieldRow>
-                <TextArea
-                  label="Subtitle / Summary"
-                  value={item.subtitle}
-                  onChange={(subtitle) => updateItem(index, { subtitle })}
-                  rows={2}
-                />
-                <FieldRow>
-                  <Field
-                    label="Topics / tags (comma-separated)"
-                    value={item.tags.join(', ')}
-                    onChange={(raw) =>
-                      updateItem(index, {
-                        tags: raw
-                          .split(',')
-                          .map((s) => s.trim())
-                          .filter(Boolean),
-                      })
-                    }
+                  <RichTextField
+                    label="03 / Outcome & Takeaways"
+                    value={item.outcome ?? ''}
+                    onChange={(outcome) => updateItem(index, { outcome })}
+                    minHeight={100}
                   />
-                  <Field
-                    label="Related project slug (optional)"
-                    value={item.relatedProjectSlug ?? ''}
-                    onChange={(relatedProjectSlug) => updateItem(index, { relatedProjectSlug })}
+                  <RichTextField
+                    label="Deep Dive Body (optional HTML)"
+                    value={item.bodyHtml ?? ''}
+                    onChange={(bodyHtml) => updateItem(index, { bodyHtml })}
+                    minHeight={140}
                   />
-                </FieldRow>
-                <TextArea
-                  label="Metrics (one per line, format: Label: Value)"
-                  value={formatMetrics(item.metrics)}
-                  onChange={(raw) => updateItem(index, { metrics: parseMetrics(raw) })}
-                  rows={3}
-                  hint="Example: LCP: Priority <img>"
-                />
-                <RichTextField
-                  label="01 / Challenge"
-                  value={item.challenge ?? ''}
-                  onChange={(challenge) => updateItem(index, { challenge })}
-                  minHeight={100}
-                />
-                <RichTextField
-                  label="02 / Approach & Engineering"
-                  value={item.approach ?? ''}
-                  onChange={(approach) => updateItem(index, { approach })}
-                  minHeight={110}
-                />
-                <RichTextField
-                  label="03 / Outcome & Takeaways"
-                  value={item.outcome ?? ''}
-                  onChange={(outcome) => updateItem(index, { outcome })}
-                  minHeight={100}
-                />
-                <RichTextField
-                  label="Deep Dive Body (optional HTML)"
-                  value={item.bodyHtml ?? ''}
-                  onChange={(bodyHtml) => updateItem(index, { bodyHtml })}
-                  minHeight={140}
-                />
-              </CollapsibleGroup>
-            )}
-          </SortableListItem>
-        ))}
+                </CollapsibleGroup>
+              )}
+            </SortableListItem>
+          );
+        })}
       </SortableList>
     </div>
   );

@@ -299,3 +299,221 @@
   font-size: 0.75rem;
   line-height: 1.3;
 }
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: vars.$spacing-sm;
+}
+
+.charCount {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: vars.$text-muted;
+}
+
+.charCountOver {
+  color: vars.$color-error-text;
+  font-weight: 600;
+}
+
+.selectFull {
+  max-width: none;
+  width: 100%;
+  min-height: admin.$admin-input-min-height;
+  padding: admin.$admin-input-padding-y admin.$admin-input-padding-x;
+  font-size: 0.9375rem;
+}
+
+.syncNotice {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: var(--color-accent-surface);
+  border: 1px solid var(--color-accent-border-subtle);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.syncDot {
+  width: 7px;
+  height: 7px;
+  margin-top: 0.38rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.syncBody {
+  min-width: 0;
+}
+
+.syncTitle {
+  color: var(--color-accent-pink);
+  font-weight: 600;
+}
+
+.chipBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: admin.$admin-input-min-height;
+  padding: 0.4rem 0.55rem;
+  @include admin.admin-control-shell;
+
+  &:focus-within {
+    @include admin.admin-control-focus;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: 6px;
+  background: var(--color-accent-surface);
+  border: 1px solid var(--color-accent-border-subtle);
+  color: var(--color-text-primary);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.chipRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+
+  &:hover {
+    color: var(--color-error-text);
+    background: var(--color-error-muted);
+  }
+}
+
+.chipInput {
+  flex: 1;
+  min-width: 120px;
+  border: none;
+  background: transparent;
+  color: vars.$text-primary;
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.2rem 0.25rem;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: vars.$text-muted;
+  }
+}
+
+.chipSuggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chipSuggestionBtn {
+  padding: 0.18rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease;
+
+  &:hover {
+    color: var(--color-accent-pink);
+    border-color: var(--color-accent-border-focus);
+  }
+}
+
+.inlineAddBtn {
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--color-accent-border-subtle);
+  border-radius: 6px;
+  background: var(--color-accent-surface);
+  color: var(--color-accent-pink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-accent-surface-hover);
+  }
+}
+
+.metricsEditorList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.metricsEditorRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mediaRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+
+  @media (max-width: 560px) {
+    flex-direction: column;
+  }
+}
+
+.mediaPreview {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mediaPreviewImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mediaInputCol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
