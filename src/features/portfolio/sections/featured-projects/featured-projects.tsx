@@ -236,17 +236,22 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
           <div className={styles.headerWrap}>
             <div className={styles.header}>
               <h2 className={styles.heading}>
-                <span className={styles.primary}>Selected Work</span>
+                <span className={styles.primary}>
+                  {projects?.featuredHeadingPrimary || 'Selected Work'}
+                </span>
                 <br />
-                <span className={styles.muted}>Built to Scale.</span>
+                <span className={styles.muted}>
+                  {projects?.featuredHeadingMuted || 'Built to Scale.'}
+                </span>
               </h2>
 
               <div className={styles.headerRight}>
                 <p className={styles.lead}>
-                  Real products shipped end-to-end — from SaaS platforms and custom dashboards to accessible web apps.
+                  {projects?.featuredLead ||
+                    'Real products shipped end-to-end — from SaaS platforms and custom dashboards to accessible web apps.'}
                 </p>
                 <Link href="/projects" className={styles.viewAll}>
-                  View all projects →
+                  {projects?.viewAllLabel || 'View all projects →'}
                 </Link>
               </div>
             </div>

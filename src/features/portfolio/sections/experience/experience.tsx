@@ -66,10 +66,16 @@ export const Experience = ({ experience, sectionNumber }: ExperienceProps) => {
           {sectionNumber || '05'} / {experience.heading || 'Work Experience'}
         </p>
         <h2 className={styles.heading}>
-          <span className={styles.primary}>Career Journey</span>
+          <span className={styles.primary}>
+            {experience.displayHeadingPrimary || 'Career Journey'}
+          </span>
           <br />
-          <span className={styles.muted}>2018 — </span>
-          <span className={styles.presentAccent}>Present.</span>
+          <span className={styles.muted}>
+            {experience.displayHeadingMuted || '2018 —'}{' '}
+          </span>
+          <span className={styles.presentAccent}>
+            {experience.displayHeadingAccent || 'Present.'}
+          </span>
         </h2>
 
         <div className={styles.list}>

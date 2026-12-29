@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useNavigation } from '@/features/portfolio/context/navigation-context';
 import { HtmlContent } from '@/components/html-content';
 import { SECTION_IDS } from '@/constants';
@@ -12,40 +12,17 @@ interface AboutProps {
   sectionNumber?: string;
 }
 
-const MANIFESTO_TOKENS = [
-  'Good',
-  'frontend',
-  'engineering',
-  'goes',
-  'beyond',
-  'making',
-  'interfaces',
-  'work',
-  '__YEARS__',
-  '—',
-  "it's",
-  'about',
-  'building',
-  'systems',
-  'that',
-  'are',
-  'thoughtful,',
-  'consistent,',
-  'and',
-  'easy',
-  'to',
-  'evolve',
-  '__FULLSTACK__',
-  'across',
-  'consumer',
-  'and',
-  'enterprise',
-  'products.',
-];
+const DEFAULT_MANIFESTO =
+  "Good frontend engineering goes beyond making interfaces work {years} — it's about building systems that are thoughtful, consistent, and easy to evolve {highlight} across consumer and enterprise products.";
 
 export const About = ({ about, sectionNumber }: AboutProps) => {
   const { navigateTo } = useNavigation();
   const manifestoRef = useRef<HTMLDivElement>(null);
+
+  const manifestoTokens = useMemo(() => {
+    const source = about.manifestoText?.trim() || DEFAULT_MANIFESTO;
+    return source.split(/\s+/).filter(Boolean);
+  }, [about.manifestoText]);
 
   useEffect(() => {
     const container = manifestoRef.current;
@@ -148,6 +125,7 @@ export const About = ({ about, sectionNumber }: AboutProps) => {
   }, []);
 
   const years = about.yearsOfExperience?.trim() || '8+';
+  const highlightLabel = about.manifestoHighlight?.trim() || 'Full-Stack';
 
   return (
     <section id="about" aria-label="About" className={styles.section}>
@@ -155,18 +133,18 @@ export const About = ({ about, sectionNumber }: AboutProps) => {
         <p className={styles.kicker}>{sectionNumber || '02'} / {about.heading || 'About'}</p>
 
         <div ref={manifestoRef} className={styles.manifesto}>
-          {MANIFESTO_TOKENS.map((token, idx) => {
-            if (token === '__YEARS__') {
+          {manifestoTokens.map((token, idx) => {
+            if (token === '{years}' || token === '__YEARS__') {
               return (
                 <span key={idx} className={styles.pillDark}>
                   {years} Years
                 </span>
               );
             }
-            if (token === '__FULLSTACK__') {
+            if (token === '{highlight}' || token === '__FULLSTACK__') {
               return (
                 <span key={idx} className={styles.pillPink}>
-                  Full-Stack
+                  {highlightLabel}
                 </span>
               );
             }
@@ -194,10 +172,12 @@ export const About = ({ about, sectionNumber }: AboutProps) => {
               ) : (
                 <div className={styles.portraitFallback}>AS</div>
               )}
-              <span className={styles.yearsBadge}>
-                <span className={styles.badgeDot} aria-hidden="true" />
-                Co-Founder · Mentigo.app
-              </span>
+              {about.badgeText?.trim() && (
+                <span className={styles.yearsBadge}>
+                  <span className={styles.badgeDot} aria-hidden="true" />
+                  {about.badgeText}
+                </span>
+              )}
             </div>
           </div>
 

@@ -450,17 +450,26 @@ export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
       <footer className={styles.footer} role="contentinfo">
         <div className={styles.footerCta}>
           <h2 className={styles.ctaHeading}>
-            <span className={styles.primary}>Let&apos;s Build Something</span>
+            <span className={styles.primary}>
+              {contact.footer?.ctaHeadingPrimary || "Let's Build Something"}
+            </span>
             <br />
-            <span className={styles.muted}>Scalable </span>
-            <span className={styles.serifPink}>Together.</span>
+            <span className={styles.muted}>
+              {contact.footer?.ctaHeadingMuted || "Scalable"}{" "}
+            </span>
+            <span className={styles.serifPink}>
+              {contact.footer?.ctaHeadingAccent || "Together."}
+            </span>
           </h2>
           <div className={styles.ctaButtons}>
             <a href={`#${SECTION_IDS.CONTACT}`} className={styles.btnPink}>
-              Start a Conversation ↗
+              {contact.footer?.primaryCtaLabel || "Start a Conversation ↗"}
             </a>
-            <Link href="/projects" className={styles.btnLight}>
-              Explore Work
+            <Link
+              href={contact.footer?.secondaryCtaHref || "/projects"}
+              className={styles.btnLight}
+            >
+              {contact.footer?.secondaryCtaLabel || "Explore Work"}
             </Link>
           </div>
         </div>
@@ -474,20 +483,28 @@ export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
               {contact.location || "Bangalore, India"} · Remote
             </span>
             <UtcClock />
-            <span className={styles.pinkText}>Next.js 16 · Cloudflare</span>
+            <span className={styles.pinkText}>
+              {contact.footer?.telemetryBadge || "Next.js 16 · Cloudflare"}
+            </span>
           </div>
         </div>
 
         <div className={styles.wordmarkWrap} aria-hidden="true">
           <div className={styles.wordmark}>
-            <span className={styles.primary}>From Ask to </span>
-            <span className={styles.serifPink}>Done.</span>
+            <span className={styles.primary}>
+              {contact.footer?.wordmarkPrimary || "From Ask to"}{" "}
+            </span>
+            <span className={styles.serifPink}>
+              {contact.footer?.wordmarkAccent || "Done."}
+            </span>
           </div>
         </div>
 
         <div className={styles.bottomBar}>
           <div className={styles.bottomInner}>
-            <span>© {year} Aliya Sayed. All rights reserved.</span>
+            <span>
+              © {year} {contact.footer?.copyrightName || "Aliya Sayed"}. All rights reserved.
+            </span>
             <a href={`#${SECTION_IDS.HOME}`} className={styles.backTop}>
               Back to Top ↑
             </a>

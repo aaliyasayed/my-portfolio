@@ -77,8 +77,8 @@ function parseCascadeSteps(html: string): CascadeStep[] {
   });
 }
 
-function renderHighlightedTitle(title: string, extraTerms: string[]) {
-  const terms = Array.from(new Set([...extraTerms, ...HIGHLIGHT_TERMS]))
+function renderHighlightedTitle(title: string, extraTerms: string[], baseTerms: string[]) {
+  const terms = Array.from(new Set([...extraTerms, ...baseTerms]))
     .filter((t) => t.length >= 3)
     .sort((a, b) => b.length - a.length);
 
@@ -381,6 +381,11 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
 
   const summaryMetrics = (study.metrics ?? []).slice(0, 3).map((m) => m.value).join(' · ');
 
+  const highlightTerms =
+    caseStudies?.highlightTerms && caseStudies.highlightTerms.length > 0
+      ? caseStudies.highlightTerms
+      : HIGHLIGHT_TERMS;
+
   return (
     <section
       ref={sectionRef}
@@ -390,9 +395,11 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
     >
       <div className={styles.wrap}>
         <div className={styles.header}>
-          <p className={styles.kicker}>{sectionNumber || '01'} / Featured Case Study</p>
+          <p className={styles.kicker}>
+            {sectionNumber || '01'} / {caseStudies?.featuredKicker || 'Featured Case Study'}
+          </p>
           <h2 className={styles.heading}>
-            {renderHighlightedTitle(study.title, study.tags)}
+            {renderHighlightedTitle(study.title, study.tags, highlightTerms)}
           </h2>
           <p className={styles.subMeta}>
             {study.category} · {study.publishedAt} · {study.readTime}
@@ -481,13 +488,15 @@ export function FeaturedCaseStudies({ caseStudies, sectionNumber }: FeaturedCase
           <div ref={summaryRef} data-lit="false" className={styles.summary}>
             <div className={styles.summaryLeft}>
               <span className={styles.summaryBig}>{study.readTime.replace(' read', '')}</span>
-              <span className={styles.summarySub}>From audit to production</span>
+              <span className={styles.summarySub}>
+                {caseStudies?.featuredSummarySub || 'From audit to production'}
+              </span>
             </div>
             <div className={styles.summaryRight}>
               {summaryMetrics && <span className={styles.summaryMetrics}>{summaryMetrics}</span>}
               <Link href={`/case-studies/${study.slug}`} className={styles.summaryLink}>
                 <span className={styles.summaryDot} aria-hidden="true" />
-                Read full case study →
+                {caseStudies?.readMoreLabel || 'Read full case study →'}
               </Link>
             </div>
           </div>

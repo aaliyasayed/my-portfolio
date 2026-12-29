@@ -7,6 +7,7 @@ import type {
   AboutItem,
   ContactData,
   ExperienceData,
+  HeroData,
   SkillsData,
 } from "@/lib/types";
 import styles from "./hero-summary-modal.module.scss";
@@ -15,43 +16,12 @@ interface HeroSummaryModalProps {
   isOpen: boolean;
   onClose: () => void;
   onReadPortfolio: () => void;
+  hero?: HeroData;
   about: AboutItem;
   experience?: ExperienceData;
   skills?: SkillsData;
   contact?: ContactData;
 }
-
-const PROJECT_TYPES = [
-  {
-    num: "01",
-    title: "Enterprise SaaS & Workflows",
-    desc: "Kanban boards, decision modelers, micro-frontends, and role-based CMS dashboards.",
-  },
-  {
-    num: "02",
-    title: "Consumer E-Commerce SPAs",
-    desc: "High-traffic customer journeys engineered for Core Web Vitals and crisp responsiveness.",
-  },
-  {
-    num: "03",
-    title: "Design Systems & A11y UI",
-    desc: "Token-driven React libraries meeting WCAG 2.1 AA with SCSS/Tailwind theming.",
-  },
-  {
-    num: "04",
-    title: "Full-Stack Next.js & Edge",
-    desc: "End-to-end apps with Next.js App Router, REST APIs, Cloudflare Workers, D1, and R2.",
-  },
-];
-
-const FALLBACK_SKILLS = [
-  "React.js",
-  "Next.js 16",
-  "TypeScript",
-  "Redux",
-  "WCAG 2.1 AA",
-  "Cloudflare",
-];
 
 function summarizeJob(raw: string | undefined, role: string, company: string) {
   const plain = stripHtmlToText(raw);
@@ -74,6 +44,7 @@ export function HeroSummaryModal({
   isOpen,
   onClose,
   onReadPortfolio,
+  hero,
   about,
   experience,
   skills,
@@ -251,9 +222,17 @@ export function HeroSummaryModal({
   }, [rendered, runClose]);
 
   const years = about.yearsOfExperience?.trim() || "8+";
-  const locationText = contact?.location?.trim() || "Bangalore / Remote";
+  const locationText = contact?.location?.trim() || "Remote";
+  const modalMeta = hero?.summaryModal;
+  const projectTypes = modalMeta?.projectTypes ?? [];
+  const leadCopy = (modalMeta?.lead ?? "").replace(/\{years\}/g, years);
 
   const skillTags = useMemo(() => {
+    const orbitNames = (skills?.orbitSkills ?? [])
+      .map((s) => s.name.trim())
+      .filter(Boolean);
+    if (orbitNames.length > 0) return orbitNames.slice(0, 6);
+
     const seen = new Set<string>();
     const list: string[] = [];
     (skills?.items ?? []).forEach((group) => {
@@ -270,8 +249,8 @@ export function HeroSummaryModal({
           }
         });
     });
-    return list.length > 0 ? list : FALLBACK_SKILLS;
-  }, [skills?.items]);
+    return list;
+  }, [skills?.orbitSkills, skills?.items]);
 
   const jobs = useMemo(() => (experience?.jobs ?? []).slice(0, 4), [experience?.jobs]);
 
@@ -328,15 +307,17 @@ export function HeroSummaryModal({
                 AS
               </div>
             )}
-            <span className={styles.portraitBadge}>
-              <span className={styles.pinkDot} aria-hidden="true" />
-              <span>Co-Founder · Mentigo.app</span>
-            </span>
+            {about.badgeText?.trim() && (
+              <span className={styles.portraitBadge}>
+                <span className={styles.pinkDot} aria-hidden="true" />
+                <span>{about.badgeText}</span>
+              </span>
+            )}
           </div>
 
           <div className={styles.profileMeta}>
             <div className={styles.metaBox}>
-              <div className={styles.metaBoxLabel}>Experience</div>
+              <div className={styles.metaBoxLabel}>{about.yearsLabel || "Experience"}</div>
               <div className={styles.metaBoxVal}>{years} Years</div>
             </div>
             <div className={styles.metaBox}>
@@ -345,20 +326,22 @@ export function HeroSummaryModal({
             </div>
           </div>
 
-          <div className={styles.skillTags} aria-label="Core skills">
-            {skillTags.map((tag) => (
-              <span key={tag} className={styles.skillTag}>
-                {tag}
-              </span>
-            ))}
-          </div>
+          {skillTags.length > 0 && (
+            <div className={styles.skillTags} aria-label="Core skills">
+              {skillTags.map((tag) => (
+                <span key={tag} className={styles.skillTag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
 
           <button
             type="button"
             className={styles.readBtn}
             onClick={() => runClose("portfolio")}
           >
-            <span>Read Full Portfolio</span>
+            <span>{modalMeta?.ctaLabel || "Read Full Portfolio"}</span>
             <svg
               width="14"
               height="14"
@@ -380,16 +363,13 @@ export function HeroSummaryModal({
           <div className={`${styles.mainIntro} ${styles.reveal} ${styles.d2}`}>
             <p className={styles.kicker}>
               <span className={styles.pinkDot} aria-hidden="true" />
-              <span>Quick Summary · Aliya Sayed</span>
+              <span>{modalMeta?.kicker || `Quick Summary · ${hero?.heading || "Portfolio"}`}</span>
             </p>
             <h2 id="heroSummaryModalTitle" className={styles.title}>
-              Work Experience &amp; <em>Craft.</em>
+              {modalMeta?.titlePrimary || "Work Experience &"}{" "}
+              <em>{modalMeta?.titleAccent || "Craft."}</em>
             </h2>
-            <p className={styles.lead}>
-              A concise snapshot of the teams I&apos;ve shipped with and the
-              frontend, design-system, and full-stack products I&apos;ve built
-              over {years} years.
-            </p>
+            {leadCopy && <p className={styles.lead}>{leadCopy}</p>}
           </div>
 
           <section
@@ -422,25 +402,30 @@ export function HeroSummaryModal({
             </div>
           </section>
 
-          <section
-            className={`${styles.projectsBlock} ${styles.reveal} ${styles.d3}`}
-            aria-labelledby="heroSummaryProjHeading"
-          >
-            <h3 id="heroSummaryProjHeading" className={styles.secHead}>
-              02 / Types of Projects Built
-            </h3>
-            <div className={styles.projGrid}>
-              {PROJECT_TYPES.map((item) => (
-                <article key={item.num} className={styles.projCard}>
-                  <div className={styles.projTop}>
-                    <span className={styles.projNum}>{item.num}</span>
-                    <h4 className={styles.projTitle}>{item.title}</h4>
-                  </div>
-                  <p className={styles.projDesc}>{item.desc}</p>
-                </article>
-              ))}
-            </div>
-          </section>
+          {projectTypes.length > 0 && (
+            <section
+              className={`${styles.projectsBlock} ${styles.reveal} ${styles.d3}`}
+              aria-labelledby="heroSummaryProjHeading"
+            >
+              <h3 id="heroSummaryProjHeading" className={styles.secHead}>
+                02 / Types of Projects Built
+              </h3>
+              <div className={styles.projGrid}>
+                {projectTypes.map((item, idx) => {
+                  const num = String(idx + 1).padStart(2, "0");
+                  return (
+                    <article key={`${item.title}-${idx}`} className={styles.projCard}>
+                      <div className={styles.projTop}>
+                        <span className={styles.projNum}>{num}</span>
+                        <h4 className={styles.projTitle}>{item.title}</h4>
+                      </div>
+                      <p className={styles.projDesc}>{item.description}</p>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
       </div>
       </div>

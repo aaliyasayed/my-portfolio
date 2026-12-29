@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
 import { createPortal } from 'react-dom';
-import type { AboutItem, SkillsData } from '@/lib/types';
+import { DEFAULT_ORBIT_SKILLS, DEFAULT_SKILL_PILLARS } from '@/lib/portfolio-defaults';
+import type { AboutItem, SkillPillarDiagramType, SkillsData } from '@/lib/types';
 import { BrandMark } from '@/components/brand-mark/brand-mark';
 import styles from './skills.module.scss';
 
@@ -11,31 +12,6 @@ interface SkillsProps {
   about?: AboutItem;
   sectionNumber?: string;
 }
-
-interface OrbitSkill {
-  id: string;
-  name: string;
-  note: string;
-}
-
-const ORBIT_SKILLS: OrbitSkill[] = [
-  { id: 'react', name: 'React.js', note: 'React.js · Concurrent UI, custom hooks & reusable component systems' },
-  { id: 'nextjs', name: 'Next.js', note: 'Next.js · App Router, RSC, streaming & OpenNext edge deployments' },
-  { id: 'typescript', name: 'TypeScript', note: 'TypeScript · Strict end-to-end typing & schema-validated APIs' },
-  { id: 'javascript', name: 'JavaScript', note: 'JavaScript · ESNext, async architecture & DOM performance' },
-  { id: 'redux', name: 'Redux', note: 'Redux · Redux Toolkit, Thunk & scalable client state patterns' },
-  { id: 'html5', name: 'HTML5', note: 'HTML5 · Semantic landmarks, SEO structure & native browser APIs' },
-  { id: 'css3', name: 'CSS3', note: 'CSS3 · Grid, Subgrid, fluid scales & GPU-composited animations' },
-  { id: 'scss', name: 'SCSS', note: 'SCSS · CSS Modules, design tokens & maintainable style systems' },
-  { id: 'tailwind', name: 'Tailwind CSS', note: 'Tailwind CSS · Utility-first design systems & responsive layouts' },
-  { id: 'wcag', name: 'WCAG 2.1 AA', note: 'WCAG 2.1 AA · Keyboard navigation, ARIA semantics & contrast audits' },
-  { id: 'nodejs', name: 'Node.js', note: 'Node.js · Backend runtime, tooling scripts & API integrations' },
-  { id: 'express', name: 'Express.js', note: 'Express.js · REST API development, middleware & backend services' },
-  { id: 'git', name: 'Git', note: 'Git · Branching workflows, code reviews & clean commit history' },
-  { id: 'docker', name: 'Docker', note: 'Docker · Containerized dev environments & repeatable builds' },
-  { id: 'playwright', name: 'Playwright', note: 'Playwright · End-to-end browser testing & visual verification' },
-  { id: 'jest', name: 'Jest', note: 'Jest · Unit testing, TDD components & regression safety' },
-];
 
 const SkillIcon = memo(function SkillIcon({ id }: { id: string }) {
   switch (id) {
@@ -170,6 +146,38 @@ const SkillIcon = memo(function SkillIcon({ id }: { id: string }) {
           <circle cx="16" cy="12.2" r="0.9" fill="currentColor" stroke="none" />
         </svg>
       );
+    case 'graphql':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+          <polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" />
+          <polygon points="12,4 19,16 5,16" />
+          <circle cx="12" cy="3" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="20" cy="16.5" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="4" cy="16.5" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'cloudflare':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M7 18h10.5a3.5 3.5 0 0 0 .7-6.9 5 5 0 0 0-9.6-1.4A4 4 0 0 0 7 18Z" />
+        </svg>
+      );
+    case 'figma':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 3h3v6H9a3 3 0 0 1 0-6Z" />
+          <path d="M12 3h3a3 3 0 0 1 0 6h-3V3Z" />
+          <path d="M9 9h3v6H9a3 3 0 0 1 0-6Z" />
+          <circle cx="15" cy="12" r="3" />
+          <path d="M9 15h3v3a3 3 0 1 1-3-3Z" />
+        </svg>
+      );
+    case 'vite':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M13 2 5 13h6l-1 9 9-11h-6l0-9Z" />
+        </svg>
+      );
     case 'jest':
     default:
       return (
@@ -232,18 +240,38 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
   const isPausedRef = useRef(false);
   const inViewRef = useRef(false);
 
-  const setActiveSpotlight = useCallback((nextIdx: number) => {
-    const prevIdx = activeIdxRef.current;
-    if (prevIdx === nextIdx) return;
-    const prevEl = tileRefs.current[prevIdx];
-    const nextEl = tileRefs.current[nextIdx];
-    if (prevEl) prevEl.classList.remove(styles.tileActive);
-    if (nextEl) nextEl.classList.add(styles.tileActive);
-    activeIdxRef.current = nextIdx;
-    if (readoutTextRef.current) {
-      readoutTextRef.current.textContent = ORBIT_SKILLS[nextIdx]?.note ?? '';
-    }
-  }, []);
+  const orbitSkills = useMemo(
+    () =>
+      skills?.orbitSkills && skills.orbitSkills.length > 0
+        ? skills.orbitSkills
+        : DEFAULT_ORBIT_SKILLS,
+    [skills?.orbitSkills],
+  );
+  const orbitCount = orbitSkills.length;
+
+  const pillars = useMemo(
+    () =>
+      skills?.pillars && skills.pillars.length > 0
+        ? skills.pillars
+        : DEFAULT_SKILL_PILLARS,
+    [skills?.pillars],
+  );
+
+  const setActiveSpotlight = useCallback(
+    (nextIdx: number) => {
+      const prevIdx = activeIdxRef.current;
+      if (prevIdx === nextIdx) return;
+      const prevEl = tileRefs.current[prevIdx];
+      const nextEl = tileRefs.current[nextIdx];
+      if (prevEl) prevEl.classList.remove(styles.tileActive);
+      if (nextEl) nextEl.classList.add(styles.tileActive);
+      activeIdxRef.current = nextIdx;
+      if (readoutTextRef.current) {
+        readoutTextRef.current.textContent = orbitSkills[nextIdx]?.note ?? '';
+      }
+    },
+    [orbitSkills],
+  );
 
   const skillItems = useMemo(
     () =>
@@ -261,7 +289,7 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
   // Auto-cycle active spotlight every 2.4s via DOM refs (0 React re-renders, paused off-screen/hidden/hovered)
   useEffect(() => {
     const sectionEl = sectionRef.current;
-    if (!sectionEl || ORBIT_SKILLS.length <= 1) return;
+    if (!sectionEl || orbitCount <= 1) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let timerId: number | null = null;
@@ -277,7 +305,7 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
       if (timerId !== null || !inViewRef.current || document.hidden) return;
       timerId = window.setInterval(() => {
         if (!inViewRef.current || document.hidden || isPausedRef.current) return;
-        setActiveSpotlight((activeIdxRef.current + 1) % ORBIT_SKILLS.length);
+        setActiveSpotlight((activeIdxRef.current + 1) % orbitCount);
       }, 2400);
     };
 
@@ -302,7 +330,7 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
       io.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [setActiveSpotlight]);
+  }, [setActiveSpotlight, orbitCount]);
 
   // Unified IntersectionObserver-gated direct 1:1 scroll choreography (zero per-frame layout thrashing):
   // 1) Dark sticky Chaos (0) → Orbit (1)
@@ -317,7 +345,7 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
     if (!sectionEl || !trackEl || !stageEl || !lightBand || !lightSheet) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const count = ORBIT_SKILLS.length;
+    const count = orbitCount;
 
     let vh = window.innerHeight || 1;
     let stageW = 0;
@@ -668,13 +696,98 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
         if (d) d.style.visibility = 'visible';
       });
     };
-  }, [mounted]);
+  }, [mounted, orbitCount]);
 
-  const initialSkill = ORBIT_SKILLS[0];
+  const initialSkill = orbitSkills[0];
+
+  const renderPillarDiagram = (diagramType: SkillPillarDiagramType, metric?: string) => {
+    if (diagramType === 'performance') {
+      return (
+        <svg viewBox="0 0 280 96" className={styles.diagramSvg} aria-label="Performance gauge and waveform">
+          <circle cx="52" cy="48" r="28" fill="#ffffff" stroke="rgba(13,12,18,0.1)" strokeWidth="5" />
+          <circle
+            cx="52"
+            cy="48"
+            r="28"
+            fill="none"
+            stroke="#ff3fa0"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeDasharray="162 176"
+            transform="rotate(-90 52 48)"
+          />
+          <text x="52" y="52" textAnchor="middle" fill="#0d0c12" fontSize="12" fontWeight="600" fontFamily="var(--font-mono)">
+            {metric || '95%'}
+          </text>
+          <path
+            d="M 104 64 L 130 60 L 152 40 L 174 52 L 200 26 L 228 34 L 266 20"
+            fill="none"
+            stroke="rgba(13,12,18,0.16)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 104 64 L 130 60 L 152 40 L 174 52 L 200 26 L 228 34 L 266 20"
+            fill="none"
+            stroke="#ff3fa0"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            className={styles.wavePath}
+          />
+          <circle cx="266" cy="20" r="4.5" fill="#ff3fa0" className={styles.pulseDot} />
+          <text x="104" y="84" fill="rgba(13,12,18,0.56)" fontSize="11" fontFamily="var(--font-mono)">
+            60fps · LCP &amp; INP profiled
+          </text>
+        </svg>
+      );
+    }
+
+    if (diagramType === 'workflow') {
+      return (
+        <svg viewBox="0 0 280 96" className={styles.diagramSvg} aria-label="UX, Accessibility, and Edge workflow diagram">
+          <rect x="6" y="30" width="66" height="36" rx="8" fill="#ffffff" stroke="rgba(13,12,18,0.16)" />
+          <text x="39" y="52" textAnchor="middle" fill="#0d0c12" fontSize="11" fontFamily="var(--font-mono)">
+            Design
+          </text>
+          <line x1="72" y1="48" x2="104" y2="48" stroke="rgba(13,12,18,0.28)" strokeWidth="1.5" />
+          <polygon points="140,14 176,48 140,82 104,48" fill="#ff3fa0" />
+          <text x="140" y="52" textAnchor="middle" fill="#000000" fontSize="11" fontWeight="600" fontFamily="var(--font-mono)">
+            A11y
+          </text>
+          <line x1="176" y1="48" x2="208" y2="48" stroke="rgba(13,12,18,0.28)" strokeWidth="1.5" />
+          <rect x="208" y="30" width="66" height="36" rx="8" fill="#0d0c12" />
+          <text x="241" y="52" textAnchor="middle" fill="#f4f3f7" fontSize="11" fontFamily="var(--font-mono)">
+            Edge
+          </text>
+        </svg>
+      );
+    }
+
+    return (
+      <svg viewBox="0 0 280 96" className={styles.diagramSvg} aria-label="Frontend architecture flow diagram">
+        <rect x="6" y="30" width="66" height="36" rx="8" fill="#0d0c12" />
+        <text x="39" y="52" textAnchor="middle" fill="#f4f3f7" fontSize="11" fontFamily="var(--font-mono)">
+          Tokens
+        </text>
+        <line x1="72" y1="48" x2="108" y2="48" stroke="rgba(13,12,18,0.28)" strokeWidth="1.5" strokeDasharray="3 3" />
+        <rect x="108" y="30" width="66" height="36" rx="8" fill="#ff3fa0" />
+        <text x="141" y="52" textAnchor="middle" fill="#000000" fontSize="11" fontWeight="600" fontFamily="var(--font-mono)">
+          UI Kit
+        </text>
+        <line x1="174" y1="48" x2="210" y2="48" stroke="rgba(13,12,18,0.28)" strokeWidth="1.5" strokeDasharray="3 3" />
+        <rect x="210" y="30" width="64" height="36" rx="8" fill="#ffffff" stroke="rgba(13,12,18,0.16)" />
+        <text x="242" y="52" textAnchor="middle" fill="#0d0c12" fontSize="11" fontFamily="var(--font-mono)">
+          Apps
+        </text>
+        <circle cx="90" cy="48" r="3.5" fill="#ff3fa0" className={styles.pulseDot} />
+        <circle cx="192" cy="48" r="3.5" fill="#ff3fa0" className={styles.pulseDotDelay} />
+      </svg>
+    );
+  };
 
   return (
     <section ref={sectionRef} id="skills" aria-label="Skills and architecture" className={styles.section}>
-      {/* Part A: Dark #000 Sticky Scroll-Scrubbed 16-Icon Chaos → Orbit */}
+      {/* Part A: Dark #000 Sticky Scroll-Scrubbed Chaos → Orbit */}
       <div ref={trackRef} className={styles.scrollTrack}>
         <div className={styles.stickyStage}>
           <div
@@ -690,18 +803,18 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
             <div ref={chaosHeadingRef} className={styles.chaosHeadingWrap}>
               <p className={styles.kicker}>{sectionNumber || '04'} / {skills?.heading || 'Skills'} &amp; Architecture</p>
               <h2 className={styles.heading}>
-                <span className={styles.primary}>Scattered Tools</span>
+                <span className={styles.primary}>{skills?.chaosHeadingPrimary || 'Scattered Tools'}</span>
                 <br />
-                <span className={styles.muted}>Are Chaos.</span>
+                <span className={styles.muted}>{skills?.chaosHeadingMuted || 'Are Chaos.'}</span>
               </h2>
             </div>
 
             <div ref={orbitHeadingRef} className={styles.orbitHeadingWrap}>
               <p className={styles.kicker}>{sectionNumber || '04'} / {skills?.heading || 'Skills'} &amp; Architecture</p>
               <h2 className={styles.heading}>
-                <span className={styles.primary}>Every Tool, One Stack</span>
+                <span className={styles.primary}>{skills?.orbitHeadingPrimary || 'Every Tool, One Stack'}</span>
                 <br />
-                <span className={styles.muted}>In One Orbit.</span>
+                <span className={styles.muted}>{skills?.orbitHeadingMuted || 'In One Orbit.'}</span>
               </h2>
             </div>
 
@@ -714,14 +827,14 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
                   <BrandMark size={26} />
                 </div>
                 <div className={styles.hubLabels}>
-                  <span className={styles.hubTitle}>UI Engineer</span>
-                  <span className={styles.hubMeta}>Design × Code</span>
+                  <span className={styles.hubTitle}>{skills?.hubTitle || 'UI Engineer'}</span>
+                  <span className={styles.hubMeta}>{skills?.hubSubtitle || 'Design × Code'}</span>
                 </div>
               </div>
 
-              {ORBIT_SKILLS.map((skill, i) => (
+              {orbitSkills.map((skill, i) => (
                 <button
-                  key={skill.id}
+                  key={`${skill.id}-${skill.name}-${i}`}
                   ref={(el) => {
                     tileRefs.current[i] = el;
                   }}
@@ -768,9 +881,9 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
 
         <div className={styles.wrap}>
           <ul className={styles.dockRow} aria-label="Core engineering skills">
-            {ORBIT_SKILLS.map((skill, i) => (
+            {orbitSkills.map((skill, i) => (
               <li
-                key={skill.id}
+                key={`${skill.id}-${skill.name}-${i}`}
                 ref={(el) => {
                   slotRefs.current[i] = el;
                 }}
@@ -787,118 +900,28 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
 
           <div className={styles.lightHeader}>
             <h2 className={styles.lightHeading}>
-              <span className={styles.inkPrimary}>Crafted in</span>
+              <span className={styles.inkPrimary}>{skills?.lightHeadingPrimary || 'Crafted in'}</span>
               <br />
-              <span className={styles.inkMuted}>Every Layer.</span>
+              <span className={styles.inkMuted}>{skills?.lightHeadingMuted || 'Every Layer.'}</span>
             </h2>
             <p className={styles.lightLead}>
-              How each core discipline connects — from reusable component systems and runtime profiling to accessible, edge-ready delivery.
+              {skills?.lightLead ||
+                'How each core discipline connects — from reusable component systems and runtime profiling to accessible, edge-ready delivery.'}
             </p>
           </div>
 
           <div className={styles.pillars}>
-            <article className={styles.pillar}>
-              <div>
-                <h3 className={styles.pillarTitle}>1. Frontend &amp; UI Architecture</h3>
-                <p className={styles.pillarText}>
-                  Token-driven React &amp; Next.js systems, Redux Toolkit state flows, and Webpack Module Federation micro-frontends.
-                </p>
-              </div>
-              <div className={styles.diagramBox}>
-                <svg viewBox="0 0 280 96" className={styles.diagramSvg} aria-label="Frontend architecture flow diagram">
-                  <rect x="6" y="30" width="66" height="36" rx="8" fill="#0d0c12" />
-                  <text x="39" y="52" textAnchor="middle" fill="#f4f3f7" fontSize="11" fontFamily="var(--font-mono)">
-                    Tokens
-                  </text>
-                  <line x1="72" y1="48" x2="108" y2="48" stroke="rgba(13,12,18,0.28)" strokeWidth="1.5" strokeDasharray="3 3" />
-                  <rect x="108" y="30" width="66" height="36" rx="8" fill="#ff3fa0" />
-                  <text x="141" y="52" textAnchor="middle" fill="#000000" fontSize="11" fontWeight="600" fontFamily="var(--font-mono)">
-                    UI Kit
-                  </text>
-                  <line x1="174" y1="48" x2="210" y2="48" stroke="rgba(13,12,18,0.28)" strokeWidth="1.5" strokeDasharray="3 3" />
-                  <rect x="210" y="30" width="64" height="36" rx="8" fill="#ffffff" stroke="rgba(13,12,18,0.16)" />
-                  <text x="242" y="52" textAnchor="middle" fill="#0d0c12" fontSize="11" fontFamily="var(--font-mono)">
-                    Apps
-                  </text>
-                  <circle cx="90" cy="48" r="3.5" fill="#ff3fa0" className={styles.pulseDot} />
-                  <circle cx="192" cy="48" r="3.5" fill="#ff3fa0" className={styles.pulseDotDelay} />
-                </svg>
-              </div>
-            </article>
-
-            <article className={styles.pillar}>
-              <div>
-                <h3 className={styles.pillarTitle}>2. Debugging &amp; Performance</h3>
-                <p className={styles.pillarText}>
-                  Chrome, React &amp; Redux DevTools profiling focused on sub-second LCP, 60fps rendering, and lean JS bundles.
-                </p>
-              </div>
-              <div className={styles.diagramBox}>
-                <svg viewBox="0 0 280 96" className={styles.diagramSvg} aria-label="60fps performance gauge and waveform">
-                  <circle cx="52" cy="48" r="28" fill="#ffffff" stroke="rgba(13,12,18,0.1)" strokeWidth="5" />
-                  <circle
-                    cx="52"
-                    cy="48"
-                    r="28"
-                    fill="none"
-                    stroke="#ff3fa0"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeDasharray="162 176"
-                    transform="rotate(-90 52 48)"
-                  />
-                  <text x="52" y="52" textAnchor="middle" fill="#0d0c12" fontSize="12" fontWeight="600" fontFamily="var(--font-mono)">
-                    95%
-                  </text>
-                  <path
-                    d="M 104 64 L 130 60 L 152 40 L 174 52 L 200 26 L 228 34 L 266 20"
-                    fill="none"
-                    stroke="rgba(13,12,18,0.16)"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M 104 64 L 130 60 L 152 40 L 174 52 L 200 26 L 228 34 L 266 20"
-                    fill="none"
-                    stroke="#ff3fa0"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    className={styles.wavePath}
-                  />
-                  <circle cx="266" cy="20" r="4.5" fill="#ff3fa0" className={styles.pulseDot} />
-                  <text x="104" y="84" fill="rgba(13,12,18,0.56)" fontSize="11" fontFamily="var(--font-mono)">
-                    60fps · LCP &amp; INP profiled
-                  </text>
-                </svg>
-              </div>
-            </article>
-
-            <article className={styles.pillar}>
-              <div>
-                <h3 className={styles.pillarTitle}>3. UI/UX, QA &amp; Full-Stack</h3>
-                <p className={styles.pillarText}>
-                  Design systems, WCAG 2.1 AA accessibility, Playwright &amp; Jest testing, and Node/Cloudflare edge APIs.
-                </p>
-              </div>
-              <div className={styles.diagramBox}>
-                <svg viewBox="0 0 280 96" className={styles.diagramSvg} aria-label="UX, Accessibility, and Edge workflow diagram">
-                  <rect x="6" y="30" width="66" height="36" rx="8" fill="#ffffff" stroke="rgba(13,12,18,0.16)" />
-                  <text x="39" y="52" textAnchor="middle" fill="#0d0c12" fontSize="11" fontFamily="var(--font-mono)">
-                    Design
-                  </text>
-                  <line x1="72" y1="48" x2="104" y2="48" stroke="rgba(13,12,18,0.28)" strokeWidth="1.5" />
-                  <polygon points="140,14 176,48 140,82 104,48" fill="#ff3fa0" />
-                  <text x="140" y="52" textAnchor="middle" fill="#000000" fontSize="11" fontWeight="600" fontFamily="var(--font-mono)">
-                    A11y
-                  </text>
-                  <line x1="176" y1="48" x2="208" y2="48" stroke="rgba(13,12,18,0.28)" strokeWidth="1.5" />
-                  <rect x="208" y="30" width="66" height="36" rx="8" fill="#0d0c12" />
-                  <text x="241" y="52" textAnchor="middle" fill="#f4f3f7" fontSize="11" fontFamily="var(--font-mono)">
-                    Edge
-                  </text>
-                </svg>
-              </div>
-            </article>
+            {pillars.map((pillar, idx) => (
+              <article key={`${pillar.title}-${idx}`} className={styles.pillar}>
+                <div>
+                  <h3 className={styles.pillarTitle}>{pillar.title}</h3>
+                  <p className={styles.pillarText}>{pillar.description}</p>
+                </div>
+                <div className={styles.diagramBox}>
+                  {renderPillarDiagram(pillar.diagramType, pillar.diagramMetric)}
+                </div>
+              </article>
+            ))}
           </div>
 
           {skillItems.length > 0 && (
@@ -924,9 +947,9 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
       {mounted &&
         createPortal(
           <div aria-hidden="true">
-            {ORBIT_SKILLS.map((skill, i) => (
+            {orbitSkills.map((skill, i) => (
               <div
-                key={skill.id}
+                key={`${skill.id}-${skill.name}-${i}`}
                 ref={(el) => {
                   portalRefs.current[i] = el;
                 }}

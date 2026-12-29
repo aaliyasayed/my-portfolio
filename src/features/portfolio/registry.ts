@@ -87,12 +87,15 @@ export const portfolioSections: PortfolioSectionDef[] = [
   },
   {
     id: 'impact-metrics',
-    dataKey: 'about',
+    dataKey: 'impactMetrics',
     navIds: ['metrics', 'impact-metrics'],
     numbered: true,
     label: 'Impact Metrics',
+    isAvailable: (p) =>
+      p.impactMetrics === undefined || (p.impactMetrics.items?.length ?? 0) > 0,
     View: asView(ImpactMetrics as ComponentType<never>),
     resolveProps: (p) => ({
+      impactMetrics: p.impactMetrics,
       about: p.about,
       experience: p.experience,
       caseStudies: p.caseStudies,

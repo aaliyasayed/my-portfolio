@@ -26,7 +26,7 @@ interface HeroProps {
   contact?: ContactData;
 }
 
-const FLIP_WORDS = ["clarity.", "scale.", "precision.", "speed.", "craft."];
+const DEFAULT_WORDS = ["clarity.", "scale.", "precision.", "speed.", "craft."];
 
 export const Hero = ({
   hero,
@@ -42,9 +42,16 @@ export const Hero = ({
   const cancelScrollRef = useRef<(() => void) | null>(null);
   const inViewRef = useRef(true);
 
+  const flipWords = useMemo(() => {
+    const words = (hero.flipWords ?? []).map((w) => w.trim()).filter(Boolean);
+    return words.length > 0 ? words : DEFAULT_WORDS;
+  }, [hero.flipWords]);
+
   const [flipIdx, setFlipIdx] = useState(0);
   const [exitIdx, setExitIdx] = useState<number | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
+
+  const safeFlipIdx = flipWords.length > 0 ? flipIdx % flipWords.length : 0;
 
   const handleCloseSummary = useCallback(() => {
     setSummaryOpen(false);
@@ -52,6 +59,7 @@ export const Hero = ({
 
   // Flip the last headline word smoothly every 2.35s (paused when off-screen, hidden, or modal open)
   useEffect(() => {
+    if (flipWords.length <= 1) return;
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -64,7 +72,7 @@ export const Hero = ({
         setExitIdx(prev);
         if (clearTimer !== null) window.clearTimeout(clearTimer);
         clearTimer = window.setTimeout(() => setExitIdx(null), 680);
-        return (prev + 1) % FLIP_WORDS.length;
+        return (prev + 1) % flipWords.length;
       });
     }, 2350);
 
@@ -72,7 +80,7 @@ export const Hero = ({
       window.clearInterval(interval);
       if (clearTimer !== null) window.clearTimeout(clearTimer);
     };
-  }, [summaryOpen]);
+  }, [summaryOpen, flipWords.length]);
 
   // 60fps 2D Canvas luminous 3-bar aurora ribbon (paused offscreen, hidden tab, or when modal open)
   useEffect(() => {
@@ -323,13 +331,15 @@ export const Hero = ({
   }, []);
 
   const years = about?.yearsOfExperience?.trim() || "8+";
+  const startYear = about?.careerStartYear?.trim() || "2018";
+  const roleBadge = hero.roleBadge?.trim() || hero.tagline?.trim() || "Senior Engineer";
+  const greetingText = hero.greeting?.trim() || hero.heading?.trim() || "Hi, I'm Aliya";
+  const headlinePrefix = hero.headlinePrefix?.trim() || "Designing and shipping interfaces with";
+  const summaryButtonText = hero.summaryButtonText?.trim() || "Summarise";
+  const scrollText = hero.scrollText?.trim() || "Scroll Down";
 
   const leadText = useMemo(() => {
-    const cleaned = stripHtmlToText(hero.description);
-    return (
-      cleaned ||
-      "Co-founder at Mentigo.app and former engineer at ACKO, Furlenco, and SigTuple — focused on thoughtful UI systems, smooth interactions, and fast web applications."
-    );
+    return stripHtmlToText(hero.description);
   }, [hero.description]);
 
   const teamsLabel = useMemo(() => {
@@ -338,12 +348,17 @@ export const Hero = ({
       .map((j) => j.company.split(/[\s.]/)[0])
       .filter((name, i, arr) => name && arr.indexOf(name) === i)
       .slice(0, 3);
-    return companies.length > 0
-      ? companies.join(" · ")
-      : "Mentigo · ACKO · Furlenco";
+    return companies.join(" · ");
   }, [experience?.jobs]);
 
   const stackLabel = useMemo(() => {
+    const orbitNames = (skills?.orbitSkills ?? [])
+      .map((s) => s.name.trim())
+      .filter(Boolean);
+    if (orbitNames.length > 0) {
+      return orbitNames.slice(0, 3).join(" · ");
+    }
+
     const seen = new Set<string>();
     const list: string[] = [];
     (skills?.items ?? []).forEach((group) => {
@@ -360,10 +375,8 @@ export const Hero = ({
           }
         });
     });
-    return list.length > 0
-      ? list.join(" · ")
-      : "React · Next.js · TypeScript";
-  }, [skills?.items]);
+    return list.join(" · ");
+  }, [skills?.orbitSkills, skills?.items]);
 
   return (
     <section
@@ -382,29 +395,33 @@ export const Hero = ({
       <div className={styles.wrap}>
         <div className={`${styles.introPill} ${styles.enter}`}>
           <span className={styles.pinkDot} aria-hidden="true" />
-          <span>Hi, I&apos;m Aliya</span>
-          <span className={styles.sepDot} aria-hidden="true">
-            ·
-          </span>
-          <span className={styles.roleAccent}>Senior Engineer</span>
+          <span>{greetingText}</span>
+          {roleBadge && (
+            <>
+              <span className={styles.sepDot} aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.roleAccent}>{roleBadge}</span>
+            </>
+          )}
         </div>
 
         <h1 className={`${styles.heading} ${styles.enter} ${styles.d1}`}>
-          Designing and shipping interfaces with{" "}
+          {headlinePrefix}{" "}
           <span
             className={styles.flipSlot}
-            aria-label="clarity, scale, precision, speed, craft"
+            aria-label={flipWords.map((w) => w.replace(/\.$/, "")).join(", ")}
           >
-            {FLIP_WORDS.map((word, idx) => {
+            {flipWords.map((word, idx) => {
               const cls = [
                 styles.flipWord,
-                idx === flipIdx ? styles.flipActive : "",
+                idx === safeFlipIdx ? styles.flipActive : "",
                 idx === exitIdx ? styles.flipExit : "",
               ]
                 .filter(Boolean)
                 .join(" ");
               return (
-                <span key={word} className={cls} aria-hidden={idx !== flipIdx}>
+                <span key={`${word}-${idx}`} className={cls} aria-hidden={idx !== safeFlipIdx}>
                   {word}
                 </span>
               );
@@ -412,9 +429,11 @@ export const Hero = ({
           </span>
         </h1>
 
-        <p className={`${styles.lead} ${styles.enter} ${styles.d2}`}>
-          {leadText}
-        </p>
+        {leadText && (
+          <p className={`${styles.lead} ${styles.enter} ${styles.d2}`}>
+            {leadText}
+          </p>
+        )}
 
         <div className={`${styles.ctaGroup} ${styles.enter} ${styles.d3}`}>
           <button
@@ -438,7 +457,7 @@ export const Hero = ({
             >
               <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
             </svg>
-            <span>Summarise</span>
+            <span>{summaryButtonText}</span>
           </button>
 
           <button
@@ -449,7 +468,7 @@ export const Hero = ({
               slowScrollDown();
             }}
           >
-            <span>Scroll Down</span>
+            <span>{scrollText}</span>
             <span className={styles.bounceArrow} aria-hidden="true">
               <svg
                 width="14"
@@ -473,17 +492,23 @@ export const Hero = ({
           aria-label="Career snapshot"
         >
           <div className={styles.snapCell}>
-            <span className={styles.snapLabel}>Experience</span>
-            <span className={styles.snapVal}>{years} Years · Since 2018</span>
+            <span className={styles.snapLabel}>{about?.yearsLabel || "Experience"}</span>
+            <span className={styles.snapVal}>
+              {years} Years{startYear ? ` · Since ${startYear}` : ""}
+            </span>
           </div>
-          <div className={styles.snapCell}>
-            <span className={styles.snapLabel}>Teams</span>
-            <span className={styles.snapVal}>{teamsLabel}</span>
-          </div>
-          <div className={styles.snapCell}>
-            <span className={styles.snapLabel}>Core Stack</span>
-            <span className={styles.snapVal}>{stackLabel}</span>
-          </div>
+          {teamsLabel && (
+            <div className={styles.snapCell}>
+              <span className={styles.snapLabel}>Teams</span>
+              <span className={styles.snapVal}>{teamsLabel}</span>
+            </div>
+          )}
+          {stackLabel && (
+            <div className={styles.snapCell}>
+              <span className={styles.snapLabel}>Core Stack</span>
+              <span className={styles.snapVal}>{stackLabel}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -491,6 +516,7 @@ export const Hero = ({
         isOpen={summaryOpen}
         onClose={handleCloseSummary}
         onReadPortfolio={slowScrollDown}
+        hero={hero}
         about={about}
         experience={experience}
         skills={skills}

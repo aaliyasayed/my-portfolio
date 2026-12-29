@@ -20,9 +20,13 @@ export const Education = ({ education, sectionNumber }: EducationProps) => {
           <div className={styles.headingCol}>
             <p className={styles.kicker}>{sectionNumber || '06'} / {education.heading || 'Education'}</p>
             <h2 className={styles.heading}>
-              <span className={styles.primary}>Grounded in</span>
+              <span className={styles.primary}>
+                {education.displayHeadingPrimary || 'Grounded in'}
+              </span>
               <br />
-              <span className={styles.muted}>Fundamentals.</span>
+              <span className={styles.muted}>
+                {education.displayHeadingMuted || 'Fundamentals.'}
+              </span>
             </h2>
           </div>
 
@@ -30,7 +34,8 @@ export const Education = ({ education, sectionNumber }: EducationProps) => {
             {academics.map((academic, index) => (
               <article key={`${academic.degree}-${index}`} className={styles.card}>
                 <p className={styles.level}>
-                  {index === 0 ? 'Postgraduate' : index === 1 ? 'Undergraduate' : 'Academic'}
+                  {academic.level?.trim() ||
+                    (index === 0 ? 'Postgraduate' : index === 1 ? 'Undergraduate' : 'Academic')}
                   {academic.dateRange ? ` · ${academic.dateRange}` : ''}
                 </p>
                 <h3 className={styles.degree}>{academic.degree}</h3>
