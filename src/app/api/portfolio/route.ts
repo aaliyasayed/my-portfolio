@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { applyRegionalPortfolio, resolveVisitorRegion } from '@/lib/geo';
 import { getPortfolioWithMeta } from '@/lib/portfolio';
 import { isPortfolioSectionKey } from '@/lib/validations';
 
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic';
  * Single efficient public read endpoint for portfolio data.
  *
  * - Single primary-key D1 query (wrapped in React cache())
+ * - Adapts resume & location by region (`cf-ipcountry` or `?country=AE|IN`)
  * - Supports `?sections=hero,skills,experience` projection to cut payload size
  * - Sends weak ETag + Cache-Control with stale-while-revalidate for CDN/browser speed
  * - Returns 304 Not Modified when `If-None-Match` matches
@@ -15,6 +17,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
+    const region = resolveVisitorRegion(request.headers, url.searchParams.get('country'));
     const sectionsParam = url.searchParams.get('sections')?.trim() ?? '';
     const requestedSections = sectionsParam
       ? sectionsParam
@@ -23,17 +26,20 @@ export async function GET(request: Request) {
           .filter(isPortfolioSectionKey)
       : [];
 
-    const { data, updatedAt } = await getPortfolioWithMeta();
+    const { data: rawData, updatedAt } = await getPortfolioWithMeta();
+    const data = applyRegionalPortfolio(rawData, region);
     const etagScope = requestedSections.length > 0 ? requestedSections.sort().join(',') : 'all';
-    const etag = `W/"portfolio-${updatedAt}-${etagScope}"`;
+    const etag = `W/"portfolio-${updatedAt}-${region}-${etagScope}"`;
 
     if (request.headers.get('if-none-match') === etag) {
       return new NextResponse(null, {
         status: 304,
         headers: {
           ETag: etag,
+          Vary: 'CF-IPCountry',
           'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
           'X-Portfolio-Updated-At': String(updatedAt),
+          'X-Portfolio-Region': region,
         },
       });
     }
@@ -50,8 +56,10 @@ export async function GET(request: Request) {
       status: 200,
       headers: {
         ETag: etag,
+        Vary: 'CF-IPCountry',
         'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
         'X-Portfolio-Updated-At': String(updatedAt),
+        'X-Portfolio-Region': region,
       },
     });
   } catch (err) {

@@ -1,11 +1,16 @@
+import { headers } from 'next/headers';
 import { Navbar } from '@/components/navbar';
+import { applyRegionalPortfolio, resolveVisitorRegion } from '@/lib/geo';
 import { getPortfolio } from '@/lib/portfolio';
 import { buildPortfolioJsonLd } from '@/lib/seo';
 import { resolveNavItems } from '@/features/projects/nav';
 import { Providers } from '@/features/portfolio/providers';
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const portfolio = await getPortfolio();
+  const [rawPortfolio, hdrs] = await Promise.all([getPortfolio(), headers()]);
+  const region = resolveVisitorRegion(hdrs);
+  const portfolio = applyRegionalPortfolio(rawPortfolio, region);
+
   const navItems = resolveNavItems(
     portfolio.meta.navigation,
     portfolio.projects,

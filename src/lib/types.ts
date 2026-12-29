@@ -124,6 +124,7 @@ export interface AboutItem {
   imageUrl: string;
   contactButtonText: string;
   resumeUrl: string;
+  resumeUrlUae?: string;
   resumeButtonText: string;
   titleTags: string[];
   aboutContent: string;
@@ -370,6 +371,7 @@ export interface ContactData {
   email: string;
   phone?: string;
   location?: string;
+  locationUae?: string;
   formLabels: {
     name: string;
     email: string;

@@ -82,6 +82,7 @@ INSERT OR REPLACE INTO portfolio (id, data, updated_at) VALUES (
       "imageUrl": "/icons/favicon.svg",
       "contactButtonText": "Contact",
       "resumeUrl": "#",
+      "resumeUrlUae": "#",
       "resumeButtonText": "Resume",
       "titleTags": ["React.js", "Next.js 16", "TypeScript", "Design Systems", "WCAG 2.1 AA", "Cloudflare Workers", "Performance Profiling"],
       "aboutContent": "<p>I am a Senior Frontend &amp; UX Engineer building resilient web applications across SaaS, insurtech, e-commerce, and healthcare platforms. I bridge product design and systems engineering to ship accessible interfaces that stay fast under real-world traffic.</p><p>Currently co-founding <strong>Mentigo.app</strong> while advising teams on UI architecture, Core Web Vitals, and design system adoption.</p>",
@@ -292,6 +293,7 @@ INSERT OR REPLACE INTO portfolio (id, data, updated_at) VALUES (
       "email": "hello@aaliyasayed.com",
       "phone": "",
       "location": "Bangalore, India",
+      "locationUae": "Dubai, UAE",
       "formLabels": {
         "name": "Name",
         "email": "Email",

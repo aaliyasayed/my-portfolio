@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTracking } from "@/hooks/use-tracking";
 import { SECTION_IDS } from "@/constants";
 import { HtmlContent } from "@/components/html-content";
-import { stripHtmlToText } from "@/lib/html";
 import type { AboutItem, ContactData, HeroData } from "@/lib/types";
 import styles from "./contact.module.scss";
 
@@ -183,7 +182,6 @@ export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
     window.setTimeout(() => setCopied(false), 1800);
   };
 
-  const plainPhone = contact.phone ? stripHtmlToText(contact.phone) : "";
   const year = new Date().getFullYear();
 
   return (
@@ -228,10 +226,11 @@ export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
                     {copied ? "Copied ✓" : "Copy"}
                   </span>
                 </button>
-                <div className={styles.metaLine}>
-                  {plainPhone && <span>{plainPhone}</span>}
-                  {contact.location && <span>{contact.location}</span>}
-                </div>
+                {contact.location && (
+                  <div className={styles.metaLine}>
+                    <span>{contact.location}</span>
+                  </div>
+                )}
                 <div className={styles.socialRow}>
                   {about.linkedin && (
                     <a
@@ -485,17 +484,6 @@ export const Contact = ({ contact, about, sectionNumber }: ContactProps) => {
             <UtcClock />
             <span className={styles.pinkText}>
               {contact.footer?.telemetryBadge || "Next.js 16 · Cloudflare"}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.wordmarkWrap} aria-hidden="true">
-          <div className={styles.wordmark}>
-            <span className={styles.primary}>
-              {contact.footer?.wordmarkPrimary || "From Ask to"}{" "}
-            </span>
-            <span className={styles.serifPink}>
-              {contact.footer?.wordmarkAccent || "Done."}
             </span>
           </div>
         </div>
