@@ -28,6 +28,7 @@ import {
   AddListItemButton,
   BlockHeader,
   PanelHeader,
+  SearchInput,
   SectionDivider,
 } from '@/features/admin/components/panel';
 import { CollapsibleGroup } from '@/features/admin/components/collapsible-group';
@@ -177,15 +178,15 @@ export function SkillsEditor({ data, onChange }: { data: PortfolioData; onChange
       <SectionDivider />
       <div className={styles.listBlock}>
         <BlockHeader title="Orbit & Dock Skills" count={orbitSkills.length} />
-        <FieldRow>
-          <AddListItemButton label="Add orbit skill" onClick={addOrbitSkill} />
-          <Field
-            label="Filter tools"
+        <div className={styles.listBlockActions}>
+          <SearchInput
             value={orbitFilter}
-            placeholder="Search React, TypeScript…"
             onChange={setOrbitFilter}
+            placeholder="Search React, TypeScript…"
+            ariaLabel="Filter orbit skills"
           />
-        </FieldRow>
+          <AddListItemButton label="Add orbit skill" onClick={addOrbitSkill} />
+        </div>
       </div>
       <SortableList ids={orbitList.keys} onReorder={orbitList.handleReorder} className={styles.itemList}>
         {orbitSkills.map((item, index) => {

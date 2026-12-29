@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { PortfolioData, ProjectItem } from '@/lib/types';
 import {
   CheckboxField,
@@ -10,7 +9,12 @@ import {
   FieldRow3,
   TextArea,
 } from '@/features/admin/components/form-fields';
-import { BlockHeader, PanelHeader } from '@/features/admin/components/panel';
+import {
+  AddListItemButton,
+  BlockHeader,
+  PanelHeader,
+  SearchInput,
+} from '@/features/admin/components/panel';
 import { CollapsibleGroup } from '@/features/admin/components/collapsible-group';
 import { CrudItemRow } from '@/features/admin/components/crud-item-row';
 import { SortableList, SortableListItem } from '@/features/admin/components/sortable-list';
@@ -190,17 +194,14 @@ export function ProjectsEditor({ data, onChange, onCommitSection }: EditorProps)
         </CollapsibleGroup>
       </div>
 
-      <BlockHeader title="All Projects" count={items.length} />
-
-      <div className={crudStyles.toolbar}>
-        <div className={crudStyles.toolbarControls}>
-          <input
-            type="search"
-            className={crudStyles.searchInput}
+      <div className={styles.listBlock}>
+        <BlockHeader title="All Projects" count={items.length} />
+        <div className={styles.listBlockActions}>
+          <SearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
             placeholder="Search title, category, tech…"
-            aria-label="Filter projects"
+            ariaLabel="Filter projects"
           />
           <div className={crudStyles.filterGroup} role="group" aria-label="Filter by status">
             <button
@@ -220,10 +221,8 @@ export function ProjectsEditor({ data, onChange, onCommitSection }: EditorProps)
               Featured ({featuredCount})
             </button>
           </div>
+          <AddListItemButton label="New project" href="/admin/projects/new" />
         </div>
-        <Link href="/admin/projects/new" className={crudStyles.createBtn}>
-          + New Project
-        </Link>
       </div>
 
       {isFiltered && (
@@ -241,9 +240,7 @@ export function ProjectsEditor({ data, onChange, onCommitSection }: EditorProps)
           <p className={crudStyles.emptyText}>
             Create your first project to populate the homepage Featured Projects rail and /projects index.
           </p>
-          <Link href="/admin/projects/new" className={crudStyles.createBtn}>
-            + New Project
-          </Link>
+          <AddListItemButton label="New project" href="/admin/projects/new" />
         </div>
       ) : visibleEntries.length === 0 ? (
         <div className={crudStyles.emptyState}>

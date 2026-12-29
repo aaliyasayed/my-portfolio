@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { CaseStudiesPageData, CaseStudyItem, PortfolioData } from '@/lib/types';
 import { DEFAULT_CASE_STUDIES_FALLBACK } from '@/lib/portfolio-defaults';
 import {
@@ -11,7 +10,12 @@ import {
   FieldRow3,
   TagChipsInput,
 } from '@/features/admin/components/form-fields';
-import { BlockHeader, PanelHeader } from '@/features/admin/components/panel';
+import {
+  AddListItemButton,
+  BlockHeader,
+  PanelHeader,
+  SearchInput,
+} from '@/features/admin/components/panel';
 import { CollapsibleGroup } from '@/features/admin/components/collapsible-group';
 import { CrudItemRow } from '@/features/admin/components/crud-item-row';
 import { SortableList, SortableListItem } from '@/features/admin/components/sortable-list';
@@ -191,17 +195,14 @@ export function CaseStudiesEditor({ data, onChange, onCommitSection }: EditorPro
         </CollapsibleGroup>
       </div>
 
-      <BlockHeader title="All Case Studies" count={items.length} />
-
-      <div className={crudStyles.toolbar}>
-        <div className={crudStyles.toolbarControls}>
-          <input
-            type="search"
-            className={crudStyles.searchInput}
+      <div className={styles.listBlock}>
+        <BlockHeader title="All Case Studies" count={items.length} />
+        <div className={styles.listBlockActions}>
+          <SearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
             placeholder="Search title, category, tag…"
-            aria-label="Filter case studies"
+            ariaLabel="Filter case studies"
           />
           <div className={crudStyles.filterGroup} role="group" aria-label="Filter by status">
             <button
@@ -221,10 +222,8 @@ export function CaseStudiesEditor({ data, onChange, onCommitSection }: EditorPro
               Featured ({featuredCount})
             </button>
           </div>
+          <AddListItemButton label="New case study" href="/admin/case-studies/new" />
         </div>
-        <Link href="/admin/case-studies/new" className={crudStyles.createBtn}>
-          + New Case Study
-        </Link>
       </div>
 
       {isFiltered && (
@@ -242,9 +241,7 @@ export function CaseStudiesEditor({ data, onChange, onCommitSection }: EditorPro
           <p className={crudStyles.emptyText}>
             Create your first case study to power the homepage engineering trace and /case-studies index.
           </p>
-          <Link href="/admin/case-studies/new" className={crudStyles.createBtn}>
-            + New Case Study
-          </Link>
+          <AddListItemButton label="New case study" href="/admin/case-studies/new" />
         </div>
       ) : visibleEntries.length === 0 ? (
         <div className={crudStyles.emptyState}>
