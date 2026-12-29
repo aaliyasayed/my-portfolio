@@ -3,6 +3,7 @@ export type AdminNavIconId =
   | 'seo'
   | 'content'
   | 'hero'
+  | 'summary'
   | 'about'
   | 'metrics'
   | 'skills'
@@ -68,6 +69,15 @@ export function AdminNavIcon({ id, size = 16, className }: AdminNavIconProps) {
       return (
         <svg {...common}>
           <path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3Z" />
+        </svg>
+      );
+    case 'summary':
+      return (
+        <svg {...common}>
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M8 8h8" />
+          <path d="M8 12h8" />
+          <path d="M8 16h5" />
         </svg>
       );
     case 'about':

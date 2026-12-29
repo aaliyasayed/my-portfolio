@@ -35,27 +35,30 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  width: 24px;
+  height: 28px;
   padding: 0;
-  @include admin.admin-icon-control-size;
-  border: 1px solid vars.$border-color;
-  border-radius: vars.$border-radius;
-  background: vars.$surface-faint;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
   color: vars.$text-muted;
   cursor: grab;
   touch-action: none;
   transition:
     color vars.$transition-speed vars.$transition-smooth,
-    background vars.$transition-speed vars.$transition-smooth,
-    border-color vars.$transition-speed vars.$transition-smooth;
+    background vars.$transition-speed vars.$transition-smooth;
 
   &:hover {
-    color: vars.$text-primary;
-    border-color: vars.$accent-pink;
-    background: vars.$accent-pink-muted;
+    color: var(--color-accent-pink);
+    background: var(--color-surface-muted);
+    box-shadow: none;
+    transform: none;
   }
 
   &:active {
     cursor: grabbing;
+    color: var(--color-accent-pink);
   }
 
   &:focus-visible {
@@ -66,33 +69,38 @@
 
 .dragIcon {
   display: block;
-  opacity: 0.55;
+  opacity: 0.45;
   transition: opacity vars.$transition-speed vars.$transition-smooth;
+}
+
+.dragHandle:hover .dragIcon {
+  opacity: 1;
 }
 
 .dragHandleGrouped {
   @include admin.admin-list-row-action;
-  width: auto;
-  min-width: calc(2.75rem * #{admin.$admin-compact} + #{vars.$spacing-md});
+  width: 30px;
+  min-width: 30px;
   height: auto !important;
   min-height: 100%;
   border: none;
   border-right: 1px solid vars.$border-color-subtle;
   border-radius: 0;
+  background: transparent;
   cursor: grab;
 
   .dragIcon {
-    opacity: 0.45;
+    opacity: 0.4;
   }
 
   &:hover {
     border: none;
     border-right: 1px solid vars.$border-color-subtle;
     background: vars.$surface-hover;
-    color: vars.$text-secondary;
+    color: var(--color-accent-pink);
 
     .dragIcon {
-      opacity: 0.85;
+      opacity: 0.95;
     }
   }
 

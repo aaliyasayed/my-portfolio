@@ -15,7 +15,6 @@ import {
 } from '@/lib/portfolio-defaults';
 import { emptySkillItem } from '@/features/admin/empty-items';
 import {
-  BackgroundFields,
   Field,
   FieldRow,
   NumberField,
@@ -113,16 +112,12 @@ export function SkillsEditor({ data, onChange }: { data: PortfolioData; onChange
           the <strong>Light Dock row</strong>, the <strong>Hero Core Stack strip</strong>, and the{' '}
           <strong>Hero Summary Modal tags</strong>.
         </SyncNotice>
-        <BackgroundFields
-          background={skills.background}
-          onChange={(background) => setSkills({ background })}
-          highlighted={skills.highlighted}
-          onHighlightedChange={(highlighted) => setSkills({ highlighted })}
+        <Field
+          label="Kicker heading"
+          value={skills.heading}
+          fullWidth
+          onChange={(heading) => setSkills({ heading })}
         />
-        <FieldRow>
-          <Field label="Kicker heading" value={skills.heading} onChange={(heading) => setSkills({ heading })} />
-          <Field label="Subheading" value={skills.subheading} onChange={(subheading) => setSkills({ subheading })} />
-        </FieldRow>
         <FieldRow>
           <Field
             label="Chaos heading (primary)"

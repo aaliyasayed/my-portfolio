@@ -3,7 +3,6 @@
 import type { PortfolioData } from '@/lib/types';
 import { emptyAcademicItem, emptyCertificationItem } from '@/features/admin/empty-items';
 import {
-  BackgroundFields,
   Field,
   FieldRow,
   MediaField,
@@ -47,16 +46,12 @@ export function EducationEditor({ data, onChange }: { data: PortfolioData; onCha
       <PanelHeader title="Education" description="Academics, certifications, and section headings." />
       <BlockHeader title="Section settings" />
       <div className={styles.settingsBlock}>
-        <BackgroundFields
-          background={education.background}
-          onChange={(background) => setEdu({ background })}
-          highlighted={education.highlighted}
-          onHighlightedChange={(highlighted) => setEdu({ highlighted })}
+        <Field
+          label="Kicker heading"
+          value={education.heading}
+          fullWidth
+          onChange={(heading) => setEdu({ heading })}
         />
-        <FieldRow>
-          <Field label="Kicker heading" value={education.heading} onChange={(heading) => setEdu({ heading })} />
-          <Field label="Subheading" value={education.subheading} onChange={(subheading) => setEdu({ subheading })} />
-        </FieldRow>
         <FieldRow>
           <Field
             label="Display heading (primary)"

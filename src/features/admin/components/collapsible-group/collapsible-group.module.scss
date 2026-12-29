@@ -9,8 +9,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: vars.$spacing-md;
-  padding: vars.$spacing-lg vars.$spacing-xl;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem 0.55rem 0.45rem;
   border-bottom: 1px solid transparent;
 }
 
@@ -29,8 +29,8 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: vars.$spacing-md;
-  padding: 0;
+  gap: 0.55rem;
+  padding: 0.15rem 0;
   min-width: 0;
   border: none;
   border-radius: 0;
@@ -49,10 +49,10 @@
 
 .collapsibleChevron {
   flex-shrink: 0;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-right: 2px solid vars.$text-muted;
-  border-bottom: 2px solid vars.$text-muted;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-right: 1.75px solid vars.$text-muted;
+  border-bottom: 1.75px solid vars.$text-muted;
   transform: rotate(-45deg);
   transition: transform vars.$transition-speed vars.$transition-smooth;
 }
@@ -64,19 +64,21 @@
 .collapsibleTitles {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.1rem;
   min-width: 0;
 }
 
 .collapsibleTitle {
-  font-size: 1rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: vars.$text-primary;
+  line-height: 1.3;
 }
 
 .collapsibleSummary {
-  font-size: 0.875rem;
+  font-size: 0.76rem;
   color: vars.$text-muted;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -92,5 +94,5 @@
 
 .collapsibleInner {
   @include admin.admin-field-grid(2);
-  padding: vars.$spacing-xl;
+  padding: 1rem 1.15rem 1.15rem;
 }

@@ -3,7 +3,6 @@
 import type { PortfolioData } from '@/lib/types';
 import { emptyJobItem } from '@/features/admin/empty-items';
 import {
-  BackgroundFields,
   Field,
   FieldRow,
   FieldRow3,
@@ -57,16 +56,12 @@ export function ExperienceEditor({ data, onChange }: { data: PortfolioData; onCh
           <strong>Hero Summary Modal timeline</strong>, and <strong>Impact Metrics</strong> company
           summary.
         </SyncNotice>
-        <BackgroundFields
-          background={experience.background}
-          onChange={(background) => setExp({ background })}
-          highlighted={experience.highlighted}
-          onHighlightedChange={(highlighted) => setExp({ highlighted })}
+        <Field
+          label="Kicker heading"
+          value={experience.heading}
+          fullWidth
+          onChange={(heading) => setExp({ heading })}
         />
-        <FieldRow>
-          <Field label="Kicker heading" value={experience.heading} onChange={(heading) => setExp({ heading })} />
-          <Field label="Subheading" value={experience.subheading} onChange={(subheading) => setExp({ subheading })} />
-        </FieldRow>
         <FieldRow3>
           <Field
             label="Display heading (primary)"

@@ -632,6 +632,7 @@ export function MediaField({
   folder,
   compact,
   fullWidth = true,
+  hint,
 }: {
   label?: string;
   value: string;
@@ -639,21 +640,23 @@ export function MediaField({
   folder: MediaFolder;
   compact?: boolean;
   fullWidth?: boolean;
+  hint?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  const isPreviewableImage =
-    folder !== 'resumes' &&
-    Boolean(value?.trim()) &&
-    (/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(value.trim()) ||
-      value.trim().startsWith('/') ||
-      value.trim().startsWith('http'));
+  const trimmed = value?.trim() || '';
+  const isResume = folder === 'resumes';
+  const showImagePreview = !isResume && Boolean(trimmed) && failedSrc !== trimmed;
+  const isBrokenImage = !isResume && Boolean(trimmed) && failedSrc === trimmed;
+  const showResumeLink = isResume && Boolean(trimmed) && /^(https?:\/\/|\/)/i.test(trimmed);
 
   const upload = async (file: File) => {
     setUploading(true);
     setUploadError(null);
+    setFailedSrc(null);
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -673,7 +676,7 @@ export function MediaField({
     <input
       ref={inputRef}
       type="file"
-      accept={folder === 'resumes' ? 'application/pdf,image/*' : 'image/*'}
+      accept={isResume ? 'application/pdf,image/*' : 'image/*'}
       hidden
       onChange={(e) => {
         const file = e.target.files?.[0];
@@ -719,25 +722,64 @@ export function MediaField({
     <div className={fieldClass(fullWidth)}>
       {label && <label className={styles.label}>{label}</label>}
       <div className={styles.mediaRow}>
-        {isPreviewableImage && (
+        {!isResume && (
           <div className={styles.mediaPreview}>
-            <img src={value.trim()} alt="" className={styles.mediaPreviewImg} />
+            {showImagePreview ? (
+              <>
+                <img
+                  src={trimmed}
+                  alt={label ? `${label} preview` : 'Image preview'}
+                  className={styles.mediaPreviewImg}
+                  onError={() => setFailedSrc(trimmed)}
+                />
+                <button
+                  type="button"
+                  className={styles.mediaClearBtn}
+                  onClick={() => {
+                    onChange('');
+                    setFailedSrc(null);
+                  }}
+                  aria-label="Clear image"
+                  title="Clear image"
+                >
+                  ×
+                </button>
+              </>
+            ) : isBrokenImage ? (
+              <span className={styles.mediaPlaceholder}>Failed</span>
+            ) : (
+              <span className={styles.mediaPlaceholder}>No image</span>
+            )}
           </div>
         )}
         <div className={styles.mediaInputCol}>
           <input
             className={styles.input}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="R2 public URL or /path"
+            onChange={(e) => {
+              setFailedSrc(null);
+              onChange(e.target.value);
+            }}
+            placeholder={isResume ? 'Resume PDF URL (R2 or /path)' : 'Image URL (R2 or /path)'}
           />
           <div className={styles.mediaActions}>
             {fileInput}
             {uploadButton}
+            {showResumeLink && (
+              <a
+                href={trimmed}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.mediaOpenLink}
+              >
+                PDF ↗
+              </a>
+            )}
             <span className={styles.hint}>Cloudflare R2 ({folder}/)</span>
           </div>
         </div>
       </div>
+      {hint && <p className={styles.hint}>{hint}</p>}
       {uploadError && <p className={`${styles.hint} ${styles.hintError}`}>{uploadError}</p>}
     </div>
   );

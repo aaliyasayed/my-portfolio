@@ -2,7 +2,6 @@
 
 import type { PortfolioData } from '@/lib/types';
 import {
-  BackgroundFields,
   Field,
   FieldRow,
   FieldRow3,
@@ -24,24 +23,24 @@ export function AboutEditor({ data, onChange }: { data: PortfolioData; onChange:
     <div className={styles.panel}>
       <PanelHeader
         title="About & Profile"
-        description="Single profile source for your bio, years of experience, portrait, manifesto, resume, and social links."
+        description="Single profile source for your bio, years of experience, portrait, manifesto, regional resumes, and social links."
       />
-      <BlockHeader title="Section & Shared Profile" />
+      <BlockHeader title="Shared Profile" />
       <div className={styles.settingsBlock}>
         <SyncNotice>
           Years of experience, career start year, portrait, badge text, and social links entered
           here automatically populate the <strong>Hero</strong>, <strong>Summary Modal</strong>,{' '}
           <strong>Impact Metrics</strong>, and <strong>Contact</strong> sections.
         </SyncNotice>
-        <BackgroundFields
-          background={about.background}
-          onChange={(background) => setAbout({ background })}
-          highlighted={about.highlighted}
-          onHighlightedChange={(highlighted) => setAbout({ highlighted })}
-        />
         <FieldRow>
           <Field label="Section kicker heading" value={about.heading} onChange={(heading) => setAbout({ heading })} />
-          <Field label="Subheading" value={about.subheading} onChange={(subheading) => setAbout({ subheading })} />
+          <Field
+            label="Portrait badge text"
+            value={about.badgeText ?? ''}
+            placeholder="Co-Founder · Mentigo.app"
+            hint="Shown on both About portrait and Summary Modal."
+            onChange={(badgeText) => setAbout({ badgeText })}
+          />
         </FieldRow>
         <FieldRow3>
           <Field
@@ -63,14 +62,6 @@ export function AboutEditor({ data, onChange }: { data: PortfolioData; onChange:
             onChange={(yearsLabel) => setAbout({ yearsLabel })}
           />
         </FieldRow3>
-        <Field
-          label="Portrait badge text"
-          value={about.badgeText ?? ''}
-          placeholder="Co-Founder · Mentigo.app"
-          hint="Shown on both About portrait and Hero Summary Modal."
-          onChange={(badgeText) => setAbout({ badgeText })}
-          fullWidth
-        />
         <MediaField label="Photo" value={about.imageUrl} onChange={(imageUrl) => setAbout({ imageUrl })} folder="photos" />
       </div>
 
@@ -116,7 +107,30 @@ export function AboutEditor({ data, onChange }: { data: PortfolioData; onChange:
             onChange={(resumeButtonText) => setAbout({ resumeButtonText })}
           />
         </FieldRow>
-        <MediaField label="Resume PDF URL" value={about.resumeUrl} onChange={(resumeUrl) => setAbout({ resumeUrl })} folder="resumes" />
+      </div>
+
+      <SectionDivider />
+      <BlockHeader title="Regional Resumes (Auto-detected by Location)" />
+      <div className={styles.settingsBlock}>
+        <SyncNotice>
+          Visitors from <strong>UAE (AE)</strong> automatically see the UAE resume; all other
+          visitors see the <strong>India / Default</strong> resume via Cloudflare{' '}
+          <code>cf-ipcountry</code>. Test locally with <code>?country=AE</code> or{' '}
+          <code>?country=IN</code>.
+        </SyncNotice>
+        <MediaField
+          label="Resume PDF (India / Default)"
+          value={about.resumeUrl}
+          onChange={(resumeUrl) => setAbout({ resumeUrl })}
+          folder="resumes"
+        />
+        <MediaField
+          label="Resume PDF (UAE)"
+          value={about.resumeUrlUae ?? ''}
+          onChange={(resumeUrlUae) => setAbout({ resumeUrlUae })}
+          folder="resumes"
+          hint="Optional. Falls back to India / Default resume if left blank."
+        />
       </div>
 
       <SectionDivider />

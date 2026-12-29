@@ -5,6 +5,7 @@ import type { EditorOnChange } from '@/features/admin/types';
 import type { AdminNavIconId } from '@/features/admin/components/nav-icons';
 import {
   HeroEditor,
+  SummaryEditor,
   AboutEditor,
   ImpactMetricsEditor,
   SkillsEditor,
@@ -59,10 +60,19 @@ export const navEntries: NavEntry[] = [
       {
         type: 'tab',
         id: 'hero',
-        label: 'Hero & Summary',
+        label: 'Hero',
         icon: 'hero',
         sectionKey: 'hero',
         Editor: HeroEditor,
+      },
+      {
+        type: 'tab',
+        id: 'summaryModal',
+        label: 'Summary Modal',
+        icon: 'summary',
+        sectionKey: 'hero',
+        count: (d) => d.hero.summaryModal?.projectTypes?.length ?? 0,
+        Editor: SummaryEditor,
       },
       {
         type: 'tab',

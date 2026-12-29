@@ -1,4 +1,5 @@
 export { HeroEditor } from './hero';
+export { SummaryEditor } from './summary';
 export { AboutEditor } from './about';
 export { ImpactMetricsEditor } from './impact-metrics';
 export { SkillsEditor } from './skills';

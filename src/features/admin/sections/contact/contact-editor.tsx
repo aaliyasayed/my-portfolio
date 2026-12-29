@@ -3,7 +3,6 @@
 import type { FooterData, PortfolioData } from '@/lib/types';
 import { DEFAULT_FOOTER_DATA } from '@/lib/portfolio-defaults';
 import {
-  BackgroundFields,
   Field,
   FieldRow,
   FieldRow3,
@@ -28,26 +27,16 @@ export function ContactEditor({ data, onChange }: { data: PortfolioData; onChang
     <div className={styles.panel}>
       <PanelHeader
         title="Contact & Footer"
-        description="Contact details, form copy, closing CTA banner, and telemetry footer."
+        description="Contact details, regional locations (India / UAE), form copy, and closing footer."
       />
-      <BlockHeader title="Section settings" />
-      <div className={styles.settingsBlock}>
-        <SyncNotice>
-          Location syncs automatically to the <strong>Hero Summary Modal</strong> and{' '}
-          <strong>Telemetry Footer</strong>. Social links are managed once in{' '}
-          <strong>About &amp; Profile</strong>.
-        </SyncNotice>
-        <BackgroundFields
-          background={contact.background}
-          onChange={(background) => setContact({ background })}
-          highlighted={contact.highlighted}
-          onHighlightedChange={(highlighted) => setContact({ highlighted })}
-        />
-      </div>
 
-      <SectionDivider />
       <BlockHeader title="Get in touch" />
       <div className={styles.settingsBlock}>
+        <SyncNotice>
+          Location syncs automatically to the <strong>Summary Modal</strong> and{' '}
+          <strong>Telemetry Footer</strong> based on visitor country (<code>cf-ipcountry</code>).
+          Social links are managed once in <strong>About &amp; Profile</strong>.
+        </SyncNotice>
         <FieldRow>
           <Field label="Heading" value={contact.heading} onChange={(heading) => setContact({ heading })} />
           <Field label="Subheading" value={contact.subheading} onChange={(subheading) => setContact({ subheading })} />
@@ -67,19 +56,30 @@ export function ContactEditor({ data, onChange }: { data: PortfolioData; onChang
       </div>
 
       <SectionDivider />
-      <BlockHeader title="Contact details" />
+      <BlockHeader title="Contact Details & Regional Location" />
       <div className={styles.settingsBlock}>
-        <FieldRow>
-          <Field label="Email" value={contact.email} onChange={(email) => setContact({ email })} type="email" />
-          <Field label="Location" value={contact.location ?? ''} onChange={(location) => setContact({ location })} />
-        </FieldRow>
-        <RichTextField
-          label="Phone"
-          value={contact.phone ?? ''}
-          onChange={(phone) => setContact({ phone })}
-          minHeight={100}
-          hint="Use line breaks or links for multiple numbers."
+        <Field
+          label="Email"
+          value={contact.email}
+          onChange={(email) => setContact({ email })}
+          type="email"
+          fullWidth
         />
+        <FieldRow>
+          <Field
+            label="Location (India / Default)"
+            value={contact.location ?? ''}
+            placeholder="Bangalore, India"
+            onChange={(location) => setContact({ location })}
+          />
+          <Field
+            label="Location (UAE)"
+            value={contact.locationUae ?? ''}
+            placeholder="Dubai, UAE"
+            hint="Shown automatically to UAE (AE) visitors."
+            onChange={(locationUae) => setContact({ locationUae })}
+          />
+        </FieldRow>
       </div>
 
       <SectionDivider />
@@ -119,29 +119,18 @@ export function ContactEditor({ data, onChange }: { data: PortfolioData; onChang
             onChange={(secondaryCtaHref) => setFooter({ secondaryCtaHref })}
           />
         </FieldRow3>
-        <FieldRow3>
+        <FieldRow>
           <Field
             label="Telemetry stack badge"
             value={footer.telemetryBadge ?? ''}
             onChange={(telemetryBadge) => setFooter({ telemetryBadge })}
           />
           <Field
-            label="Wordmark (primary)"
-            value={footer.wordmarkPrimary ?? ''}
-            onChange={(wordmarkPrimary) => setFooter({ wordmarkPrimary })}
+            label="Copyright holder name"
+            value={footer.copyrightName ?? ''}
+            onChange={(copyrightName) => setFooter({ copyrightName })}
           />
-          <Field
-            label="Wordmark (accent)"
-            value={footer.wordmarkAccent ?? ''}
-            onChange={(wordmarkAccent) => setFooter({ wordmarkAccent })}
-          />
-        </FieldRow3>
-        <Field
-          label="Copyright holder name"
-          value={footer.copyrightName ?? ''}
-          onChange={(copyrightName) => setFooter({ copyrightName })}
-          fullWidth
-        />
+        </FieldRow>
       </div>
 
       <SectionDivider />
