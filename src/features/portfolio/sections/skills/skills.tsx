@@ -381,7 +381,12 @@ export const Skills = memo(({ skills, sectionNumber }: SkillsProps) => {
 
         // Push scattered tiles left/right so the center Chaos heading stays readable
         chaosX[i] = (i % 2 ? 1 : -1) * (0.18 + 0.3 * h1) * stageW;
-        chaosY[i] = (-0.42 + 0.84 * h2) * stageH;
+        let cy = (-0.42 + 0.84 * h2) * stageH;
+        // On narrow mobile screens, clear the center heading band vertically
+        if (isMobile && cy > -0.16 * stageH && cy < 0.14 * stageH) {
+          cy = i % 2 ? 0.2 * stageH : -0.22 * stageH;
+        }
+        chaosY[i] = cy;
         chaosRot[i] = (h3 - 0.5) * 36;
         chaosScale[i] = 0.85 + 0.35 * h4;
 

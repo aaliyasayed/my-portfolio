@@ -38,7 +38,7 @@
   top: 38%;
   text-align: center;
   pointer-events: none;
-  z-index: 10;
+  z-index: 25;
   padding: 0 1.25rem;
   will-change: opacity, transform;
 }
@@ -50,7 +50,7 @@
   top: -30px;
   text-align: center;
   pointer-events: none;
-  z-index: 10;
+  z-index: 25;
   padding: 0 1.25rem;
   opacity: 0;
   will-change: opacity, transform;
