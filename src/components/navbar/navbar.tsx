@@ -74,8 +74,17 @@ export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) 
     if (!mobileMenuOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileMenuOpen]);
 
@@ -147,37 +156,36 @@ export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) 
             </Link>
           </div>
 
-          <nav aria-label="Primary" className={styles.pillNav}>
-            {displayNavItems.map((item) => {
-              const href = isRouteHref(item.href)
-                ? item.href
-                : pathname === '/'
-                  ? `#${item.id}`
-                  : `/#${item.id}`;
-              const active = isItemActive(item);
-              return isRouteHref(item.href) ? (
-                <Link
-                  key={item.id}
-                  href={href}
-                  className={`${styles.navLink} ${active ? styles.active : ''}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              ) : (
-                <a
-                  key={item.id}
-                  href={href}
-                  className={`${styles.navLink} ${active ? styles.active : ''}`}
-                  onClick={(e) => handleNavClick(e, item.id)}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
-
           <div className={styles.right}>
+            <nav aria-label="Primary" className={styles.pillNav}>
+              {displayNavItems.map((item) => {
+                const href = isRouteHref(item.href)
+                  ? item.href
+                  : pathname === '/'
+                    ? `#${item.id}`
+                    : `/#${item.id}`;
+                const active = isItemActive(item);
+                return isRouteHref(item.href) ? (
+                  <Link
+                    key={item.id}
+                    href={href}
+                    className={`${styles.navLink} ${active ? styles.active : ''}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  <a
+                    key={item.id}
+                    href={href}
+                    className={`${styles.navLink} ${active ? styles.active : ''}`}
+                    onClick={(e) => handleNavClick(e, item.id)}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </nav>
             {hasResumeUrl && (
               <a
                 href={trimmedResumeUrl}
