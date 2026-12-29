@@ -20,6 +20,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Navbar
+        brandName={portfolio.meta.brandName || portfolio.meta.seo.siteName}
+        ctaLabel={portfolio.meta.ctaLabel}
         resumeUrl={portfolio.about.resumeUrl}
         resumeLabel={portfolio.about.resumeButtonText}
       />

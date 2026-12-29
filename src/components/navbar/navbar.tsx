@@ -14,11 +14,18 @@ function isRouteHref(href: string): boolean {
 }
 
 interface NavbarProps {
+  brandName?: string;
+  ctaLabel?: string;
   resumeUrl?: string;
   resumeLabel?: string;
 }
 
-export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) => {
+export const Navbar = memo(({
+  brandName = 'aliya.sayed',
+  ctaLabel = "Let's Talk ↗",
+  resumeUrl,
+  resumeLabel = 'Resume',
+}: NavbarProps) => {
   const pathname = usePathname();
   const { activeSection, navigateTo, navItems } = useNavigation();
   const { trackCtaClick } = useTracking();
@@ -152,7 +159,7 @@ export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) 
               aria-label="Aliya Sayed home"
             >
               <BrandMark size={24} />
-              <span className={styles.brandText}>aliya.sayed</span>
+              <span className={styles.brandText}>{brandName}</span>
             </Link>
           </div>
 
@@ -205,7 +212,7 @@ export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) 
               onClick={(e) => handleJump(e, SECTION_IDS.CONTACT, 'contact')}
               className={`${styles.ctaBtn} ${styles.talkBtn}`}
             >
-              <span>Let&apos;s Talk ↗</span>
+              <span>{ctaLabel}</span>
             </Link>
             <button
               type="button"
@@ -272,7 +279,7 @@ export const Navbar = memo(({ resumeUrl, resumeLabel = 'Resume' }: NavbarProps) 
               onClick={(e) => handleJump(e, SECTION_IDS.CONTACT, 'mobile-contact')}
               className={`${styles.ctaBtn} ${styles.talkBtn}`}
             >
-              <span>Let&apos;s Talk ↗</span>
+              <span>{ctaLabel}</span>
             </Link>
           </div>
         </nav>
