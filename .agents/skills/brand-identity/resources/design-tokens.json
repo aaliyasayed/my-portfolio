@@ -1,6 +1,6 @@
 {
   "meta": {
-    "brand_name": "Aliya Sayed Portfolio (aliya.dev)",
+    "brand_name": "Aliya Sayed Portfolio (aliya.sayed)",
     "description": "Implemented design tokens for the Celer-inspired public portfolio and minimalist /admin CMS dashboard. Source of truth: src/styles/_css-variables.scss and src/features/admin/shell/admin-shell.module.scss."
   },
   "colors": {
@@ -87,10 +87,33 @@
     }
   },
   "typography": {
-    "font_family_display": ["Geist", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
-    "font_family_body": ["Geist", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
-    "font_family_serif_accent": ["Instrument Serif", "Georgia", "Times New Roman", "serif"],
-    "font_family_mono": ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+    "font_family_display": [
+      "Geist",
+      "-apple-system",
+      "BlinkMacSystemFont",
+      "Segoe UI",
+      "sans-serif"
+    ],
+    "font_family_body": [
+      "Geist",
+      "-apple-system",
+      "BlinkMacSystemFont",
+      "Segoe UI",
+      "sans-serif"
+    ],
+    "font_family_serif_accent": [
+      "Instrument Serif",
+      "Georgia",
+      "Times New Roman",
+      "serif"
+    ],
+    "font_family_mono": [
+      "Geist Mono",
+      "ui-monospace",
+      "SFMono-Regular",
+      "Menlo",
+      "monospace"
+    ],
     "scale_fluid": {
       "hero": "clamp(2.5rem, 1.5rem + 4.2vw, 5.25rem)",
       "h2": "clamp(2rem, 1.35rem + 2.4vw, 3.5rem)",
@@ -176,23 +199,27 @@
     }
   },
   "brand_mark": {
+    "name": "Studio a.",
+    "source": "public/icons/favicon.svg & src/components/brand-mark/brand-mark.tsx",
     "view_box": "0 0 32 32",
-    "bars": [
-      {
-        "position": "top",
-        "rect": { "x": 11, "y": 7.5, "width": 18, "height": 4, "rx": 2 },
-        "gradient": ["#ffd27a (0%)", "#ff8a4a (55%)", "#ff3fa0 (100%)"]
-      },
-      {
-        "position": "middle",
-        "rect": { "x": 3, "y": 14, "width": 26, "height": 4, "rx": 2 },
-        "gradient": ["#ff3fa0 (0%)", "#d02ab0 (50%)", "#6a34e0 (100%)"]
-      },
-      {
-        "position": "bottom",
-        "rect": { "x": 8, "y": 20.5, "width": 21, "height": 4, "rx": 2 },
-        "gradient": ["#4a52ff (0%)", "#3aa8ff (55%)", "#40f0ff (100%)"]
-      }
-    ]
+    "squircle": {
+      "width": 32,
+      "height": 32,
+      "rx": 8,
+      "fill": "#000000",
+      "inner_fill": "#121116",
+      "border": "rgba(255, 255, 255, 0.14)"
+    },
+    "glyph": {
+      "letterform": "Geometric lowercase 'a' (circle + rounded stem)",
+      "color": "#f4f3f7"
+    },
+    "period": {
+      "cx": 24.4,
+      "cy": 20.8,
+      "r": 2.4,
+      "color": "#ff3fa0",
+      "glow": "radialGradient #ff3fa0 (0.65 -> 0)"
+    }
   }
 }
