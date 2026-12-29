@@ -13,6 +13,7 @@
   },
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://aaliyasayed.com",
+    "DB_ENV": "production",
   },
   "d1_databases": [
     {
@@ -33,6 +34,8 @@
   "previews": {
     "vars": {
       "NEXT_PUBLIC_SITE_URL": "https://aaliyasayed.com",
+      // Change to "preview" (or your preview DB name) once previews use a dedicated D1 instance.
+      "DB_ENV": "production",
     },
     "d1_databases": [
       {

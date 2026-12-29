@@ -65,6 +65,10 @@ export interface PortfolioMetaSeo {
 
 /** SEO, optional site-wide particles, and navbar links. */
 export interface PortfolioMeta {
+  /** Brand wordmark displayed in the navbar (e.g. `aliya.sayed`). */
+  brandName?: string;
+  /** Primary navbar CTA label (e.g. `Let's Talk ↗`). */
+  ctaLabel?: string;
   /** Animated particle backdrop for the whole site. */
   particles?: SiteParticles;
   navigation: NavigationItem[];
@@ -75,9 +79,28 @@ export function isSiteParticlesEnabled(particles?: SiteParticles): boolean {
   return particles?.enabled !== false;
 }
 
+export interface HeroSummaryProjectType {
+  title: string;
+  description: string;
+}
+
+export interface HeroSummaryModalData {
+  kicker?: string;
+  titlePrimary?: string;
+  titleAccent?: string;
+  lead?: string;
+  ctaLabel?: string;
+  projectTypes?: HeroSummaryProjectType[];
+}
+
 export interface HeroData {
   heading: string;
   greeting: string;
+  roleBadge?: string;
+  headlinePrefix?: string;
+  flipWords?: string[];
+  summaryButtonText?: string;
+  summaryModal?: HeroSummaryModalData;
   tagline?: string;
   description?: string;
   stats?: string[];
@@ -93,7 +116,11 @@ export interface AboutItem {
   heading: string;
   subheading: string;
   yearsOfExperience?: string;
+  careerStartYear?: string;
   yearsLabel?: string;
+  badgeText?: string;
+  manifestoText?: string;
+  manifestoHighlight?: string;
   imageUrl: string;
   contactButtonText: string;
   resumeUrl: string;
@@ -105,6 +132,71 @@ export interface AboutItem {
   codepen?: string;
   whatsappNumber?: string;
   whatsappMessage?: string;
+}
+
+export type ImpactMetricVizType = 'progress' | 'comparison' | 'sparkline' | 'status';
+
+export interface ImpactMetricRow {
+  value: string;
+  accentValue?: boolean;
+  title: string;
+  description: string;
+  vizType: ImpactMetricVizType;
+  vizLeftLabel?: string;
+  vizRightLabel?: string;
+  /** 0..1 fill ratio for progress/comparison bars */
+  vizProgress?: number;
+  vizCompareBaselineLabel?: string;
+  vizCompareBaselineValue?: string;
+  vizCompareTargetLabel?: string;
+  vizCompareTargetValue?: string;
+  vizStatusLabel?: string;
+  vizStatusBadge?: string;
+}
+
+export interface ImpactMetricsData {
+  kickerLabel?: string;
+  headingPrimary: string;
+  headingMuted: string;
+  lead: string;
+  items: ImpactMetricRow[];
+}
+
+export type OrbitSkillIconId =
+  | 'react'
+  | 'nextjs'
+  | 'typescript'
+  | 'javascript'
+  | 'redux'
+  | 'html5'
+  | 'css3'
+  | 'scss'
+  | 'tailwind'
+  | 'wcag'
+  | 'nodejs'
+  | 'express'
+  | 'git'
+  | 'docker'
+  | 'playwright'
+  | 'jest'
+  | 'graphql'
+  | 'cloudflare'
+  | 'figma'
+  | 'vite';
+
+export interface OrbitSkillItem {
+  id: OrbitSkillIconId;
+  name: string;
+  note: string;
+}
+
+export type SkillPillarDiagramType = 'architecture' | 'performance' | 'workflow';
+
+export interface SkillPillarItem {
+  title: string;
+  description: string;
+  diagramType: SkillPillarDiagramType;
+  diagramMetric?: string;
 }
 
 export interface SkillItem {
@@ -119,6 +211,17 @@ export interface SkillsData {
   highlighted?: boolean;
   heading: string;
   subheading: string;
+  chaosHeadingPrimary?: string;
+  chaosHeadingMuted?: string;
+  orbitHeadingPrimary?: string;
+  orbitHeadingMuted?: string;
+  hubTitle?: string;
+  hubSubtitle?: string;
+  lightHeadingPrimary?: string;
+  lightHeadingMuted?: string;
+  lightLead?: string;
+  orbitSkills?: OrbitSkillItem[];
+  pillars?: SkillPillarItem[];
   items: SkillItem[];
 }
 
@@ -137,12 +240,16 @@ export interface JobItem {
 export interface ExperienceData {
   heading: string;
   subheading: string;
+  displayHeadingPrimary?: string;
+  displayHeadingMuted?: string;
+  displayHeadingAccent?: string;
   jobs: JobItem[];
   background?: Background;
   highlighted?: boolean;
 }
 
 export interface AcademicItem {
+  level?: string;
   degree: string;
   school: string;
   dateRange: string;
@@ -164,6 +271,8 @@ export interface CertificationItem {
 export interface EducationData {
   heading: string;
   subheading: string;
+  displayHeadingPrimary?: string;
+  displayHeadingMuted?: string;
   background?: Background;
   highlighted?: boolean;
   academics: AcademicItem[];
@@ -200,6 +309,10 @@ export interface ProjectsPageData {
   navLabel?: string;
   heading: string;
   subheading: string;
+  featuredHeadingPrimary?: string;
+  featuredHeadingMuted?: string;
+  featuredLead?: string;
+  viewAllLabel?: string;
   items?: ProjectItem[];
 }
 
@@ -227,7 +340,24 @@ export interface CaseStudiesPageData {
   navLabel?: string;
   heading: string;
   subheading: string;
+  featuredKicker?: string;
+  featuredSummarySub?: string;
+  readMoreLabel?: string;
+  highlightTerms?: string[];
   items: CaseStudyItem[];
+}
+
+export interface FooterData {
+  ctaHeadingPrimary?: string;
+  ctaHeadingMuted?: string;
+  ctaHeadingAccent?: string;
+  primaryCtaLabel?: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+  telemetryBadge?: string;
+  wordmarkPrimary?: string;
+  wordmarkAccent?: string;
+  copyrightName?: string;
 }
 
 export interface ContactData {
@@ -254,12 +384,14 @@ export interface ContactData {
     success: { title: string; text: string };
     error: { title: string; text: string };
   };
+  footer?: FooterData;
 }
 
 /** Full portfolio document as stored in the D1 `portfolio.data` column. */
 export interface PortfolioData {
   hero: HeroData;
   about: AboutItem;
+  impactMetrics?: ImpactMetricsData;
   skills: SkillsData;
   experience: ExperienceData;
   education: EducationData;

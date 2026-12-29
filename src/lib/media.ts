@@ -1,7 +1,7 @@
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
-const ALLOWED_FOLDERS = new Set(['photos', 'logos', 'resumes', 'bgs']);
+const ALLOWED_FOLDERS = new Set(['photos', 'logos', 'resumes', 'bgs', 'projects', 'case-studies']);
 
 export function getR2PublicBaseUrl(): string {
   const base = process.env.R2_PUBLIC_BASE_URL?.replace(/\/$/, '');
