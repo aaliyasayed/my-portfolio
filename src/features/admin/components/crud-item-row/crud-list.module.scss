@@ -1,0 +1,185 @@
+@use '../../../../styles/variables' as vars;
+@use '../../../../styles/focus-ring' as focus;
+@use '../../styles/admin-mixins' as admin;
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: vars.$spacing-sm;
+}
+
+.toolbarControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.searchInput {
+  @include admin.admin-control-shell;
+  flex: 1;
+  min-width: 180px;
+  max-width: 320px;
+  min-height: calc(2.75rem * 0.675);
+  padding: 0.35rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.84rem;
+  color: var(--color-text-primary);
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  &:focus {
+    outline: none;
+    @include admin.admin-control-focus;
+  }
+}
+
+.filterGroup {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+}
+
+.filterBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.65rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    color vars.$transition-speed vars.$transition-smooth,
+    background-color vars.$transition-speed vars.$transition-smooth;
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+
+  @include focus.focus-ring;
+}
+
+.filterBtnActive {
+  color: var(--color-accent-pink);
+  background: var(--color-accent-surface);
+  font-weight: 600;
+}
+
+.createBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: calc(2.75rem * 0.675);
+  padding: 0.42rem 0.9rem;
+  border-radius: vars.$border-radius;
+  border: 1px solid vars.$primary-border;
+  background: var(--gradient-btn);
+  color: var(--color-on-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform vars.$transition-speed vars.$transition-smooth,
+    filter vars.$transition-speed vars.$transition-smooth,
+    box-shadow vars.$transition-speed vars.$transition-smooth;
+
+  &:hover {
+    color: var(--color-on-primary);
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  @include focus.focus-ring;
+}
+
+.hintBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.hintAction {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--color-accent-pink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  @include focus.focus-ring;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1.5rem;
+  border-radius: 12px;
+  border: 1px dashed var(--color-border);
+  background: var(--color-bg-elevated);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  max-width: 360px;
+  line-height: 1.45;
+}
+
+.settingsWrap {
+  margin-bottom: vars.$spacing-xs;
+}
+
+.settingsGrid {
+  grid-column: 1 / -1;
+  @include admin.admin-field-grid(2);
+}
+
+.plainList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}

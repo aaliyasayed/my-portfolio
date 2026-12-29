@@ -12,10 +12,10 @@ import { validatePortfolioDetailed, type PortfolioSectionKey } from '@/lib/valid
 function revalidateAffectedRoutes(sections?: PortfolioSectionKey[]) {
   revalidatePath('/', 'layout');
   if (!sections || sections.includes('projects') || sections.includes('meta')) {
-    revalidatePath('/projects');
+    revalidatePath('/projects', 'layout');
   }
   if (!sections || sections.includes('caseStudies') || sections.includes('meta')) {
-    revalidatePath('/case-studies');
+    revalidatePath('/case-studies', 'layout');
   }
   revalidatePath('/sitemap.xml');
 }

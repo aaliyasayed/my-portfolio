@@ -1,8 +1,10 @@
 import type {
   AcademicItem,
+  CaseStudyItem,
   CertificationItem,
   JobItem,
   NavigationItem,
+  ProjectItem,
   SkillItem,
 } from '@/lib/types';
 
@@ -48,4 +50,41 @@ export const emptyCertificationItem = (): CertificationItem => ({
   credentialId: '',
   logoUrl: '',
   credentialUrl: '',
+});
+
+export const emptyProjectItem = (): ProjectItem => ({
+  slug: `project-${Date.now()}`,
+  title: 'New Project',
+  tagline: '',
+  summary: '',
+  category: 'Web App',
+  year: String(new Date().getFullYear()),
+  role: 'Frontend Engineer',
+  featured: false,
+  coverImage: '',
+  liveUrl: '',
+  repoUrl: '',
+  metrics: [],
+  techStack: [],
+  challenge: '',
+  architecture: '',
+  outcome: '',
+});
+
+export const emptyCaseStudyItem = (): CaseStudyItem => ({
+  slug: `case-study-${Date.now()}`,
+  title: 'New Case Study',
+  subtitle: '',
+  category: 'Performance',
+  readTime: '5 min read',
+  publishedAt: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+  featured: false,
+  coverImage: '',
+  metrics: [],
+  tags: [],
+  challenge: '',
+  approach: '',
+  outcome: '',
+  bodyHtml: '',
+  relatedProjectSlug: '',
 });

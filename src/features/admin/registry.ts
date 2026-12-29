@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import type { PortfolioData } from '@/lib/types';
 import type { PortfolioSectionKey } from '@/lib/validations';
-import type { EditorOnChange } from '@/features/admin/types';
+import type { EditorProps } from '@/features/admin/types';
 import type { AdminNavIconId } from '@/features/admin/components/nav-icons';
 import {
   HeroEditor,
@@ -17,7 +17,7 @@ import { MetaDataEditor } from '@/features/admin/meta';
 import { ProjectsEditor } from '@/features/admin/projects';
 import { CaseStudiesEditor } from '@/features/admin/case-studies';
 
-type EditorComponent = ComponentType<{ data: PortfolioData; onChange: EditorOnChange }>;
+type EditorComponent = ComponentType<EditorProps>;
 
 export type NavTabOption = {
   type: 'tab';

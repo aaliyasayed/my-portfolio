@@ -17,7 +17,7 @@ import {
   type AdminTabId,
   type NavTabOption,
 } from '@/features/admin/registry';
-import type { EditorOnChange } from '@/features/admin/types';
+import type { EditorCommitSection, EditorOnChange } from '@/features/admin/types';
 import styles from './admin-editor.module.scss';
 import shellStyles from '@/features/admin/shell/admin-shell.module.scss';
 
@@ -31,12 +31,12 @@ function initialGroupState(): Record<string, boolean> {
   return state;
 }
 
-export function AdminEditor() {
+export function AdminEditor({ initialTab }: { initialTab?: AdminTabId } = {}) {
   const [data, setData] = useState<PortfolioData | null>(null);
   const [savedData, setSavedData] = useState<PortfolioData | null>(null);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [dbEnv, setDbEnv] = useState<string>('local');
-  const [tab, setTab] = useState<AdminTabId>('overview');
+  const [tab, setTab] = useState<AdminTabId>(initialTab ?? 'overview');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -159,6 +159,44 @@ export function AdminEditor() {
     }
   }, [data, dirtySections, saving]);
 
+  const commitSection = useCallback<EditorCommitSection>(
+    async (section, nextData, toastMessage) => {
+      const previousSection = savedData?.[section] ?? data?.[section];
+      setData(nextData);
+      setError(null);
+      setMessage(null);
+      try {
+        const res = await fetch('/api/admin/portfolio', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sections: { [section]: nextData[section] } }),
+        });
+        const json = (await res.json()) as {
+          error?: string;
+          updatedAt?: number;
+        };
+        if (!res.ok) {
+          throw new Error(json.error ?? 'Save failed');
+        }
+        setSavedData((prev) =>
+          prev ? { ...prev, [section]: nextData[section] } : nextData,
+        );
+        if (typeof json.updatedAt === 'number') setUpdatedAt(json.updatedAt);
+        if (toastMessage) setMessage(toastMessage);
+        return true;
+      } catch (err) {
+        if (previousSection !== undefined) {
+          setData((prev) =>
+            prev ? { ...prev, [section]: previousSection } : prev,
+          );
+        }
+        setError(err instanceof Error ? err.message : 'Save failed');
+        return false;
+      }
+    },
+    [data, savedData],
+  );
+
   const discard = useCallback(() => {
     if (!savedData) return;
     setData(savedData);
@@ -221,6 +259,10 @@ export function AdminEditor() {
   const handleSelectTab = (id: AdminTabId) => {
     setTab(id);
     setMobileNavOpen(false);
+    if (typeof window !== 'undefined') {
+      const nextUrl = id === 'overview' ? '/admin' : `/admin?tab=${encodeURIComponent(id)}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
     // Automatically expand parent accordion if navigating from Overview quick links
     for (const entry of navEntries) {
       if (entry.type === 'accordion' && entry.items.some((i) => i.id === id)) {
@@ -442,7 +484,13 @@ export function AdminEditor() {
               }}
             />
           ) : (
-            ActiveEditor && <ActiveEditor data={data} onChange={onChange} />
+            ActiveEditor && (
+              <ActiveEditor
+                data={data}
+                onChange={onChange}
+                onCommitSection={commitSection}
+              />
+            )
           )}
         </main>
 
