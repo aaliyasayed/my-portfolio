@@ -83,11 +83,24 @@
   @include focus.focus-ring;
 }
 
-.grid {
+.scrollContainer {
   position: relative;
   z-index: 2;
   width: 100%;
   height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 1560px;
+  height: auto;
+  margin: auto;
   padding: clamp(1rem, 2.4vh, 2rem) clamp(1.25rem, 2.6vw, 2.75rem);
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
@@ -124,15 +137,15 @@
 .colProfile {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.65rem, 1.4vh, 1rem);
+  gap: clamp(0.65rem, 1.3vh, 0.95rem);
   min-height: 0;
   height: 100%;
 }
 
 .portraitFrame {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 170px;
+  flex: 1 1 0;
+  min-height: 220px;
   width: 100%;
   border-radius: 14px;
   overflow: hidden;
@@ -148,6 +161,8 @@
 }
 
 .portraitImg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -290,10 +305,9 @@
 .colMain {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: clamp(1.25rem, 2.8vh, 2.25rem);
-  min-height: 0;
-  height: 100%;
+  justify-content: flex-start;
+  gap: clamp(1.1rem, 2.2vh, 1.85rem);
+  height: auto;
   padding: clamp(0.15rem, 0.5vh, 0.45rem) 0;
 }
 
@@ -342,7 +356,7 @@
 .expBlock {
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  flex-shrink: 0;
 }
 
 .secHead {
@@ -480,21 +494,18 @@
 
 /* Tablets & Mobile (< 1024px): allow clean vertical flow */
 @media (max-width: 1023px) {
-  .modal {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
   .grid {
     height: auto;
-    min-height: 100%;
+    min-height: 0;
+    margin: 0;
     grid-template-columns: 1fr;
     gap: 1.5rem;
-    padding: 1.25rem 1.25rem 2.25rem;
+    padding: 4.25rem 1.25rem 2.25rem;
   }
 
   .colProfile {
     height: auto;
+    min-height: auto;
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr);
     gap: 0.85rem;
@@ -502,6 +513,7 @@
   }
 
   .portraitFrame {
+    flex: none;
     min-height: 0;
     aspect-ratio: 4 / 5;
     grid-row: span 3;
@@ -523,7 +535,7 @@
   }
 
   .mainIntro {
-    padding-right: 64px;
+    padding-right: 0;
   }
 
   .expRow {

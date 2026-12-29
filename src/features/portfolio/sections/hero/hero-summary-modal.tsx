@@ -312,7 +312,8 @@ export function HeroSummaryModal({
         </button>
       </div>
 
-      <div className={styles.grid}>
+      <div className={styles.scrollContainer}>
+        <div className={styles.grid}>
         <aside className={`${styles.colProfile} ${styles.reveal} ${styles.d1}`}>
           <div className={styles.portraitFrame}>
             {about.imageUrl?.trim() ? (
@@ -441,6 +442,7 @@ export function HeroSummaryModal({
             </div>
           </section>
         </div>
+      </div>
       </div>
     </div>,
     document.body,
