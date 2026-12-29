@@ -270,7 +270,7 @@ export const Hero = ({
 
     const startY = window.scrollY;
     const delta = targetY - startY;
-    const duration = 2600;
+    const duration = 1200;
     const startTime = performance.now();
     const easeInOutSine = (p: number) => -(Math.cos(Math.PI * p) - 1) / 2;
 
