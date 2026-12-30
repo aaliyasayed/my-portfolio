@@ -429,6 +429,30 @@ export function HeroSummaryModal({
         </div>
       </div>
       </div>
+
+      <div className={styles.mobileFooter}>
+        <button
+          type="button"
+          className={styles.readBtn}
+          onClick={() => runClose("portfolio")}
+        >
+          <span>{modalMeta?.ctaLabel || "Read Full Portfolio"}</span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14" />
+            <path d="m19 12-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
     </div>,
     document.body,
   );

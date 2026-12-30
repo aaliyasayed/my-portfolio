@@ -6,6 +6,8 @@
   width: 100%;
   height: 100svh;
   z-index: 220;
+  display: flex;
+  flex-direction: column;
   background: #0c0b11;
   color: #f4f3f7;
   overflow: hidden;
@@ -87,11 +89,16 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
+}
+
+.mobileFooter {
+  display: none;
 }
 
 .grid {
@@ -544,18 +551,77 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .colProfile {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 0.6rem 0.75rem;
+    align-items: stretch;
   }
 
+  .portraitFrame {
+    grid-row: span 2;
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-height: 124px;
+  }
+
+  .profileMeta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-self: stretch;
+  }
+
+  .metaBox {
+    padding: 0.42rem 0.65rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .metaBoxLabel {
+    font-size: 0.56rem;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .metaBoxVal {
+    font-size: 0.76rem;
+    text-align: right;
+  }
+
+  .skillTags {
+    grid-column: auto;
+    align-content: start;
+  }
+
+  .colProfile .readBtn {
+    display: none;
+  }
+
+  .mobileFooter {
+    display: block;
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+    padding: 0.75rem 1.25rem max(0.85rem, env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(12, 11, 17, 0.94);
+    backdrop-filter: blur(12px);
+  }
+}
+
+@media (max-width: 400px) {
+  .colProfile {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
   .projGrid {
     grid-template-columns: 1fr;
-  }
-
-  .skillTags,
-  .readBtn {
-    grid-column: 1 / -1;
   }
 }
 
