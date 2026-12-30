@@ -41,6 +41,12 @@ function validatePayload(body: unknown): { ok: true; value: ContactPayload } | {
   };
 }
 
+type ContactEnv = Partial<CloudflareEnv> & {
+  BREVO_API_KEY?: string;
+  CONTACT_RECIPIENT_EMAIL?: string;
+  CONTACT_SENDER_EMAIL?: string;
+};
+
 async function getContactConfig() {
   let apiKey: string | undefined = process.env.BREVO_API_KEY?.trim();
   let recipient: string | undefined = process.env.CONTACT_RECIPIENT_EMAIL?.trim();
@@ -49,7 +55,7 @@ async function getContactConfig() {
   if (!apiKey || !recipient || !sender) {
     try {
       const { env } = await getCloudflareContext({ async: true });
-      const cfEnv = env as Partial<CloudflareEnv>;
+      const cfEnv = env as ContactEnv;
       apiKey = apiKey || cfEnv.BREVO_API_KEY?.trim();
       recipient = recipient || cfEnv.CONTACT_RECIPIENT_EMAIL?.trim();
       sender = sender || cfEnv.CONTACT_SENDER_EMAIL?.trim();
