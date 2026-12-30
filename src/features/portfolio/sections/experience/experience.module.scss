@@ -282,8 +282,8 @@
 
   strong,
   b {
-    color: inherit;
-    font-weight: 600;
+    color: var(--celer-ink, #0d0c12);
+    font-weight: 700;
   }
 
   ul,
