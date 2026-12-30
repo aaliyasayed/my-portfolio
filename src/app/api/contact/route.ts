@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { generateEmailTemplate } from '@/templates/email-template';
 
 const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
@@ -40,12 +41,36 @@ function validatePayload(body: unknown): { ok: true; value: ContactPayload } | {
   };
 }
 
-export async function POST(request: Request) {
-  const apiKey = process.env.BREVO_API_KEY;
-  const recipient = process.env.CONTACT_RECIPIENT_EMAIL;
-  const sender = process.env.CONTACT_SENDER_EMAIL;
+async function getContactConfig() {
+  let apiKey: string | undefined = process.env.BREVO_API_KEY?.trim();
+  let recipient: string | undefined = process.env.CONTACT_RECIPIENT_EMAIL?.trim();
+  let sender: string | undefined = process.env.CONTACT_SENDER_EMAIL?.trim();
 
   if (!apiKey || !recipient || !sender) {
+    try {
+      const { env } = await getCloudflareContext({ async: true });
+      const cfEnv = env as Partial<CloudflareEnv>;
+      apiKey = apiKey || cfEnv.BREVO_API_KEY?.trim();
+      recipient = recipient || cfEnv.CONTACT_RECIPIENT_EMAIL?.trim();
+      sender = sender || cfEnv.CONTACT_SENDER_EMAIL?.trim();
+    } catch {
+      // Fallback to process.env outside Cloudflare runtime
+    }
+  }
+
+  return { apiKey, recipient, sender };
+}
+
+export async function POST(request: Request) {
+  const { apiKey, recipient, sender } = await getContactConfig();
+
+  const missing: string[] = [];
+  if (!apiKey) missing.push('BREVO_API_KEY');
+  if (!recipient) missing.push('CONTACT_RECIPIENT_EMAIL');
+  if (!sender) missing.push('CONTACT_SENDER_EMAIL');
+
+  if (!apiKey || !recipient || !sender) {
+    console.error('Contact form missing server config:', missing.join(', '));
     return NextResponse.json(
       { error: 'Contact form is not configured on the server' },
       { status: 500 }
@@ -86,14 +111,24 @@ export async function POST(request: Request) {
         to: [{ email: recipient, name: 'Aliya Sayed' }],
         subject: `Contact Form: ${formData.subject}`,
         htmlContent: generateEmailTemplate(formData),
-        headers: { charset: 'utf-8' },
       }),
     });
 
     if (!response.ok) {
-      const errorBody = (await response.json().catch(() => null)) as { message?: string } | null;
+      const rawBody = await response.text().catch(() => '');
+      let errorBody: unknown = rawBody;
+      try {
+        errorBody = rawBody ? JSON.parse(rawBody) : null;
+      } catch {
+        // Keep raw text when response body is not valid JSON
+      }
+      console.error('Brevo API error:', response.status, errorBody);
+      const message =
+        typeof errorBody === 'object' && errorBody !== null && 'message' in errorBody
+          ? String((errorBody as { message?: unknown }).message)
+          : null;
       return NextResponse.json(
-        { error: errorBody?.message || 'Failed to send email' },
+        { error: message || 'Failed to send email' },
         { status: 502 }
       );
     }
