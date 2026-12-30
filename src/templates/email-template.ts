@@ -5,7 +5,21 @@ interface EmailTemplateData {
   message: string;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export const generateEmailTemplate = (data: EmailTemplateData): string => {
+  const safeName = escapeHtml(data.name);
+  const safeEmail = escapeHtml(data.email);
+  const safeSubject = escapeHtml(data.subject);
+  const safeMessage = escapeHtml(data.message).replace(/\n/g, '<br>');
+
   return `
     <!DOCTYPE html>
     <html>
@@ -70,7 +84,7 @@ export const generateEmailTemplate = (data: EmailTemplateData): string => {
                   <strong style="color: #4b5563; font-weight: 500;">Name:</strong>
                 </td>
                 <td style="padding: 12px 0; border-bottom: 1px solid #e5e7eb; color: #111827;">
-                  ${data.name}
+                  ${safeName}
                 </td>
               </tr>
               <tr>
@@ -78,11 +92,11 @@ export const generateEmailTemplate = (data: EmailTemplateData): string => {
                   <strong style="color: #4b5563; font-weight: 500;">Email:</strong>
                 </td>
                 <td style="padding: 12px 0; border-bottom: 1px solid #e5e7eb;">
-                  <a href="mailto:${data.email}" style="
+                  <a href="mailto:${safeEmail}" style="
                     color: #2563eb;
                     text-decoration: none;
                     font-weight: 500;
-                  ">${data.email}</a>
+                  ">${safeEmail}</a>
                 </td>
               </tr>
               <tr>
@@ -90,7 +104,7 @@ export const generateEmailTemplate = (data: EmailTemplateData): string => {
                   <strong style="color: #4b5563; font-weight: 500;">Subject:</strong>
                 </td>
                 <td style="padding: 12px 0; color: #111827;">
-                  ${data.subject}
+                  ${safeSubject}
                 </td>
               </tr>
             </table>
@@ -113,7 +127,7 @@ export const generateEmailTemplate = (data: EmailTemplateData): string => {
               font-size: 15px;
               line-height: 1.7;
             ">
-              ${data.message.replace(/\n/g, '<br>')}
+              ${safeMessage}
             </div>
           </div>
 
@@ -133,7 +147,7 @@ export const generateEmailTemplate = (data: EmailTemplateData): string => {
               color: #6b7280;
               font-size: 14px;
               margin: 0;
-            ">You can reply directly to this email to respond to ${data.name}</p>
+            ">You can reply directly to this email to respond to ${safeName}</p>
           </div>
         </div>
       </body>
