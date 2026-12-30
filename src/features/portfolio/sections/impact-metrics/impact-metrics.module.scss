@@ -3,9 +3,14 @@
   isolation: isolate;
   width: 100%;
   overflow-x: clip;
+  margin-top: -2px;
   background: var(--celer-light, #f4f3f7);
   color: var(--celer-light, #f4f3f7);
-  padding: var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) 0;
+  padding: calc(
+      var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem)) + 2px
+    )
+    0
+    var(--celer-section-pad, clamp(4.75rem, 3.2rem + 5.5vw, 8.25rem));
 }
 
 /* RisingSheet solid dark rising card over previous section's #f4f3f7 surface */
